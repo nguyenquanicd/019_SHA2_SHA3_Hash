@@ -89,6 +89,7 @@ module m_vlsit_sha_fault #(
   input  wire  [PARA_STW-1:0]  i_be_res,
   input  wire                  i_pass_first,
   input  wire                  i_pass_second,
+  input  wire                  i_first_clr,
 
   // Parity error flags (level or pulse) of the cores, the context memory and the FIFOs
   input  wire                  i_par_err,
@@ -170,9 +171,12 @@ module m_vlsit_sha_fault #(
     end
   end
 
+  // The stored result is zeroed with the cores: after the compare, on abort, clear and soft reset.
   always_ff @(posedge i_clk_core) begin : p_ff_first
     if (i_be_done && i_pass_first)
       reg_first <= i_be_res;
+    else if (i_first_clr)
+      reg_first <= '0;
   end
 
   // Outputs: the event is the registered fault; the responses follow the register sha_sec.resp.

@@ -38,14 +38,13 @@ module m_vlsit_sha_axi_sub #(
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1,
   localparam logic [31:0] LPARA_STRB_W = PARA_AXI_DW / 8,
   localparam logic [31:0] LPARA_SIZE = $clog2(PARA_AXI_DW / 8),
-  // Burst types of AXI4 (REF-006): 0 FIXED and 1 INCR are accepted, 2 WRAP is not.
-  localparam logic [31:0] LPARA_BURST_WRAP = 32'd2,
   localparam logic [31:0] LPARA_RESP_OKAY = 32'd0,
   localparam logic [31:0] LPARA_RESP_SLVERR = 32'd2,
   localparam logic [31:0] LPARA_KIND_OVF = 32'd1,
   localparam logic [31:0] LPARA_KIND_UDF = 32'd2,
   localparam logic [31:0] LPARA_KIND_DIR = 32'd3,
-  localparam logic [31:0] LPARA_KIND_BAD = 32'd4
+  localparam logic [31:0] LPARA_KIND_BAD = 32'd4,
+  localparam logic [31:0] LPARA_KIND_LEN = 32'd5
 ) (
   // Clock and reset
   input  wire                     i_clk_core,
@@ -109,6 +108,10 @@ module m_vlsit_sha_axi_sub #(
   input  wire                     i_lock,
   input  wire                     i_gate,
 
+  // Message length error of the sequencer, for the error record (ERR-008)
+  input  wire                     i_ev_len,
+  input  wire  [LPARA_CTX_W-1:0]  i_len_ctx,
+
   // Events and error record
   input  wire                     i_srst,
   output logic                    o_ev_ovf,
@@ -163,7 +166,19 @@ module m_vlsit_sha_axi_sub #(
   logic                    w_w_accept;
   logic                    w_w_strb_ok;
   logic [3:0]              w_w_ev_kind;
+  logic [3:0]              w_w_kind;
   logic                    w_r_ok;
+  logic                    w_r_late;
+  logic [3:0]              w_ev_wkind;
+  logic [3:0]              w_ev_rkind;
+  logic                    w_r_new;
+  logic                    w_r_udf;
+  logic [PARA_AXI_DW-1:0]  w_r_data;
+  logic                    reg_r_hold;
+  logic                    reg_r_h_bad;
+  logic                    reg_r_h_late;
+  logic                    reg_r_h_udf;
+  logic [PARA_AXI_DW-1:0]  reg_r_h_data;
   logic                    w_r_empty;
   logic                    w_r_beat;
   logic [3:0]              w_r_ev_kind;
@@ -179,7 +194,8 @@ module m_vlsit_sha_axi_sub #(
   logic [7:0]              reg_err_udf;
 
   // Address handshakes and the decode of the two address channels: context range, burst type
-  // and size, and the window direction (bit 11: 0 message window, 1 digest window).
+  // and size, and the window direction (bit 11: 0 message window, 1 digest window). FIXED (0) and
+  // INCR (1) are accepted; WRAP (2) and the reserved code (3) are rejected.
   always_comb begin : p_com_addr
     w_aw_hit    = i_axi_awvalid & o_axi_awready;
     w_ar_hit    = i_axi_arvalid & o_axi_arready;
@@ -187,18 +203,19 @@ module m_vlsit_sha_axi_sub #(
     w_ar_ctx_ok = ({1'b0, i_axi_araddr[15:12]} < PARA_CTX_N[4:0]);
     w_aw_kind   = 4'd0;
     w_ar_kind   = 4'd0;
-    if (i_lock || !w_aw_ctx_ok || (i_axi_awburst == LPARA_BURST_WRAP[1:0]) || (i_axi_awsize != LPARA_SIZE[2:0]))
+    if (i_lock || !w_aw_ctx_ok || (i_axi_awburst > 2'b01) || (i_axi_awsize != LPARA_SIZE[2:0]))
       w_aw_kind = LPARA_KIND_BAD[3:0];
     else if (i_axi_awaddr[11])
       w_aw_kind = LPARA_KIND_DIR[3:0];
-    if (i_lock || i_gate || !w_ar_ctx_ok || (i_axi_arburst == LPARA_BURST_WRAP[1:0]) || (i_axi_arsize != LPARA_SIZE[2:0]))
+    if (i_lock || i_gate || !w_ar_ctx_ok || (i_axi_arburst > 2'b01) || (i_axi_arsize != LPARA_SIZE[2:0]))
       w_ar_kind = LPARA_KIND_BAD[3:0];
     else if (!i_axi_araddr[11])
       w_ar_kind = LPARA_KIND_DIR[3:0];
   end
 
   // Write beat decode: the beat is stored when the burst is legal, the context accepts words
-  // and all strobes are 1; it is dropped otherwise, and the event kind says why.
+  // and all strobes are 1; it is dropped otherwise, and the event kind says why. A lock that comes
+  // during a burst rejects the rest of it, so the bus never waits for a stopped IP (DEC-034).
   always_comb begin : p_com_wbeat
     w_w_abs     = 1'b0;
     w_w_full    = 1'b0;
@@ -209,9 +226,10 @@ module m_vlsit_sha_axi_sub #(
       end
     end
     w_w_strb_ok = (i_axi_wstrb == {LPARA_STRB_W{1'b1}});
+    w_w_kind    = ((reg_w_kind == 4'd0) && i_lock) ? LPARA_KIND_BAD[3:0] : reg_w_kind;
     w_w_ev_kind = 4'd0;
-    casez ({(reg_w_kind != 4'd0), ~w_w_abs, ~w_w_strb_ok})
-      3'b1??:  w_w_ev_kind = reg_w_kind;
+    casez ({(w_w_kind != 4'd0), ~w_w_abs, ~w_w_strb_ok})
+      3'b1??:  w_w_ev_kind = w_w_kind;
       3'b01?:  w_w_ev_kind = LPARA_KIND_OVF[3:0];
       3'b001:  w_w_ev_kind = LPARA_KIND_BAD[3:0];
       default: w_w_ev_kind = 4'd0;
@@ -225,31 +243,35 @@ module m_vlsit_sha_axi_sub #(
   end
 
   // Read beat decode: data of the digest FIFO when the burst is legal and the FIFO has a word;
-  // zero with OKAY for an empty FIFO; zero with SLVERR for an illegal burst.
+  // zero with OKAY for an empty FIFO; zero with SLVERR for an illegal burst, and from the next
+  // beat on when a gate or lock comes during the burst (DEC-034). The beat is decided and its
+  // word is popped in the first cycle; when the manager is not ready the beat is held in
+  // registers, so it does not change while RVALID waits (AXI4 A3.2.1).
   always_comb begin : p_com_rbeat
-    w_r_ok    = (reg_r_kind == 4'd0);
+    w_r_late  = (reg_r_kind == 4'd0) & (i_lock | i_gate);
+    w_r_ok    = (reg_r_kind == 4'd0) & ~w_r_late;
     w_r_empty = 1'b1;
     for (int idx = 0; idx < PARA_CTX_N; idx++) begin
       if (reg_r_ctx == LPARA_CTX_W'(idx))
         w_r_empty = i_out_empty[idx];
     end
+    w_r_new       = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & ~reg_r_hold;
     w_r_beat      = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & i_axi_rready;
+    w_r_udf       = w_r_ok & w_r_empty & ~i_pad_ok;
+    w_r_data      = (w_r_ok && !w_r_empty) ? i_out_pop_data : '0;
     o_axi_rvalid  = (reg_fsm_rd_current_state == ENUM_ST_RDATA);
     o_axi_rid     = reg_r_id;
     o_axi_rlast   = (reg_r_cnt == 8'd0);
-    o_axi_rdata   = '0;
-    o_axi_rresp   = LPARA_RESP_OKAY[1:0];
-    casez ({w_r_ok, w_r_empty})
-      2'b10:   o_axi_rdata = i_out_pop_data;
-      2'b0?:   o_axi_rresp = LPARA_RESP_SLVERR[1:0];
-      default: o_axi_rdata = '0;
-    endcase
-    o_out_pop_en  = w_r_beat & w_r_ok & ~w_r_empty;
+    o_axi_rdata   = reg_r_hold ? reg_r_h_data : w_r_data;
+    o_axi_rresp   = (reg_r_hold ? reg_r_h_bad : ~w_r_ok) ? LPARA_RESP_SLVERR[1:0] : LPARA_RESP_OKAY[1:0];
+    o_out_pop_en  = w_r_new & w_r_ok & ~w_r_empty;
     o_out_pop_ctx = reg_r_ctx;
     o_out_beat    = w_r_beat;
     w_r_ev_kind   = 4'd0;
-    if (w_r_beat && w_r_ok && w_r_empty && !i_pad_ok)
+    if (w_r_beat && (reg_r_hold ? reg_r_h_udf : w_r_udf))
       w_r_ev_kind = LPARA_KIND_UDF[3:0];
+    else if (w_r_beat && (reg_r_hold ? reg_r_h_late : w_r_late))
+      w_r_ev_kind = LPARA_KIND_BAD[3:0];
   end
 
   // Write channel FSM, next state: IDLE to DATA on an accepted address, DATA to RESP on the last
@@ -296,36 +318,28 @@ module m_vlsit_sha_axi_sub #(
   end
 
   // Event selection: the kind with the lowest number wins when two events fall in one cycle; the
-  // write side wins a tie. Events: the rejected write beat, the rejected read address and the
-  // read of an empty digest FIFO.
+  // write side wins a tie. Events: the rejected write beat, the rejected read address, the read of
+  // an empty digest FIFO, the read beat rejected by a late gate or lock, and the length error.
+  // An address and a data beat of the read side never fall in one cycle, so they share one kind.
   always_comb begin : p_com_event
-    w_ev_kind = 4'd0;
-    w_ev_ctx  = reg_w_ctx;
-    w_ev_addr = reg_w_addr;
-    o_ev_ovf  = 1'b0;
-    o_ev_udf  = 1'b0;
-    o_ev_axi  = 1'b0;
-    if (w_w_accept && (w_w_ev_kind != 4'd0)) begin
-      w_ev_kind = w_w_ev_kind;
-      o_ev_ovf  = (w_w_ev_kind == LPARA_KIND_OVF[3:0]);
-      o_ev_axi  = (w_w_ev_kind != LPARA_KIND_OVF[3:0]);
-    end
-    if (w_ar_hit && (w_ar_kind != 4'd0)) begin
-      o_ev_axi = 1'b1;
-      if ((w_ev_kind == 4'd0) || (w_ar_kind < w_ev_kind)) begin
-        w_ev_kind = w_ar_kind;
-        w_ev_ctx  = i_axi_araddr[12 +: LPARA_CTX_W];
-        w_ev_addr = 32'(i_axi_araddr);
-      end
-    end
-    if (w_r_ev_kind != 4'd0) begin
-      o_ev_udf = 1'b1;
-      if ((w_ev_kind == 4'd0) || (w_r_ev_kind < w_ev_kind)) begin
-        w_ev_kind = w_r_ev_kind;
-        w_ev_ctx  = reg_r_ctx;
-        w_ev_addr = reg_r_addr;
-      end
-    end
+    w_ev_kind  = 4'd0;
+    w_ev_ctx   = reg_w_ctx;
+    w_ev_addr  = reg_w_addr;
+    w_ev_wkind = w_w_accept ? w_w_ev_kind : 4'd0;
+    w_ev_rkind = w_ar_hit ? w_ar_kind : w_r_ev_kind;
+    o_ev_ovf   = (w_ev_wkind == LPARA_KIND_OVF[3:0]);
+    o_ev_udf   = (w_ev_rkind == LPARA_KIND_UDF[3:0]);
+    o_ev_axi   = ((w_ev_wkind != 4'd0) & ~o_ev_ovf) | ((w_ev_rkind != 4'd0) & ~o_ev_udf);
+    if ((w_ev_rkind != 4'd0) && ((w_ev_wkind == 4'd0) || (w_ev_rkind < w_ev_wkind))) begin
+      w_ev_kind = w_ev_rkind;
+      w_ev_ctx  = w_ar_hit ? i_axi_araddr[12 +: LPARA_CTX_W] : reg_r_ctx;
+      w_ev_addr = w_ar_hit ? 32'(i_axi_araddr) : reg_r_addr;
+    end else if ((w_ev_wkind == 4'd0) && i_ev_len) begin
+      w_ev_kind = LPARA_KIND_LEN[3:0];
+      w_ev_ctx  = i_len_ctx;
+      w_ev_addr = 32'd0;
+    end else
+      w_ev_kind = w_ev_wkind;
     w_ovf_nxt = reg_err_ovf + {7'b0, (reg_err_ovf != 8'hFF) & o_ev_ovf};
     w_udf_nxt = reg_err_udf + {7'b0, (reg_err_udf != 8'hFF) & o_ev_udf};
   end
@@ -385,6 +399,30 @@ module m_vlsit_sha_axi_sub #(
       end else if (w_r_beat && (reg_r_cnt != 8'd0)) begin
         reg_r_cnt <= reg_r_cnt - 8'd1;
       end
+    end
+  end
+
+  // Held read beat: loaded when a new beat is not taken at once, zeroed when the beat is taken so
+  // that no digest word stays in the register.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_rhold
+    if (!i_rst_n_core) begin
+      reg_r_hold   <= 1'b0;
+      reg_r_h_bad  <= 1'b0;
+      reg_r_h_late <= 1'b0;
+      reg_r_h_udf  <= 1'b0;
+      reg_r_h_data <= '0;
+    end else if (w_r_beat) begin
+      reg_r_hold   <= 1'b0;
+      reg_r_h_bad  <= 1'b0;
+      reg_r_h_late <= 1'b0;
+      reg_r_h_udf  <= 1'b0;
+      reg_r_h_data <= '0;
+    end else if (w_r_new) begin
+      reg_r_hold   <= 1'b1;
+      reg_r_h_bad  <= ~w_r_ok;
+      reg_r_h_late <= w_r_late;
+      reg_r_h_udf  <= w_r_udf;
+      reg_r_h_data <= w_r_data;
     end
   end
 

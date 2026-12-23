@@ -18,7 +18,7 @@
         "AXI Read Depth": "2",
         "AXI Write Depth": "2",
         "AHB Endian": "LITTLE",
-        "Register Event Sideband": "0"
+        "Register Event Sideband": "1"
     }
     ],
     "Table - Register Definition": [

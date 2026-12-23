@@ -19,6 +19,11 @@ module m_vlsit_sha_sel #(
   // Parameter values: 1 to 16; default is 1.
   // Parameter unit: count
   parameter logic [31:0] PARA_CTX_N = 1,
+  // Parameter Description: options that are built: 0 masking, 1 DMA, 2 duplicate, 3 parity,
+  // 4 recompute, 5 alarm.
+  // Parameter values: 0 to 63; default is 0.
+  // Parameter unit: bit mask
+  parameter logic [31:0] PARA_OPT = 0,
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1
 ) (
   // Selected context of the register block
@@ -36,6 +41,10 @@ module m_vlsit_sha_sel #(
   output logic                   o_out_pop_sel,
   output logic                   o_out_beat_sel,
   output logic                   o_in_abs_sel,
+
+  // Options selected by software, in the bit order of PARA_OPT, and those of them not built
+  input  wire  [5:0]             i_opt_sel,
+  output logic [5:0]             o_opt_bad,
 
   // Configuration events and entropy request
   input  wire                    i_ev_cfg,
@@ -55,6 +64,7 @@ module m_vlsit_sha_sel #(
       if (i_ctxsel == 5'(idx))
         o_in_abs_sel = i_ctx_abs[idx];
     end
+    o_opt_bad      = i_opt_sel & ~PARA_OPT[5:0];
     o_ev_cfg_all   = i_ev_cfg | i_ev_cfg_dma;
     o_ent_req      = 1'b0;
   end

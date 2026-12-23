@@ -118,6 +118,7 @@ module m_vlsit_sha_seq #(
   output logic [PARA_CTX_N-1:0]      o_ev_cdone,
   output logic                       o_ev_cfg,
   output logic                       o_ev_len,
+  output logic [LPARA_CTX_W-1:0]     o_len_ctx,
 
   // Message words from the AXI4 window and the context acceptance
   input  wire                        i_push_ev,
@@ -324,6 +325,11 @@ module m_vlsit_sha_seq #(
   logic                        w_cls512_pf;
   logic                        w_clskec_pf;
   logic                        w_be_alive;
+  logic [PARA_CTX_N-1:0]       w_fe_wait;
+  logic                        w_ent_wait;
+  logic                        w_fe_zero;
+  logic                        w_pf_zero;
+  logic [PARA_CTX_N-1:0]       reg_cpdone_d;
   logic                        w_be_kill;
   logic [PARA_CTX_N-1:0]       w_flt_v;
   logic                        w_be_abort;
@@ -425,7 +431,7 @@ module m_vlsit_sha_seq #(
                & (32'(i_len_tail) < LPARA_WB) & ~i_lock;
     w_cfg       = (w_sel_abort & ~w_cx_ok) | (w_sel_clear & ~w_cx_ok) | (w_sel_init & ~w_do_init)
                | (w_sel_final & ~w_do_final) | (w_sel_seed & ~w_do_seed)
-               | (i_lock & (w_sel_abort | w_sel_clear));
+               | (i_lock & (w_sel_abort | w_sel_clear)) | (w_sel_clear & (PARA_ZERO == 32'd0));
     o_ack_srst  = w_sel_srst;
     o_ack_abort = w_sel_abort;
     o_ack_clear = w_sel_clear;
@@ -437,7 +443,10 @@ module m_vlsit_sha_seq #(
   end
 
   // Per-context event vectors: the command target, the pushed word, the digest events and the
-  // length limit (a message above 2^61 - 1 bytes is dropped, REQ-FUNC-009).
+  // length limit (a message above 2^61 - 1 bytes is dropped, REQ-FUNC-009). A count of exactly
+  // 2^61 is still open while the context absorbs: final can lower it when the last word is
+  // partial. A context frees itself one cycle after its last digest word was pushed, because the
+  // empty flag of the output FIFO shows a pushed word one cycle late.
   always_comb begin : p_com_vec
     w_init_v   = '0;
     w_final_v  = '0;
@@ -452,16 +461,18 @@ module m_vlsit_sha_seq #(
       w_push_v[idx]   = i_push_ev & (i_push_ctx == LPARA_CTX_W'(idx));
       w_done_v[idx]   = i_done_ev & (i_done_ctx == LPARA_CTX_W'(idx));
       w_permev_v[idx] = i_perm_ev & (i_perm_ctx == LPARA_CTX_W'(idx));
-      w_len_kill[idx] = (reg_ctot[idx][63:61] != 3'b000) & (reg_cst[idx] != LPARA_ST_FREE[3:0]);
-      w_free_req[idx] = (reg_cpdone[idx] & i_out_empty[idx] & (reg_cst[idx] == LPARA_ST_RDY[3:0]))
+      w_len_kill[idx] = (reg_ctot[idx][63:61] != 3'b000) & (reg_cst[idx] != LPARA_ST_FREE[3:0])
+                     & ~((reg_ctot[idx] == 64'h2000_0000_0000_0000) & (reg_cst[idx] == LPARA_ST_ABS[3:0]));
+      w_free_req[idx] = (reg_cpdone[idx] & reg_cpdone_d[idx] & i_out_empty[idx] & (reg_cst[idx] == LPARA_ST_RDY[3:0]))
                      | w_len_kill[idx];
     end
   end
 
   // Arbitration of context memory write port B: the initial value of init, then the zeroing of
   // an aborted or cleared context, then the zeroing of a context that frees itself (the lowest
-  // index first), then the zeroing sweep after a soft reset. Without zeroing a free request is
-  // granted at once for all contexts.
+  // index first), then the zeroing sweep after a soft reset. The sweep steps over a context that
+  // is in use again: its init has already replaced the whole state word. Without zeroing a free
+  // request is granted at once for all contexts.
   always_comb begin : p_com_wrb
     o_wrb_en  = 1'b0;
     o_wrb_ctx = w_cx;
@@ -498,7 +509,7 @@ module m_vlsit_sha_seq #(
         w_free_v[w_free_ctx] = 1'b1;
       end
       4'b0001: begin
-        o_wrb_en   = 1'b1;
+        o_wrb_en   = (reg_cst[reg_swp_ctx] == LPARA_ST_FREE[3:0]);
         o_wrb_ctx  = reg_swp_ctx;
         o_wrb_data = '0;
         w_swp_wr   = 1'b1;
@@ -519,13 +530,21 @@ module m_vlsit_sha_seq #(
                   | (w_do_clear & (w_cx == LPARA_CTX_W'(idx))) | w_free_v[idx];
     o_clr_ctx = w_clr_v;
     o_ev_len  = |w_len_kill;
+    o_len_ctx = '0;
+    for (int k = PARA_CTX_N - 1; k >= 0; k--) begin
+      if (w_len_kill[k])
+        o_len_ctx = LPARA_CTX_W'(k);
+    end
   end
 
   // Front end selection: a context has work when it holds more than a block of words (the last
   // word is held back until final), when it is finalizing and has not queued its last block, or
-  // when it asks for a SHAKE permutation. The first context after reg_fe_ptr wins (round robin).
+  // when it asks for a SHAKE permutation. A masked context waits here until the random bit source
+  // is seeded, so that it does not hold the slot and stop the other contexts (ERR-006). The first
+  // context after reg_fe_ptr wins (round robin).
   always_comb begin : p_com_fe_sel
     w_fe_el  = '0;
+    w_fe_wait = '0;
     w_fe_hit = 1'b0;
     w_fe_sel = '0;
     w_cand   = 32'd0;
@@ -534,7 +553,11 @@ module m_vlsit_sha_seq #(
                   | ((reg_cst[idx] == LPARA_ST_FIN[3:0]) & ~reg_cflast[idx])
                   | ((reg_cst[idx] == LPARA_ST_ABS[3:0])
                       & (32'(reg_ccw[idx]) > (32'(f_blkb(reg_calg[idx])) / LPARA_WB)));
+      w_fe_wait[idx] = w_fe_el[idx] & reg_cmask[idx] & ~i_seeded;
+      if (w_fe_wait[idx])
+        w_fe_el[idx] = 1'b0;
     end
+    w_ent_wait = (|w_fe_wait) & i_ctrl_en & ~i_lock;
     for (int k = PARA_CTX_N - 1; k >= 0; k--) begin
       w_cand = (32'(reg_fe_ptr) + 32'd1 + 32'(k)) % PARA_CTX_N;
       if (w_fe_el[w_cand[LPARA_CTX_W-1:0]]) begin
@@ -684,12 +707,13 @@ module m_vlsit_sha_seq #(
     w_be_abort = (reg_fsm_be_current_state != ENUM_ST_BIDLE) & w_clr_v[w_be_cx];
     if (w_do_srst || w_be_abort)
       w_fsm_be_nxt_state = ENUM_ST_BIDLE;
-    w_be_alive = (reg_cst[reg_be_ctx] != LPARA_ST_FREE[3:0]);
+    // A block of a free context or of a context in the fault state is dropped (DEC-033).
+    w_be_alive = (reg_cst[reg_be_ctx] != LPARA_ST_FREE[3:0]) & (reg_cst[reg_be_ctx] != 4'hF);
     o_c256_start = w_bld & w_cls256_pf & ~w_be_abort;
     o_c512_start = w_bld & w_cls512_pf & ~w_be_abort;
     o_kec_start  = w_bld & w_clskec_pf & ~w_be_abort;
     o_mask_en    = (reg_fsm_be_current_state == ENUM_ST_BLOAD) ? reg_pf_mask : reg_be_mask;
-    o_ev_ent     = w_ent_stall & ~reg_ent_rep;
+    o_ev_ent     = (w_ent_stall | w_ent_wait) & ~reg_ent_rep;
     o_c256_clr   = w_do_srst | w_be_abort | (w_be_done & w_cls256 & w_zero_en);
     o_c512_clr   = w_do_srst | w_be_abort | (w_be_done & w_cls512 & w_zero_en);
     o_kec_clr    = w_do_srst | w_be_abort | (w_be_done & w_clskec & w_zero_en);
@@ -859,6 +883,7 @@ module m_vlsit_sha_seq #(
       reg_cperm  <= '0;
       reg_cpush  <= '0;
       reg_cpdone <= '0;
+      reg_cpdone_d <= '0;
       reg_cmask  <= '0;
     end else begin
       reg_cst    <= w_cst_nxt;
@@ -872,6 +897,7 @@ module m_vlsit_sha_seq #(
       reg_cperm  <= w_cperm_nxt;
       reg_cpush  <= w_cpush_nxt;
       reg_cpdone <= w_cpdone_nxt;
+      reg_cpdone_d <= reg_cpdone & w_cpdone_nxt;
       reg_cmask  <= w_cmask_nxt;
     end
   end
@@ -927,17 +953,28 @@ module m_vlsit_sha_seq #(
   end
 
   // Block assembly buffer: the words popped from the input FIFO, resetless because it is read
-  // only after the front end has loaded every word of the item (SEQ-04).
+  // only after the front end has loaded every word of the item (SEQ-04). With zeroing the buffer
+  // and the slot are zeroed when their block has been passed on and when their context is
+  // cleared, so no message word stays in them (FEAT-011).
+  always_comb begin : p_com_blk_zero
+    w_fe_zero = (PARA_ZERO != 32'd0) & (w_clr_v[reg_fe_ctx] | (w_zero_en & w_fe_put));
+    w_pf_zero = (PARA_ZERO != 32'd0) & (w_clr_v[reg_pf_ctx] | (w_zero_en & w_bld & ~w_bload_keep));
+  end
+
   always_ff @(posedge i_clk_core) begin : p_ff_fe_blk
-    if (w_fe_pop)
+    if (w_fe_zero)
+      reg_fe_blk <= '0;
+    else if (w_fe_pop)
       reg_fe_blk[PARA_AXI_DW*reg_fe_cnt +: PARA_AXI_DW] <= i_in_pop_data;
   end
 
   // Prefetch slot: written by the PUT state, emptied when the back end loads the core. The
   // block is resetless; the valid flag and the item context are control state.
   always_ff @(posedge i_clk_core) begin : p_ff_pf_blk
-    if (w_fe_put)
+    if (w_fe_put && !w_clr_v[reg_fe_ctx])
       reg_pf_blk <= w_put_blk;
+    else if (w_pf_zero)
+      reg_pf_blk <= '0;
   end
 
   // Slot valid flag, next value: cleared by a soft reset, by the clear of the item context and
@@ -974,7 +1011,7 @@ module m_vlsit_sha_seq #(
       reg_be_mask  <= 1'b0;
       reg_ent_rep  <= 1'b0;
     end else begin
-      reg_ent_rep <= w_ent_stall;
+      reg_ent_rep <= w_ent_stall | w_ent_wait;
       reg_pf_valid <= w_pf_valid_nxt;
       if (w_fe_put) begin
         reg_pf_ctx  <= reg_fe_ctx;

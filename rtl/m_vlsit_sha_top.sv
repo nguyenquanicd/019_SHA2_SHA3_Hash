@@ -182,6 +182,8 @@ module m_vlsit_sha_top #(
   localparam logic [31:0] LPARA_MB_5 = PARA_EN_SHA3_512 ? ((LPARA_MB_4 > 32'd72) ? LPARA_MB_4 : 32'd72) : LPARA_MB_4,
   localparam logic [31:0] LPARA_MAXB = PARA_EN_SHAKE128 ? 32'd168 : LPARA_MB_5,
   localparam logic [31:0] LPARA_AXI_CODE = (PARA_AXI_DW == 32'd32) ? 32'd0 : ((PARA_AXI_DW == 32'd64) ? 32'd1 : 32'd2),
+  localparam logic [31:0] LPARA_OPT = {26'b0, PARA_ALARM[0], PARA_FAULT_REDO[0], PARA_FAULT_PAR[0], PARA_FAULT_DUP[0],
+                                       PARA_DMA[0], PARA_MASK[0]},
   localparam logic [31:0] LPARA_CAP_S256 = LPARA_EN_256 ? PARA_S256_UNR : 32'd0,
   localparam logic [31:0] LPARA_CAP_S512 = LPARA_EN_512 ? PARA_S512_UNR : 32'd0,
   localparam logic [31:0] LPARA_CAP_KEC = LPARA_EN_KEC ? PARA_KEC_UNR : 32'd0
@@ -352,6 +354,13 @@ module m_vlsit_sha_top #(
   logic [PARA_CTX_N-1:0]   w_ctx_abs;
   logic [PARA_CTX_N-1:0]   w_clr_ctx;
   logic                    w_dma_clr;
+  logic [LPARA_CTX_W-1:0]  w_len_ctx;
+  logic [5:0]              w_opt_bad;
+  logic                    w_reg_wr_en;
+  logic [15:0]             w_reg_wr_addr;
+  // Register read event of the CSR block: not used by this IP.
+  logic                    w_unused_rd_en;
+  logic [15:0]             w_unused_rd_addr;
   logic [PARA_CTX_N-1:0]   w_push_flag;
   logic [PARA_CTX_N-1:0][3:0] w_ctx_alg;
   logic                    w_done_ev;
@@ -506,6 +515,10 @@ module m_vlsit_sha_top #(
     .i_rst_n_apb                  (w_rst_n_apb),
     .i_clk_reg                    (i_clk_core),
     .i_rst_n_reg                  (w_rst_n_core),
+    .o_reg_rd_en                  (w_unused_rd_en),
+    .o_reg_rd_addr                (w_unused_rd_addr),
+    .o_reg_wr_en                  (w_reg_wr_en),
+    .o_reg_wr_addr                (w_reg_wr_addr),
     .i_apb_psel                   (i_apb_psel),
     .i_apb_penable                (i_apb_penable),
     .i_apb_pwrite                 (i_apb_pwrite),
@@ -689,6 +702,8 @@ module m_vlsit_sha_top #(
     .i_pad_ok       (w_dma_pad_ok),
     .i_lock         (w_lock),
     .i_gate         (w_gate),
+    .i_ev_len       (w_ev_len),
+    .i_len_ctx      (w_len_ctx),
     .o_out_beat     (w_out_beat),
     .i_srst         (w_ack_srst),
     .o_ev_ovf       (w_ev_ovf),
@@ -793,6 +808,7 @@ module m_vlsit_sha_top #(
     .o_ev_cdone    (w_ev_cdone),
     .o_ev_cfg      (w_ev_cfg),
     .o_ev_len      (w_ev_len),
+    .o_len_ctx     (w_len_ctx),
     .i_push_ev     (w_in_push_en),
     .i_push_ctx    (w_in_push_ctx),
     .o_ctx_abs     (w_ctx_abs),
@@ -1110,6 +1126,7 @@ module m_vlsit_sha_top #(
     .i_be_res      (w_be_res),
     .i_pass_first  (w_pass_first),
     .i_pass_second (w_pass_second),
+    .i_first_clr   (w_c256_clr | w_c512_clr | w_kec_clr),
     .i_par_err     (w_par_err),
     .o_mismatch    (w_mismatch),
     .o_ev_flt      (w_ev_flt),
@@ -1125,7 +1142,8 @@ module m_vlsit_sha_top #(
   // External DMA handshake, built when PARA_DMA = 1; otherwise the requests are 0.
   if (PARA_DMA != 32'd0) begin : gen_dma
     m_vlsit_sha_dma #(
-      .PARA_IN_DEPTH (PARA_IN_DEPTH)
+      .PARA_IN_DEPTH  (PARA_IN_DEPTH),
+      .PARA_OUT_DEPTH (PARA_OUT_DEPTH)
     ) u_dma (
       .i_clk_core    (i_clk_core),
       .i_rst_n_core  (w_rst_n_core),
@@ -1164,8 +1182,11 @@ module m_vlsit_sha_top #(
   // Selected-context glue: level select, word events of the selected context, the configuration
   // event OR and the entropy request (low in this revision).
   m_vlsit_sha_sel #(
-    .PARA_CTX_N (PARA_CTX_N)
+    .PARA_CTX_N (PARA_CTX_N),
+    .PARA_OPT   (LPARA_OPT)
   ) u_sel (
+    .i_opt_sel      ({w_sec_resp[3], w_sec_fredo, w_sec_fpar, w_sec_fdup, w_ctrl_dmaen, w_ctrl_mask}),
+    .o_opt_bad      (w_opt_bad),
     .i_ctxsel       (w_ctrl_ctxsel),
     .o_lvl_ctx      (w_lvl_ctx),
     .i_in_push_en   (w_in_push_en),
@@ -1191,6 +1212,9 @@ module m_vlsit_sha_top #(
     .i_ev_one      ({w_ev_len, w_ev_tmo, w_ev_ent, w_ev_flt, w_ev_cfg_all, w_ev_axi, w_ev_udf, w_ev_ovf}),
     .i_ev_cdone    (16'(w_ev_cdone)),
     .i_alarm_set   (w_alarm_set),
+    .i_opt_bad     (w_opt_bad),
+    .i_reg_wr_en   (w_reg_wr_en),
+    .i_reg_wr_addr (w_reg_wr_addr),
     .i_srst        (w_ack_srst),
     .i_raw_one     (w_raw_one),
     .i_raw_cdone   (w_raw_cdone),

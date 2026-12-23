@@ -16,7 +16,11 @@
  */
 `timescale 1ns/1ps
 
-module m_vlsit_sha_irq (
+module m_vlsit_sha_irq #(
+  // Position of the configuration event in the event vector and offset of sha_irq_raw.
+  localparam logic [31:0] LPARA_BIT_CFG = 32'd3,
+  localparam logic [31:0] LPARA_RAW_ADDR = 32'h0000_00C0
+) (
   // Clock and reset
   input  wire         i_clk_core,
   input  wire         i_rst_n_core,
@@ -25,6 +29,11 @@ module m_vlsit_sha_irq (
   input  wire  [7:0]  i_ev_one,
   input  wire  [15:0] i_ev_cdone,
   input  wire         i_alarm_set,
+
+  // Selected options that are not built (level) and the register write event of the CSR block
+  input  wire  [5:0]  i_opt_bad,
+  input  wire         i_reg_wr_en,
+  input  wire  [15:0] i_reg_wr_addr,
   input  wire         i_srst,
 
   // Raw, enable and injection fields of the CSR block
@@ -52,18 +61,29 @@ module m_vlsit_sha_irq (
   logic [7:0]  reg_inj_one;
   logic [15:0] reg_inj_cdone;
   logic        reg_alarm;
+  logic [5:0]  reg_opt_bad;
+  logic [15:0] reg_cdone_pend;
+  logic [15:0] w_cdone_pend_nxt;
+  logic        w_raw_wr;
   logic [7:0]  w_set_one;
   logic [15:0] w_set_cdone;
   logic        w_alarm_nxt;
 
   // Event set: an event pulse, or a rising edge of the injection bit, sets the raw bit. The load
   // value of a field is the raw value with the set bits ORed in; the write enable is the set.
+  // The hardware load of the cdone field replaces all its bits, so a set that meets a software
+  // clear waits one cycle: the clear of the other contexts is then not lost. Selecting an option
+  // that is not built sets the configuration event (section 4).
   always_comb begin : p_com_set
     w_set_one     = i_ev_one | (i_inj_one & ~reg_inj_one);
-    w_set_cdone   = i_ev_cdone | (i_inj_cdone & ~reg_inj_cdone);
+    if (|(i_opt_bad & ~reg_opt_bad))
+      w_set_one[LPARA_BIT_CFG] = 1'b1;
+    w_raw_wr      = i_reg_wr_en & (i_reg_wr_addr == LPARA_RAW_ADDR[15:0]);
+    w_set_cdone   = i_ev_cdone | (i_inj_cdone & ~reg_inj_cdone) | reg_cdone_pend;
+    w_cdone_pend_nxt = w_raw_wr ? w_set_cdone : 16'h0000;
     o_hw_we_one   = w_set_one;
     o_hw_wd_one   = i_raw_one | w_set_one;
-    o_hw_we_cdone = |w_set_cdone;
+    o_hw_we_cdone = (|w_set_cdone) & ~w_raw_wr;
     o_hw_wd_cdone = i_raw_cdone | w_set_cdone;
   end
 
@@ -82,10 +102,14 @@ module m_vlsit_sha_irq (
       reg_inj_one   <= '0;
       reg_inj_cdone <= '0;
       reg_alarm     <= 1'b0;
+      reg_opt_bad   <= '0;
+      reg_cdone_pend <= '0;
     end else begin
       reg_inj_one   <= i_inj_one;
       reg_inj_cdone <= i_inj_cdone;
       reg_alarm     <= w_alarm_nxt;
+      reg_opt_bad   <= i_opt_bad;
+      reg_cdone_pend <= w_cdone_pend_nxt;
     end
   end
 

@@ -12,7 +12,8 @@
  *                words (the burst is then read with zero padding, sha_dvld.words gives the valid
  *                count, and the timeout event is raised). Each channel follows the four-phase
  *                order: request up, acknowledge up, request down, acknowledge down. The module is
- *                built only when PARA_DMA = 1.
+ *                built only when PARA_DMA = 1. A request that is not acknowledged is withdrawn when
+ *                its condition no longer holds (DEC-031); a new one waits for a low acknowledge.
  *                Decisions: DEC-014, DEC-022.
  */
 `timescale 1ns/1ps
@@ -22,6 +23,10 @@ module m_vlsit_sha_dma #(
   // Parameter values: power of 2 from 4 to 1024; default is 64.
   // Parameter unit: word
   parameter logic [31:0] PARA_IN_DEPTH = 64,
+  // Parameter Description: depth of the output FIFO of one context.
+  // Parameter values: power of 2 from 4 to 1024; default is 32.
+  // Parameter unit: word
+  parameter logic [31:0] PARA_OUT_DEPTH = 32,
   localparam logic [31:0] LPARA_BURST_MAX = 32'd256
 ) (
   // Clock and reset
@@ -87,6 +92,11 @@ module m_vlsit_sha_dma #(
   logic        w_out_cond_full;
   logic        w_out_cond_tmo;
   logic        w_out_cond;
+  logic        w_out_keep;
+  logic [31:0] w_prom_in;
+  logic        w_out_stuck;
+  logic [31:0] w_left_avail;
+  logic [31:0] w_tmo_words;
   logic [31:0] w_burst32;
   logic [31:0] w_free;
   logic [31:0] w_avail;
@@ -98,11 +108,15 @@ module m_vlsit_sha_dma #(
   logic        w_out_ack_ev;
 
   // Request conditions. The burst is legal when it is 1 to 256 words and fits in the input FIFO.
-  // The free room and the available words are counted beyond the words promised to the DMA.
+  // The free room and the available words are counted beyond the words promised to the DMA. A
+  // burst above the output FIFO depth can never be requested without the burst timer: it is
+  // reported as a configuration error when a digest waits for it. A raised output request holds
+  // while words are left.
   always_comb begin : p_com_cond
     w_burst32  = {23'b0, i_burst};
     w_burst_ok = (i_burst != 9'd0) & (w_burst32 <= LPARA_BURST_MAX) & (w_burst32 <= PARA_IN_DEPTH);
-    w_bad      = i_en & ~w_burst_ok;
+    w_out_stuck = i_out_act & (i_tmo == 16'd0) & (w_burst32 > PARA_OUT_DEPTH);
+    w_bad      = i_en & (~w_burst_ok | w_out_stuck);
     w_free     = PARA_IN_DEPTH - {16'b0, i_in_lvl};
     w_avail    = {16'b0, i_out_lvl};
     w_in_cond  = i_en & w_burst_ok & i_in_abs & (w_free >= (reg_pend_in + w_burst32));
@@ -110,22 +124,28 @@ module m_vlsit_sha_dma #(
     w_out_cond_tmo  = i_en & w_burst_ok & i_out_act & (i_tmo != 16'd0) & (reg_tmo_cnt >= i_tmo)
                       & (w_avail > reg_pend_out);
     w_out_cond = w_out_cond_full | w_out_cond_tmo;
+    w_out_keep = w_out_cond_full | (reg_mode_tmo & i_en & w_burst_ok & i_out_act & (w_avail > reg_pend_out));
+    w_left_avail = (w_avail > reg_pend_out) ? (w_avail - reg_pend_out) : 32'd0;
+    w_tmo_words  = (w_left_avail > w_burst32) ? w_burst32 : w_left_avail;
     w_in_ack_ev  = (reg_fsm_in_current_state == ENUM_ST_REQ) & i_in_ack;
     w_out_ack_ev = (reg_fsm_out_current_state == ENUM_ST_REQ) & i_out_ack;
   end
 
   // Input channel FSM: IDLE to REQ when the condition holds, REQ to LOW on the acknowledge, LOW
-  // to IDLE when the acknowledge falls. A cleared or disabled channel returns to IDLE.
+  // to IDLE when the acknowledge falls. A request without an acknowledge returns to IDLE when its
+  // condition no longer holds (final, disable, other context) or when the channel is cleared.
   always_comb begin : p_com_fsm_in
     w_fsm_in_nxt_state = reg_fsm_in_current_state;
     case (reg_fsm_in_current_state)
       ENUM_ST_IDLE: begin
-        if (w_in_cond)
+        if (w_in_cond && !i_in_ack)
           w_fsm_in_nxt_state = ENUM_ST_REQ;
       end
       ENUM_ST_REQ: begin
         if (i_in_ack)
           w_fsm_in_nxt_state = ENUM_ST_LOW;
+        else if (!w_in_cond)
+          w_fsm_in_nxt_state = ENUM_ST_IDLE;
       end
       ENUM_ST_LOW: begin
         if (!i_in_ack)
@@ -143,12 +163,14 @@ module m_vlsit_sha_dma #(
     w_fsm_out_nxt_state = reg_fsm_out_current_state;
     case (reg_fsm_out_current_state)
       ENUM_ST_IDLE: begin
-        if (w_out_cond)
+        if (w_out_cond && !i_out_ack)
           w_fsm_out_nxt_state = ENUM_ST_REQ;
       end
       ENUM_ST_REQ: begin
         if (i_out_ack)
           w_fsm_out_nxt_state = ENUM_ST_LOW;
+        else if (!w_out_keep)
+          w_fsm_out_nxt_state = ENUM_ST_IDLE;
       end
       ENUM_ST_LOW: begin
         if (!i_out_ack)
@@ -162,19 +184,22 @@ module m_vlsit_sha_dma #(
   end
 
   // Promised words and beats. The input promise grows by a burst at the acknowledge and falls with
-  // each pushed word. The output promise grows by the words that will be popped (a burst, or the
-  // valid words of a timeout burst) and falls with each popped word. reg_left counts the beats
-  // of the burst that the DMA has still to read, so the padding flag follows the real burst.
+  // each pushed word; it ends with the message, so a short last burst leaves no promise behind
+  // when the context stops absorbing. The output promise grows by the words that will be popped
+  // (a burst, or the valid words of a timeout burst) and falls with each popped word. reg_left
+  // counts the beats of the burst that the DMA has still to read, so the padding flag follows the
+  // real burst.
   always_comb begin : p_com_pend
-    w_pend_in_nxt  = reg_pend_in;
+    w_prom_in      = reg_pend_in + (w_in_ack_ev ? w_burst32 : 32'd0);
     w_pend_out_nxt = reg_pend_out;
     w_left_nxt     = reg_left;
-    if (w_in_ack_ev)
-      w_pend_in_nxt = w_pend_in_nxt + w_burst32;
-    if (i_in_push_ev && (w_pend_in_nxt != 32'd0))
-      w_pend_in_nxt = w_pend_in_nxt - 32'd1;
+    w_pend_in_nxt  = 32'd0;
+    if (i_in_abs && i_in_push_ev && (w_prom_in != 32'd0))
+      w_pend_in_nxt = w_prom_in - 32'd1;
+    else if (i_in_abs)
+      w_pend_in_nxt = w_prom_in;
     if (w_out_ack_ev) begin
-      w_pend_out_nxt = w_pend_out_nxt + (reg_mode_tmo ? (w_avail - reg_pend_out) : w_burst32);
+      w_pend_out_nxt = w_pend_out_nxt + (reg_mode_tmo ? w_tmo_words : w_burst32);
       w_left_nxt     = w_burst32;
     end
     if (i_out_pop_ev && (w_pend_out_nxt != 32'd0))
@@ -202,8 +227,9 @@ module m_vlsit_sha_dma #(
       reg_fsm_out_current_state <= w_fsm_out_nxt_state;
   end
 
-  // Counters, timeout bookkeeping and the valid-word register. A clear request (soft reset or
-  // abort of the selected context) empties the promises and the padding state.
+  // Counters, timeout bookkeeping and the valid-word register, which is loaded with the request
+  // and again with the acknowledge because words can arrive in between. A clear request (soft
+  // reset or abort of the selected context) empties the promises and the padding state.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_cnt
     if (!i_rst_n_core) begin
       reg_pend_in  <= 32'd0;
@@ -230,14 +256,16 @@ module m_vlsit_sha_dma #(
         reg_pend_out <= w_pend_out_nxt;
         reg_left     <= w_left_nxt;
         reg_tmo_cnt  <= w_tmo_cnt_nxt;
-        if ((reg_fsm_out_current_state == ENUM_ST_IDLE) && w_out_cond) begin
+        if (w_out_ack_ev && reg_mode_tmo)
+          reg_dvld <= 9'(w_tmo_words);
+        if ((reg_fsm_out_current_state == ENUM_ST_IDLE) && w_out_cond && !i_out_ack) begin
           reg_mode_tmo <= ~w_out_cond_full;
           if (!w_out_cond_full) begin
             reg_pad  <= 1'b1;
-            reg_dvld <= 9'(w_avail - reg_pend_out);
+            reg_dvld <= 9'(w_tmo_words);
           end
         end
-        if (reg_pad && (w_left_nxt == 32'd0) && (reg_fsm_out_current_state == ENUM_ST_IDLE))
+        if (reg_pad && (w_left_nxt == 32'd0) && (reg_fsm_out_current_state == ENUM_ST_IDLE) && !w_out_cond)
           reg_pad <= 1'b0;
       end
     end
@@ -249,7 +277,7 @@ module m_vlsit_sha_dma #(
     o_act    = (reg_fsm_in_current_state != ENUM_ST_IDLE) | (reg_fsm_out_current_state != ENUM_ST_IDLE);
     o_dvld   = reg_dvld;
     o_pad_ok = reg_pad & (reg_left != 32'd0);
-    o_ev_tmo = (reg_fsm_out_current_state == ENUM_ST_IDLE) & w_out_cond & ~w_out_cond_full;
+    o_ev_tmo = (reg_fsm_out_current_state == ENUM_ST_IDLE) & w_out_cond & ~w_out_cond_full & ~i_out_ack;
     o_ev_cfg = w_bad & ~reg_bad_prev;
   end
 

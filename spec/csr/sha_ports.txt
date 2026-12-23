@@ -137,3 +137,7 @@ Module m_vlsit_csr_sha (asynchronous); register clock i_clk_reg
 | i_sha_irq_sts_ent | input | 1 | sha_irq_sts.ent (status in) | i_clk_reg |
 | i_sha_irq_sts_tmo | input | 1 | sha_irq_sts.tmo (status in) | i_clk_reg |
 | i_sha_irq_sts_len | input | 1 | sha_irq_sts.len (status in) | i_clk_reg |
+| o_reg_rd_en | output | 1 | Register read event | i_clk_reg |
+| o_reg_rd_addr | output | 16 | Address of the read event, 0 when idle | i_clk_reg |
+| o_reg_wr_en | output | 1 | Register write event | i_clk_reg |
+| o_reg_wr_addr | output | 16 | Address of the write event, 0 when idle | i_clk_reg |

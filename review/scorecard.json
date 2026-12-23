@@ -1,0 +1,116 @@
+{
+ "ip": "m_vlsit_sha_top",
+ "reviewed_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md",
+ "date": "2026-12-23",
+ "areas": [
+  {
+   "id": "application_fit",
+   "weight": 1,
+   "score": 4,
+   "justification": "Two named products with sizes and time limits"
+  },
+  {
+   "id": "features",
+   "weight": 1,
+   "score": 3,
+   "justification": "Disabled options are ignored silently, PB-12"
+  },
+  {
+   "id": "functions",
+   "weight": 1.5,
+   "score": 2,
+   "justification": "Three High bugs in the control path: PB-01, PB-02, PB-06"
+  },
+  {
+   "id": "interfaces",
+   "weight": 1.5,
+   "score": 2,
+   "justification": "AXI and DMA defects PB-03 to PB-08"
+  },
+  {
+   "id": "clock_reset_cdc",
+   "weight": 1.5,
+   "score": 2,
+   "justification": "Clean structure on reading, but no CDC or RDC result (F-03)"
+  },
+  {
+   "id": "parameters",
+   "weight": 1,
+   "score": 3,
+   "justification": "Table equals the RTL; two example configurations are illegal"
+  },
+  {
+   "id": "data_representation",
+   "weight": 0.5,
+   "score": 4,
+   "justification": "Byte lanes and digest order defined and matched"
+  },
+  {
+   "id": "asic_feasibility",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Synthesizable style, no latch; never synthesized here"
+  },
+  {
+   "id": "sdc_timing",
+   "weight": 1.5,
+   "score": 1,
+   "justification": "No SDC file and no timing result"
+  },
+  {
+   "id": "area_power",
+   "weight": 1,
+   "score": 1,
+   "justification": "Not stated; library open (TBD-005)"
+  },
+  {
+   "id": "performance",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Cycle formula follows from the RTL; clock not shown"
+  },
+  {
+   "id": "software_ease",
+   "weight": 1,
+   "score": 2,
+   "justification": "SHAKE flow fails on the second message; early read gives zeros"
+  },
+  {
+   "id": "dft",
+   "weight": 1,
+   "score": 2,
+   "justification": "Statement of intent only"
+  },
+  {
+   "id": "security_ras",
+   "weight": 1,
+   "score": 2,
+   "justification": "PB-02, PB-04 and PB-13"
+  },
+  {
+   "id": "verification_quality",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Broad passing suites, but the flow does not start and key sequences are avoided"
+  },
+  {
+   "id": "documentation",
+   "weight": 0.5,
+   "score": 3,
+   "justification": "Traceable; stale references and open decisions"
+  },
+  {
+   "id": "integration_effort",
+   "weight": 1,
+   "score": 3,
+   "justification": "File list incomplete for the asynchronous build (F-01)"
+  },
+  {
+   "id": "market_position",
+   "weight": 1,
+   "score": 0,
+   "justification": "Not assessed: no market comparison was made"
+  }
+ ],
+ "findings": []
+}

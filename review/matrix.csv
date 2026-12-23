@@ -1,0 +1,31 @@
+requirement,rql_module,rtl_location,test_or_property,status,comment
+REQ-FUNC-001,m_vlsit_sha_core256;m_vlsit_sha_core512;m_vlsit_sha_keccak,rtl/m_vlsit_sha_core256.sv:242,TEST-001,mismatch,Arithmetic matches; PB-01 gives a wrong SHA-2 digest after soft reset
+REQ-FUNC-002,m_vlsit_sha_top,rtl/m_vlsit_sha_top.sv:433,TEST-002,match,
+REQ-FUNC-003,m_vlsit_sha_core256;m_vlsit_sha_pad,rtl/m_vlsit_sha_pad.sv:104,TEST-001,match,
+REQ-FUNC-004,m_vlsit_sha_pad,rtl/m_vlsit_sha_pad.sv:104,TEST-003,match,
+REQ-FUNC-005,m_vlsit_sha_seq;m_vlsit_sha_pad,rtl/m_vlsit_sha_seq.sv:553,TEST-004,match,
+REQ-FUNC-006,m_vlsit_sha_seq;m_vlsit_sha_ctxmem,rtl/m_vlsit_sha_seq.sv:456,TEST-005;SVA-002,mismatch,"PB-16, PB-17"
+REQ-FUNC-007,m_vlsit_sha_outp;m_vlsit_sha_keccak,rtl/m_vlsit_sha_outp.sv:179,TEST-006,match,
+REQ-FUNC-008,m_vlsit_sha_seq,rtl/m_vlsit_sha_seq.sv:422,TEST-007,mismatch,PB-01
+REQ-FUNC-009,m_vlsit_sha_seq,rtl/m_vlsit_sha_seq.sv:455,TEST-008,mismatch,"PB-11, PB-14"
+REQ-IF-001,m_vlsit_sha_axi_sub,rtl/m_vlsit_sha_axi_sub.sv:237,TEST-009;SVA-001,mismatch,"PB-03, PB-05, PB-15"
+REQ-IF-002,m_vlsit_sha_axi_sub,rtl/m_vlsit_sha_axi_sub.sv:192,TEST-009,match,
+REQ-IF-003,m_vlsit_csr_sha,rtl/csr/m_vlsit_csr_sha.sv:554,TEST-010,match,
+REQ-IF-004,m_vlsit_sha_dma,rtl/m_vlsit_sha_dma.sv:172,TEST-011;SVA-004,mismatch,"PB-06, PB-07, PB-08, PB-09"
+REQ-IF-005,m_vlsit_sha_prng,rtl/m_vlsit_sha_prng.sv:186,TEST-012,match,
+REQ-CLK-001,m_vlsit_sha_top;m_vlsit_csr_sha,rtl/csr/m_vlsit_csr_sync.sv:33,TEST-013,not verified,"F-01, F-03: no CDC result"
+REQ-RESET-001,m_vlsit_sha_top,rtl/m_vlsit_sha_top.sv:1,TEST-014,match,
+REQ-REG-001,m_vlsit_csr_sha,rtl/csr/m_vlsit_csr_sha.sv:846,TEST-010;TEST-022,match,
+REQ-PARAM-001,m_vlsit_sha_top,rtl/m_vlsit_sha_top.sv:433,TEST-015,match,
+REQ-ERR-001,m_vlsit_sha_seq;m_vlsit_sha_axi_sub,rtl/m_vlsit_sha_seq.sv:426,TEST-016,mismatch,"PB-11, PB-12"
+REQ-INT-001,m_vlsit_sha_irq,rtl/m_vlsit_sha_irq.sv:66,TEST-017;SVA-003,mismatch,PB-10
+REQ-PERF-001,m_vlsit_sha_seq,rtl/m_vlsit_sha_seq.sv:677,TEST-018,not verified,F-03: 446 MHz not shown
+REQ-PERF-002,m_vlsit_sha_seq,rtl/m_vlsit_sha_seq.sv:677,TEST-018,not verified,F-03: clock not shown
+REQ-PERF-003,m_vlsit_sha_core256;m_vlsit_sha_keccak,rtl/m_vlsit_sha_seq.sv:677,TEST-018,match,
+REQ-SEC-001,m_vlsit_sha_seq;m_vlsit_sha_fault,rtl/m_vlsit_sha_seq.sv:931,TEST-019;SVA-005,mismatch,PB-13
+REQ-SEC-002,m_vlsit_sha_fault;m_vlsit_sha_seq,rtl/m_vlsit_sha_seq.sv:687,TEST-020,mismatch,"PB-02, PB-04"
+REQ-SEC-003,m_vlsit_sha_keccak_dom;m_vlsit_sha_prng,rtl/m_vlsit_sha_keccak_dom.sv:283,TEST-021,match,
+REQ-RTL-001,all,rtl/m_vlsit_sha_top.sv:175,TEST-023,not verified,F-04: lint warnings; rule checker not rerun
+REQ-VER-001,all,verification/env/run_regress_ws.py:37,Review,mismatch,"F-02, F-05"
+REQ-DFT-001,all,rtl/m_vlsit_sha_top.sv:1,TEST-024,not verified,F-03: no DFT flow
+REQ-PD-001,all,rtl/m_vlsit_sha_top.sv:1,STA,not implemented,F-03: sha_top.sdc missing

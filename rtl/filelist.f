@@ -24,3 +24,13 @@ m_vlsit_sha_pad.sv
 m_vlsit_sha_seq.sv
 m_vlsit_sha_top.sv
 ../../000_Common/rtl_lib/m_vlsit_rst_sync.sv
+../../000_Common/rtl_lib/m_vlsit_afifo_cell_sync.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_RN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_DFF_SN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_SN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_RN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_SN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_RN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_SYNC_4FF_SN.sv
+../../000_Common/rtl_cells/VLSIT_CELL_TIEH.sv
