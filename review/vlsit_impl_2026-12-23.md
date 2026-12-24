@@ -694,7 +694,7 @@ Existing regression on the fixed RTL: 47 suites run, 46 pass, 1 fail. Failed: `f
 Limits of the fixes:
 
 - The checkers 69, 72, 74 and 75 of `sha_checkers.sv` were changed with the fixes: they now know a lock or gate that comes during a burst, and burst code 3.
-- F-03 to F-06 and the points of the specification review are not covered by these fixes.
+- F-03 to F-06 were handled later; see section 8.
 - The specification was updated with the fixes (sections 4, 6.3, 12, 20: DEC-033, DEC-034, DEC-038 and the new DEC-039 to DEC-042).
 - CDC, timing, area, coverage and mutation were not run on the fixed RTL.
 
@@ -704,4 +704,36 @@ Tests added to the repository on 2026-12-24:
 - Of F-02, the script side is fixed: the runner copies `000_Common/rtl_cells`, goes on without the NIST archives, returns an error code when a suite fails, and takes the msys64 folder from `VLSIT_MSYS64`; the two late declarations in the checker file were moved up. The tool paths of the `Makefile` are still defaults of another PC and must be given on the command line.
 - The first commit of the fixes (3dc2f20) needs these changes: its file list names cells that the runner of that commit does not copy, so `make verify` cannot build there.
 - Full regression from the repository with the final testbench and checkers: 47 existing suites, 47 pass, 0 fail. The first run was cut off from outside after 39 suites, all of them passed; the other 8 ran afterwards on the same inputs.
+
+## 8. Changes for F-03 to F-06
+
+*VI: Các thay đổi cho F-03 đến F-06.*
+
+Made on 2026-12-24 on branch `fix/sha-review-findings`, which starts at commit a2a9e02.
+
+| ID | Change | State |
+|---|---|---|
+| F-03 | `sdc/sha_top.sdc` and its name check are delivered. `syn/run_syn.sh` synthesizes the IP with a free 45 nm library: 395 MHz for the default build and 217 MHz for CFG-BOOT, which needs 446 MHz, so the boot target is not supported by this estimate. `syn/cdc_check.py` finds no unknown clock crossing in the build with two clocks (`vlsit_cdc_rdc_2026-12-24.md`). The README is corrected. | See the limits below |
+| F-04 | Parameters are compared with zero, widths are explicit, and the seed register count limit in the register source is 8 instead of 16, which removes the out-of-range indexes. Verilator -Wall warnings before and after: default 72 and 48, DMA with faults 61 and 36, no zeroing 63 and 38, masked 58 and 33; no error. All width and index classes are gone. | Fixed; the rest is listed below |
+| F-05 | The tests of section 7 cover the three scenarios of the finding. 8 more tests cover the early read of the digest (DEC-043). | Fixed |
+| F-06 | The header and the port comments of the top module describe the built options. | Fixed |
+
+DEC-043 (decided by the user, PB-03 of the specification review) changed the RTL: `m_vlsit_sha_axi_sub` answers a beat without data with SLVERR, and `m_vlsit_sha_seq` raises the done event and `ready` when the digest words can be read.
+
+Evidence:
+
+- Full regression on the changed RTL: 47 existing suites and 6 review suites with 53 tests, 53 suites in total, all pass with no scoreboard and no assertion failure. Two header comments were rewrapped after the runs; no code changed.
+- The early-read tests fail on the RTL of commit a2a9e02 and pass on the changed RTL.
+- The 19 waveforms of the specification were simulated again. 16 are the same; WF-005, WF-006 and WF-009 were replaced.
+- The rule checker reports 34 errors, the same rules and counts as before the change (24 ARI-05, 10 COM-13).
+
+Checkers changed: 72 expects SLVERR and zero for an empty read, and the new checker 107 tests that the digest is in the FIFO at the done event.
+
+Lint warnings that remain, with the reason: outputs left open on purpose (PINCONNECTEMPTY), signals and parameters used only by options that are not built (UNUSEDSIGNAL, UNUSEDPARAM), comparisons that are constant for one parameter value (UNSIGNED), and two classes inside the shared library `000_Common`, which this IP does not own (BLKSEQ, SYNCASYNCNET).
+
+Limits:
+
+- No commercial CDC, RDC or timing tool was available. The crossing check is a script on the synthesized netlist, and the SDC was checked for names and coverage only.
+- The timing numbers are estimates before placement with a free 45 nm library at the typical corner; they are no sign-off.
+- Coverage and mutation were not measured again.
 

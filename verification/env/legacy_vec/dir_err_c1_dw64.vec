@@ -18,7 +18,7 @@ apbw 008 00000101
 rwin 1
 rclr
 axir 0 1
-expr 0
+expr 2
 expz 1
 chka 074 ffffffff 00100200
 chka 0c0 00020000 00020000

@@ -59,9 +59,11 @@
    },
    {
     "name": "o_axi_rresp",
-    "wave": "=...........",
+    "wave": "=.=...=.....",
     "data": [
-     "0"
+     "2",
+     "0",
+     "2"
     ]
    }
   ],
@@ -81,6 +83,6 @@
   ]
  ],
  "head": {
-  "text": "WF-005: simulation of the RTL (verification/waveforms_sim)"
+  "text": "Simulation of WF-005 (window of the figure, slot grid of the specification)"
  }
 }

@@ -468,6 +468,7 @@ tag PB03_bug_read_before_digest
 chkunst
 rhold 0
 waitbg
+expr 2
 expect 32 4 0000000000000000 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0
 dmaman 0
 rhold 0
@@ -497,6 +498,7 @@ tag PB03_ctl_read_after_digest
 chkunst
 rhold 0
 waitbg
+expr 0
 expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
 dmaman 0
 rhold 0
@@ -4134,12 +4136,133 @@ expb 0
 rwin 1
 rburst 0
 axir 0 1
-expr 0
+expr 2
+tag PB15_ctl_fixed_and_incr:PB15_legal_burst_code_empty_fifo
+chka 074 00000f00 00000200
 burst 1
 axiw 0 1 5
 expb 0
 rwin 1
 rburst 1
 axir 0 1
+expr 2
+tag PB15_ctl_fixed_and_incr:PB15_legal_burst_code_empty_fifo
+chka 074 00000f00 00000200
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha256_dma64
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha256_dma64_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha256_dma64_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha256_dma64_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha256_dma64_whole_digest_in_fifo
+chka 064 ffff0000 00040000
+axir 1 4
 expr 0
+expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha256_dma64_not_ready_after_last_word
+chka 060 00000004 00000000
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha512_dma64
+apbw 008 00010301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha512_dma64_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha512_dma64_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha512_dma64_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha512_dma64_whole_digest_in_fifo
+chka 064 ffff0000 00080000
+axir 1 8
+expr 0
+expect 64 8 ba7a6193a135afdd 314120ae497341cc a27ea9894efae612 9ad3554be6ee9e0a a8c14f272a999221 bdebfea3233cba36 0ee83c6423444d45 9fa44ca54fc99a2a
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha512_dma64_not_ready_after_last_word
+chka 060 00000004 00000000
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha3_256_dma64
+apbw 008 00010901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha3_256_dma64_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha3_256_dma64_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha3_256_dma64_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha3_256_dma64_whole_digest_in_fifo
+chka 064 ffff0000 00040000
+axir 1 4
+expr 0
+expect 32 4 b225e24fa75d983a bd90d36b2d175c04 5b529d3e6e085f85 3215431145e2bf46
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha3_256_dma64_not_ready_after_last_word
+chka 060 00000004 00000000
 end

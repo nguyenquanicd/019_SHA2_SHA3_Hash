@@ -101,7 +101,7 @@ SUITES['main64_mask'] = (suite_cfg(64, ALL, MASK=1), MAIN64_FILES, CL_NO_DMA & ~
 _RA = [1, 3, 9]
 _RVF = ['+FOCUSED']
 SUITES['review_dma64'] = (suite_cfg(64, _RA, 16, DMA=1, FDUP=1, ALARM=1), vf('review_dma64_dw64.vec'), 0x2FF, _RVF, False)
-SUITES['review_dma32'] = (suite_cfg(32, _RA, 2, U256=8, DMA=1), vf('review_dma32_dw32.vec'), 0x2FF, _RVF, False)
+SUITES['review_dma32'] = (suite_cfg(32, _RA + [12], 2, U256=8, DMA=1), vf('review_dma32_dw32.vec'), 0x2FF, _RVF, False)
 SUITES['review_redo64'] = (suite_cfg(64, _RA, 2, FDUP=1, FREDO=1), vf('review_redo64_dw64.vec'), 0x2FF, _RVF, False)
 SUITES['review_min64'] = (suite_cfg(64, [1], 2, ZERO=0), vf('review_min64_dw64.vec'), 0x2FF, _RVF, False)
 SUITES['review_mask64'] = (suite_cfg(64, [1, 7], 2, MASK=1), vf('review_mask64_dw64.vec'), 0x2FF, _RVF, False)

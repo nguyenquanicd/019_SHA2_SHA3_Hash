@@ -188,4 +188,43 @@ tag PB13_ctl_digests_without_zeroing:PB13_ctl
 waitlvl 4 400000
 axir 0 4
 expect 32 4 8ce45ebf638f725f fa980349c053f477 9abe564e4c8d5b64 99a86c4d34eccf41
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha256_nozero64
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha256_nozero64_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha256_nozero64_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha256_nozero64_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha256_nozero64_whole_digest_in_fifo
+chka 064 ffff0000 00040000
+axir 1 4
+expr 0
+expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha256_nozero64_not_ready_after_last_word
+chka 060 00000004 00000000
 end

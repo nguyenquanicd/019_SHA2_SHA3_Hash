@@ -115,7 +115,7 @@ module m_vlsit_sha_outp #(
       case (i_alg)
         4'd0,
         4'd1: begin
-          pos = {i_k[7:2], 5'b0} + {6'b0, 3'd3 - {1'b0, i_k[1:0]}, 3'b0};
+          pos = {i_k[7:2], 5'b0} + {5'b0, 3'd3 - {1'b0, i_k[1:0]}, 3'b0};
           f_dbyte = i_s[pos +: 8];
         end
         4'd2,

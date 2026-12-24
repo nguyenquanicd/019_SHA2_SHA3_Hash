@@ -110,6 +110,7 @@ module m_vlsit_sha_seq #(
   output logic                       o_sts_busy,
   output logic                       o_sts_idle,
   output logic                       o_sts_ready,
+  output logic                       o_out_act,
   output logic [3:0]                 o_sts_cstate,
   output logic [31:0]                o_blk_cnt,
   output logic [31:0]                o_byte_cnt,
@@ -131,6 +132,7 @@ module m_vlsit_sha_seq #(
   input  wire  [PARA_AXI_DW-1:0]     i_in_pop_data,
   input  wire  [PARA_CTX_N-1:0]      i_in_empty,
   input  wire  [PARA_CTX_N-1:0]      i_out_empty,
+  input  wire  [PARA_CTX_N-1:0]      i_out_full,
   output logic [PARA_CTX_N-1:0]      o_clr_ctx,
   output logic                       o_dma_clr,
 
@@ -216,6 +218,7 @@ module m_vlsit_sha_seq #(
   logic [PARA_CTX_N-1:0]       reg_c2nd;
   logic [PARA_CTX_N-1:0]       reg_cperm;
   logic [PARA_CTX_N-1:0]       reg_cpush;
+  logic [PARA_CTX_N-1:0]       reg_crdy;
   logic [PARA_CTX_N-1:0]       reg_cpdone;
 
   logic [PARA_CTX_N-1:0][3:0]  w_cst_nxt;
@@ -228,6 +231,8 @@ module m_vlsit_sha_seq #(
   logic [PARA_CTX_N-1:0]       w_c2nd_nxt;
   logic [PARA_CTX_N-1:0]       w_cperm_nxt;
   logic [PARA_CTX_N-1:0]       w_cpush_nxt;
+  logic [PARA_CTX_N-1:0]       w_crdy_nxt;
+  logic [PARA_CTX_N-1:0]       w_rdy_ev_v;
   logic [PARA_CTX_N-1:0]       w_cpdone_nxt;
 
   // Internal signal declarations: command decode and per-context events
@@ -841,6 +846,22 @@ module m_vlsit_sha_seq #(
     end
   end
 
+  // Digest readable (DEC-043): the event of a context is raised once for each message, when the
+  // whole digest (or the first output block of SHAKE) is in the output FIFO, or earlier when that
+  // FIFO is full. The flag holds until the context is started again, cleared, freed or locked.
+  always_comb begin : p_com_rdy
+    w_rdy_ev_v = '0;
+    w_crdy_nxt = reg_crdy;
+    for (int idx = 0; idx < PARA_CTX_N; idx++) begin
+      w_rdy_ev_v[idx] = ~reg_crdy[idx] & ~w_clr_v[idx] & ~w_flt_v[idx]
+                      & (w_done_v[idx] | w_permev_v[idx] | (reg_cpush[idx] & i_out_full[idx]));
+      if (w_init_v[idx] || w_flt_v[idx] || w_clr_v[idx])
+        w_crdy_nxt[idx] = 1'b0;
+      else if (w_rdy_ev_v[idx])
+        w_crdy_nxt[idx] = 1'b1;
+    end
+  end
+
   // Outputs of the context table: the acceptance of message words, the algorithm and the
   // push flag for the digest pusher, and the events of finished messages.
   always_comb begin : p_com_out
@@ -849,18 +870,21 @@ module m_vlsit_sha_seq #(
       o_ctx_abs[idx] = (reg_cst[idx] == LPARA_ST_ABS[3:0]) & ~w_len_kill[idx];
     o_push_flag = reg_cpush;
     o_ctx_alg   = reg_calg;
-    o_ev_cdone  = w_be_fin_v;
+    o_ev_cdone  = w_rdy_ev_v;
   end
 
   // Status of the selected context and of the IP. busy: an item is in the front end, in the slot
-  // or in a core. idle: not busy and no context holds words. An invalid selection reads as free.
+  // or in a core. idle: not busy and no context holds words. ready: the digest is readable and at
+  // least one word of it is in the output FIFO (DEC-043). An invalid selection reads as free.
+  // o_out_act tells the DMA handshake that the context is in its output phase.
   always_comb begin : p_com_sts
     w_busy       = (reg_fsm_fe_current_state != ENUM_ST_IDLE) | reg_pf_valid
                 | (reg_fsm_be_current_state != ENUM_ST_BIDLE);
     o_sts_busy   = w_busy;
     o_sts_idle   = ~w_busy;
     o_sts_cstate = w_cx_ok ? reg_cst[w_cx] : LPARA_ST_FREE[3:0];
-    o_sts_ready  = w_cx_ok & ((reg_cst[w_cx] == LPARA_ST_RDY[3:0]) | (reg_cst[w_cx] == LPARA_ST_SQZ[3:0]));
+    o_sts_ready  = w_cx_ok & reg_crdy[w_cx] & ~i_out_empty[w_cx];
+    o_out_act    = w_cx_ok & ((reg_cst[w_cx] == LPARA_ST_RDY[3:0]) | (reg_cst[w_cx] == LPARA_ST_SQZ[3:0]));
     o_blk_cnt    = w_cx_ok ? reg_cblk[w_cx] : 32'd0;
     o_byte_cnt   = w_cx_ok ? reg_ctot[w_cx][31:0] : 32'd0;
     for (int idx = 0; idx < PARA_CTX_N; idx++) begin
@@ -882,6 +906,7 @@ module m_vlsit_sha_seq #(
       reg_c2nd   <= '0;
       reg_cperm  <= '0;
       reg_cpush  <= '0;
+      reg_crdy   <= '0;
       reg_cpdone <= '0;
       reg_cpdone_d <= '0;
       reg_cmask  <= '0;
@@ -896,6 +921,7 @@ module m_vlsit_sha_seq #(
       reg_c2nd   <= w_c2nd_nxt;
       reg_cperm  <= w_cperm_nxt;
       reg_cpush  <= w_cpush_nxt;
+      reg_crdy   <= w_crdy_nxt;
       reg_cpdone <= w_cpdone_nxt;
       reg_cpdone_d <= reg_cpdone & w_cpdone_nxt;
       reg_cmask  <= w_cmask_nxt;

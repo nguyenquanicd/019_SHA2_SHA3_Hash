@@ -1,4 +1,5 @@
-"""Writes the vectors of the review bug tests (PB-01 to PB-17 of review/vlsit_impl_2026-12-23.md).
+"""Writes the vectors of the review bug tests (PB-01 to PB-17 of review/vlsit_impl_2026-12-23.md) and of
+the early digest read (PB-03 of review/vlsit_spec_2026-12-23.md, DEC-043; tests DEC043_*, bug = before DEC-043).
 Each test starts with a reset of both domains and is named PBnn_<kind>_<what>:
   bug  fails on the RTL before the fix (commit 28d9ed3) and passes after it
   ctl  control: the same flow without the trigger, passes on both
@@ -17,7 +18,7 @@ from gen_fault import sec, FLT, CFG
 from gen_mask import seed_cmd
 
 OUT = os.path.join(V.VER, 'vec')
-AXI_LEN_EV, ENT_EV = 1 << 23, 1 << 21
+AXI_LEN_EV, ENT_EV, UDF = 1 << 23, 1 << 21, 1 << 17
 ABC = b'abc'
 READY = 'poll 060 f00 100 2000'          # the selected context absorbs
 DONE = 'poll 060 4 4 20000'              # digest ready
@@ -125,7 +126,7 @@ def pb02():
 
 
 def pb03():
-    """RDATA of a waiting beat. A beat presented before the digest is zero (underflow, 6.3) and stays zero."""
+    """RDATA of a waiting beat. A beat presented before the digest is zero with SLVERR (DEC-043) and stays so."""
     for name, early in (('PB03_bug_read_before_digest', 1), ('PB03_ctl_read_after_digest', 0)):
         v = new('review_dma64', name)
         v.start(1, 0)
@@ -140,7 +141,7 @@ def pb03():
         if not early:
             for c in ('rhold 1', 'wait 3', 'axirbg 0 4', 'wait 60'):
                 v.add(c)
-        for c in ('tag ' + name, 'chkunst', 'rhold 0', 'waitbg'):
+        for c in ('tag ' + name, 'chkunst', 'rhold 0', 'waitbg', 'expr %d' % (2 if early else 0)):
             v.add(c)
         ws = V.words(V.digest(1, ABC), 8)
         v.add('expect 32 4 ' + ' '.join(v.hx(w) for w in ([0] + ws[:3] if early else ws)))
@@ -423,8 +424,9 @@ def pb15():
     v = new('review_dma64', 'PB15_ctl_fixed_and_incr')
     init(v, 1, 0)
     for b in (0, 1):
-        for c in ('burst %d' % b, 'axiw 0 1 5', 'expb 0', 'rwin 1', 'rburst %d' % b, 'axir 0 1', 'expr 0'):
+        for c in ('burst %d' % b, 'axiw 0 1 5', 'expb 0', 'rwin 1', 'rburst %d' % b, 'axir 0 1', 'expr 2'):
             v.add(c)
+        v.chk(ERR, 0xF00, 0x200, 'PB15_legal_burst_code_empty_fifo')
 
 
 def pb16():
@@ -470,6 +472,43 @@ def pb17():
     v.chk(RAW, ENT_EV, 0, 'PB17_no_ent')
 
 
+def dec043():
+    """A digest read without data gets SLVERR and zero, takes no word away and the digest that follows is complete."""
+    for suite, codes in (('review_dma64', (1, 3, 9)), ('review_dma32', (1, 3)), ('review_nozero64', (1,)), ('review_min64', (1,))):
+        for code in codes:
+            name = 'DEC043_bug_early_read_%s_%s' % (V.ALGNAME[code], suite[7:])
+            v = new(suite, name)
+            init(v, code, 1)
+            v.feed(1, ABC)
+            for c in ('rwin 1', 'rclr', 'axir 1 4', 'expr 2', 'expz 4'):
+                v.add(c)
+            v.chk(ERR, 0xFFFFFFFF, 0x00400201, name + '_record')
+            v.chk(RAW, UDF, UDF, name + '_event')
+            v.chk(STS, 0xF04, 0x100, name + '_not_ready')
+            v.add('rclr')
+            final(v, 3)
+            v.add(DONE)
+            n = (V.DLEN[code] + v.wb - 1) // v.wb
+            v.chk(LVL, 0xFFFF0000, n << 16, name + '_whole_digest_in_fifo')
+            v.add('axir 1 %d' % n)
+            v.add('expr 0')
+            v.add('expect %d %d %s' % (V.DLEN[code], n, ' '.join(v.hx(w) for w in V.words(V.digest(code, ABC), v.wb))))
+            v.add('rclr')
+            v.add('axir 1 1')
+            v.add('expr 2')
+            v.add('expz 1')
+            v.chk(STS, 4, 0, name + '_not_ready_after_last_word')
+    v = new('review_dma32', 'DEC043_bug_shake_read_faster_than_squeeze')   # a block of 42 words fills the FIFO of 32
+    message(v, 12, 0, ABC)
+    for c in (DONE, 'rwin 1', 'rclr', 'axir 0 32', 'expr 0', 'axir 0 256', 'expr 2'):
+        v.add(c)
+    v.chk(RAW, UDF, UDF, 'DEC043_shake_event')
+    v.cmd(ABORT)
+    v.add('rclr')
+    init(v, 1, 0)
+    absorb(v, 1, 0, ABC, 'DEC043_next_message')
+
+
 def write_all():
     os.makedirs(OUT, exist_ok=True)
     for suite, dw in SUITE_DW.items():
@@ -488,7 +527,7 @@ def write_all():
         f.save(os.path.join(OUT, '%s_dw%d.vec' % (suite, dw)))
 
 
-for _pb in (pb01, pb02, pb03, pb04, pb05, pb06, pb07, pb08, pb09, pb10, pb11, pb12, pb13, pb14, pb15, pb16, pb17):
+for _pb in (pb01, pb02, pb03, pb04, pb05, pb06, pb07, pb08, pb09, pb10, pb11, pb12, pb13, pb14, pb15, pb16, pb17, dec043):
     _pb()
 
 if __name__ == '__main__':

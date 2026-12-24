@@ -386,3 +386,29 @@ Sample of 2 of 15 findings drawn by the gate script: no false positive. False ne
 - The review list was taken from the features of the document and was not confirmed with the user beforehand.
 - The CSR workbook was read through its generator source, not in Excel, and the figures were not checked one by one.
 - Area, power, timing and DFT have no data to judge.
+
+## 7. Changes made after the review
+
+*VI: Các thay đổi sau review.*
+
+The user asked on 2026-12-24 to fix the points of this review. Sections 1 to 6 describe specification v0.1; this section describes v0.2. The register in section 4 stays with the engineer.
+
+| ID | Change | Place |
+|---|---|---|
+| PB-01 | `init` during the zeroing sweep is described, and that `sha_sts.idle` does not show the sweep. | 10.1 |
+| PB-02 | Abort is a mandatory last step of every SHAKE message (S15). | 10.1, 11.2 |
+| PB-03 | Decided by the user on 2026-12-24: a beat that reads an empty digest window gets SLVERR and zero; the done event and `ready` wait until the digest words can be read (DEC-043). RTL, register texts, checkers and tests were changed with it. The zero padding of a short DMA burst stays OKAY. | 5.3, 6.3, 6.4, 10, 11.2, 12, 20 |
+| PB-04 | Rules for a short last DMA burst, for the withdrawal of a request and for the accounting between messages. | 6.3 |
+| PB-05 | The collision rule holds for each bit; the delay of DEC-042 is described. | 11.3 |
+| PB-06 | The fault state 0xF is a row of the state table with its exits. | 10.1 |
+| F-01 | CFG-STOR and CFG-FULL use a 64-bit window. | 8 |
+| F-02 | The text says that FIFO storage is not overwritten, what an attacker can reach, and how software removes the words. The behavior is unchanged; DEC-021 is in the decision list. | 5.3, 15, 18 |
+| F-03 | A full input FIFO is backpressure and no error, in every section. | 12 |
+| F-04 | The register texts of the command bits and of the lock agree with the RTL; the register block was generated again. | `spec/csr`, `rtl/csr` |
+| F-05 | FIXED bursts are limited to 16 beats. | 6.3 |
+| F-06 | `sdc/sha_top.sdc` is delivered. The bundled data has a max-delay bound instead of an asynchronous clock group. | 7.2, 17.1 |
+| F-07 | CFG-BOOT was synthesized with a free 45 nm library. The estimate is 217 MHz, below the 446 MHz needed, so the boot target has no support yet; the target library is still open (TBD-005) | 13, 14.3 |
+| F-08 | Paths and block names follow the repository. | 2, 8, 10.3, 14, 15 |
+| F-09 | Open. `open_decisions_2026-12-24.md` lists every unconfirmed item with its effect and a proposal; the designer decides. | 20 |
+
+New assumption: ASM-015, a one-sided reset only while no APB transfer is open. It came from the reset-crossing review and waits for the designer.

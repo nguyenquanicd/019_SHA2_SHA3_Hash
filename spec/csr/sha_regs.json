@@ -146,14 +146,14 @@
      "bits": "[24]",
      "type": "rw",
      "reset": "0x0",
-     "description": "Mask enable. Runs the Keccak algorithms on two shares with random masking when the masked Keccak core is built.\n\nUsage: Program it while no SHA-3 or SHAKE message is in progress; it applies to the messages started afterwards.\n\nValues:\n0x0 unmasked Keccak (reset value);\n0x1 masked Keccak.\n\nUnit: none\n\nLimits: Ignored when the capability register reports no masked Keccak."
+     "description": "Mask enable. Runs the Keccak algorithms on two shares with random masking when the masked Keccak core is built.\n\nUsage: Program it while no SHA-3 or SHAKE message is in progress; it applies to the messages started afterwards.\n\nValues:\n0x0 unmasked Keccak (reset value);\n0x1 masked Keccak.\n\nUnit: none\n\nLimits: Writing 1 when the capability register reports no masked Keccak has no effect and sets the configuration error event."
     },
     {
      "name": "dmaen",
      "bits": "[25]",
      "type": "rw",
      "reset": "0x0",
-     "description": "External DMA enable. Lets the IP raise the request signals of the external DMA handshake for the input and output windows.\n\nUsage: Program it when a DMA controller moves the message and the digest; clear it when software writes the windows.\n\nValues:\n0x0 handshake off (reset value);\n0x1 handshake on.\n\nUnit: none\n\nLimits: Ignored when the capability register reports no DMA handshake."
+     "description": "External DMA enable. Lets the IP raise the request signals of the external DMA handshake for the input and output windows.\n\nUsage: Program it when a DMA controller moves the message and the digest; clear it when software writes the windows.\n\nValues:\n0x0 handshake off (reset value);\n0x1 handshake on.\n\nUnit: none\n\nLimits: Writing 1 when the capability register reports no DMA handshake has no effect and sets the configuration error event."
     }
    ]
   },
@@ -188,21 +188,21 @@
      "bits": "[3]",
      "type": "rwi",
      "reset": "0x0",
-     "description": "Soft reset command. Clears all contexts, FIFOs, cores and the error record and keeps the control, security and DMA registers.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: none"
+     "description": "Soft reset command. Clears all contexts, cores and the error record, empties the FIFOs and keeps the control, security and DMA registers.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "clear",
      "bits": "[4]",
      "type": "rwi",
      "reset": "0x0",
-     "description": "Clear command. Writes zero into the context memory, the FIFOs and the core registers of the selected context without changing the algorithm field.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: Ignored when the capability register reports no state clearing."
+     "description": "Clear command. Writes zero into the context memory and the core registers of the selected context and empties its FIFOs without changing the algorithm field.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: Rejected with the configuration error event when the capability register reports no state clearing."
     },
     {
      "name": "seed",
      "bits": "[5]",
      "type": "rwi",
      "reset": "0x0",
-     "description": "Seed command. Loads the random generator of the masked Keccak core from the seed words that software wrote.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: Accepted only when the seed source of the capability register is the seed registers."
+     "description": "Seed command. Loads the random generator of the masked Keccak core from the seed words that software wrote.\n\nUsage: Software writes 1 to start the action; hardware clears the bit when the action has been accepted or completed. Do not write the register again while a bit is set.\n\nValues:\n0x0 no action (reset value);\n0x1 start the action.\n\nUnit: none\n\nLimits: Accepted only when the seed source of the capability register is the seed registers; rejected with the configuration error event otherwise."
     }
    ]
   },
@@ -251,7 +251,7 @@
      "bits": "[0]",
      "type": "rw",
      "reset": "0x1",
-     "description": "Automatic clearing enable. Clears the state of a context after its digest has been read or the message has been aborted, and holds the core registers at zero while idle.\n\nUsage: Enable it to limit the retention of message-dependent data in idle registers. It is not a side-channel countermeasure.\n\nValues:\n0x0 off;\n0x1 on (reset value).\n\nUnit: none\n\nLimits: Ignored when state clearing is not built."
+     "description": "Automatic clearing enable. Clears the state of a context after its digest has been read or the message has been aborted, and holds the core registers at zero while idle.\n\nUsage: Enable it to limit the retention of message-dependent data in idle registers. It is not a side-channel countermeasure.\n\nValues:\n0x0 off;\n0x1 on (reset value).\n\nUnit: none\n\nLimits: Has no effect and raises no event when state clearing is not built, because its reset value is 1."
     },
     {
      "name": "fault",
@@ -307,7 +307,7 @@
     "mode": "PARAMETERIZED",
     "count": 8,
     "stride": "0x4",
-    "max": 16
+    "max": 8
    }
   },
   {
@@ -334,7 +334,7 @@
      "bits": "[2]",
      "type": "ro",
      "reset": "0x0",
-     "description": "Digest ready. The digest of the selected context has been computed and its first words are in the output FIFO.\n\nUsage: Poll it after the final command, or use the done event.\n\nValues:\n0x0 not ready (reset value);\n0x1 ready.\n\nUnit: none\n\nLimits: none"
+     "description": "Digest ready. The whole digest, or the first output block of a SHAKE message, of the selected context was put in the output FIFO, or that FIFO was filled, and at least one word is still in it.\n\nUsage: Poll it after the final command, or use the done event; read no more words than the output FIFO level reports.\n\nValues:\n0x0 not ready (reset value);\n0x1 ready.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "locked",
@@ -376,14 +376,14 @@
      "bits": "[15:0]",
      "type": "ro",
      "reset": "0x0000",
-     "description": "Input FIFO level. Number of AXI words in the input FIFO of the selected context.\n\nUsage: Read before writing words into the window to avoid dropped words.\n\nValues:\n0x0000 to 0xFFFF words in the FIFO (reset value 0x0000).\n\nUnit: AXI words\n\nLimits: Bounded by the input FIFO depth parameter."
+     "description": "Input FIFO level. Number of AXI words in the input FIFO of the selected context.\n\nUsage: Read before writing words into the window to avoid long bus wait states; a write to a full FIFO waits and no word is dropped.\n\nValues:\n0x0000 to 0xFFFF words in the FIFO (reset value 0x0000).\n\nUnit: AXI words\n\nLimits: Bounded by the input FIFO depth parameter."
     },
     {
      "name": "outlvl",
      "bits": "[31:16]",
      "type": "ro",
      "reset": "0x0000",
-     "description": "Output FIFO level. Number of AXI words in the output FIFO of the selected context.\n\nUsage: Read before reading the window to avoid reading zeros.\n\nValues:\n0x0000 to 0xFFFF words in the FIFO (reset value 0x0000).\n\nUnit: AXI words\n\nLimits: Bounded by the output FIFO depth parameter."
+     "description": "Output FIFO level. Number of AXI words in the output FIFO of the selected context.\n\nUsage: Read before reading the window; a read of an empty FIFO is answered with SLVERR and zero.\n\nValues:\n0x0000 to 0xFFFF words in the FIFO (reset value 0x0000).\n\nUnit: AXI words\n\nLimits: Bounded by the output FIFO depth parameter."
     }
    ]
   },
@@ -446,7 +446,7 @@
      "bits": "[11:8]",
      "type": "ro",
      "reset": "0x0",
-     "description": "Error kind. Kind of the latest window error.\n\nUsage: Read after an overflow, underflow, AXI or length event.\n\nValues:\n0x0 no error (reset value);\n0x1 write to a full input window dropped;\n0x2 read of an empty output window returned zero;\n0x3 access to the wrong window direction;\n0x4 unsupported AXI transaction rejected with SLVERR;\n0x5 message length limit exceeded.\n\nUnit: none\n\nLimits: none"
+     "description": "Error kind. Kind of the latest window error.\n\nUsage: Read after an overflow, underflow, AXI or length event.\n\nValues:\n0x0 no error (reset value);\n0x1 write to the input window of a context that accepts no message words, dropped;\n0x2 read of an empty output window rejected with SLVERR;\n0x3 access to the wrong window direction;\n0x4 unsupported AXI transaction rejected with SLVERR;\n0x5 message length limit exceeded.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "ovf",
@@ -460,7 +460,7 @@
      "bits": "[27:20]",
      "type": "ro",
      "reset": "0x00",
-     "description": "Underflow count. Number of reads of an empty window since the last soft reset; saturates at 255.\n\nUsage: Read to judge how many zero words software received.\n\nValues:\n0x00 to 0xFF empty reads (reset value 0x00).\n\nUnit: events\n\nLimits: Saturating."
+     "description": "Underflow count. Number of reads of an empty window since the last soft reset; saturates at 255.\n\nUsage: Read to judge how many beats were rejected.\n\nValues:\n0x00 to 0xFF empty reads (reset value 0x00).\n\nUnit: events\n\nLimits: Saturating."
     }
    ]
   },
@@ -488,21 +488,21 @@
      "bits": "[15:0]",
      "type": "w1c",
      "reset": "0x0",
-     "description": "Context done event. The message of the context whose bit number is set has finished: its digest is ready, or for a SHAKE message its first output block is ready.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0000 no event (reset value);\n0x0001 to 0xFFFF bit mask of the contexts that finished.\n\nUnit: none\n\nLimits: Bits above the context count are always 0."
+     "description": "Context done event. The message of the context whose bit number is set has finished: its digest, or for a SHAKE message its first output block, can be read from the output FIFO.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0000 no event (reset value);\n0x0001 to 0xFFFF bit mask of the contexts that finished.\n\nUnit: none\n\nLimits: Bits above the context count are always 0."
     },
     {
      "name": "ovf",
      "bits": "[16]",
      "type": "w1c",
      "reset": "0x0",
-     "description": "FIFO overflow event. A write to a full input FIFO window was dropped.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
+     "description": "FIFO overflow event. A write to the input window of a context that accepts no message words was dropped. A write to a full FIFO waits and raises no event.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "udf",
      "bits": "[17]",
      "type": "w1c",
      "reset": "0x0",
-     "description": "FIFO underflow event. A read of an empty output FIFO window returned zero.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
+     "description": "FIFO underflow event. A read of an empty output FIFO window was rejected with SLVERR and zero data.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "axi",

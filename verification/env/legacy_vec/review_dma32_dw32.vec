@@ -99,4 +99,120 @@ axirbg 0 256
 waitbg
 tag PB16_ctl_one_context
 chknz 16
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha256_dma32
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 00636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha256_dma32_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha256_dma32_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha256_dma32_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha256_dma32_whole_digest_in_fifo
+chka 064 ffff0000 00080000
+axir 1 8
+expr 0
+expect 32 8 bf1678ba eacf018f de404141 2322ae5d a36103b0 9c7a1796 61ff10b4 ad1500f2
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha256_dma32_not_ready_after_last_word
+chka 060 00000004 00000000
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_early_read_sha512_dma32
+apbw 008 00010301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 00636261
+rwin 1
+rclr
+axir 1 4
+expr 2
+expz 4
+tag DEC043_bug_early_read_sha512_dma32_record
+chka 074 ffffffff 00400201
+tag DEC043_bug_early_read_sha512_dma32_event
+chka 0c0 00020000 00020000
+tag DEC043_bug_early_read_sha512_dma32_not_ready
+chka 060 00000f04 00000100
+rclr
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+tag DEC043_bug_early_read_sha512_dma32_whole_digest_in_fifo
+chka 064 ffff0000 00100000
+axir 1 16
+expr 0
+expect 64 16 a135afdd ba7a6193 497341cc 314120ae 4efae612 a27ea989 e6ee9e0a 9ad3554b 2a999221 a8c14f27 233cba36 bdebfea3 23444d45 0ee83c64 4fc99a2a 9fa44ca5
+rclr
+axir 1 1
+expr 2
+expz 1
+tag DEC043_bug_early_read_sha512_dma32_not_ready_after_last_word
+chka 060 00000004 00000000
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag DEC043_bug_shake_read_faster_than_squeeze
+apbw 008 00000c01
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 00636261
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 20000
+rwin 1
+rclr
+axir 0 32
+expr 0
+axir 0 256
+expr 2
+tag DEC043_bug_shake_read_faster_than_squeeze:DEC043_shake_event
+chka 0c0 00020000 00020000
+apbw 00c 4
+rclr
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 00636261
+apbw 008 00000101
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 200000
+tag DEC043_bug_shake_read_faster_than_squeeze:DEC043_next_message
+waitlvl 8 400000
+axir 0 8
+expect 32 8 bf1678ba eacf018f de404141 2322ae5d a36103b0 9c7a1796 61ff10b4 ad1500f2
 end

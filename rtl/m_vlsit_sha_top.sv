@@ -4,18 +4,18 @@
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-11-09
- * Description  : Structural top of the SHA2 and SHA3 hash IP (stage 1 of the RTL, DEC-018). It
- *                holds the reset release of both clock domains, the generated register block, the
- *                AXI4 subordinate with the message and digest windows, the per-context input and
- *                output FIFOs, the context sequencer with the padding, the SHA-256, SHA-512 and
- *                Keccak cores (each built only when one of its algorithms is enabled), the context
- *                memory, the digest pusher, the optional external DMA handshake and the interrupt
- *                logic. An illegal combination of parameters stops elaboration (DEC-017): a
- *                generate block instantiates a module named m_vlsit_sha_ERR_ and the cause, which
- *                does not exist. The fault detection (duplicate core, parity, recompute, responses,
- *                alarm) is built by its parameters (stage 2a). The masked Keccak core and the
- *                entropy input belong to stage 2b: their ports exist, their parameters must be 0.
- *                Decisions: DEC-001 to DEC-035.
+ * Description  : Structural top of the SHA2 and SHA3 hash IP. It holds the reset release of both
+ *                clock domains, the generated register block, the AXI4 subordinate with the
+ *                message and digest windows, the per-context input and output FIFOs, the context
+ *                sequencer with the padding, the SHA-256, SHA-512 and Keccak cores (each built only
+ *                when one of its algorithms is enabled), the context memory, the digest pusher, the
+ *                optional external DMA handshake and the interrupt logic. An illegal combination of
+ *                parameters stops elaboration (DEC-017): a generate block instantiates a module
+ *                named m_vlsit_sha_ERR_ and the cause, which does not exist. The fault detection
+ *                (duplicate core, parity, recompute, responses, alarm) is built by its parameters.
+ *                The masked Keccak core is built when PARA_MASK is 1; its seed comes from the
+ *                entropy input or from the seed registers (PARA_SEED_SRC). Without them the entropy
+ *                request is 0 and the input is ignored. Decisions: DEC-001 to DEC-043.
  */
 `timescale 1ns/1ps
 
@@ -172,21 +172,21 @@ module m_vlsit_sha_top #(
                                            PARA_EN_SHA512[0], PARA_EN_SHA384[0],
                                            PARA_EN_SHA256[0], PARA_EN_SHA224[0]},
   localparam logic [31:0] LPARA_KECW = (PARA_MASK != 32'd0) ? 32'd3200 : 32'd1600,
-  localparam logic [31:0] LPARA_STW = LPARA_EN_KEC ? LPARA_KECW : (LPARA_EN_512 ? 32'd512 : 32'd256),
-  localparam logic [31:0] LPARA_MB_0 = LPARA_EN_256 ? 32'd64 : 32'd0,
-  localparam logic [31:0] LPARA_MB_1 = LPARA_EN_512 ? 32'd128 : LPARA_MB_0,
-  localparam logic [31:0] LPARA_MB_2 = PARA_EN_SHA3_224 ? 32'd144 : LPARA_MB_1,
-  localparam logic [31:0] LPARA_MB_3 = (PARA_EN_SHA3_256 | PARA_EN_SHAKE256) ? ((LPARA_MB_2 > 32'd136) ? LPARA_MB_2 : 32'd136)
+  localparam logic [31:0] LPARA_STW = (LPARA_EN_KEC != 32'd0) ? LPARA_KECW : ((LPARA_EN_512 != 32'd0) ? 32'd512 : 32'd256),
+  localparam logic [31:0] LPARA_MB_0 = (LPARA_EN_256 != 32'd0) ? 32'd64 : 32'd0,
+  localparam logic [31:0] LPARA_MB_1 = (LPARA_EN_512 != 32'd0) ? 32'd128 : LPARA_MB_0,
+  localparam logic [31:0] LPARA_MB_2 = (PARA_EN_SHA3_224 != 32'd0) ? 32'd144 : LPARA_MB_1,
+  localparam logic [31:0] LPARA_MB_3 = ((PARA_EN_SHA3_256 | PARA_EN_SHAKE256) != 32'd0) ? ((LPARA_MB_2 > 32'd136) ? LPARA_MB_2 : 32'd136)
                                        : LPARA_MB_2,
-  localparam logic [31:0] LPARA_MB_4 = PARA_EN_SHA3_384 ? ((LPARA_MB_3 > 32'd104) ? LPARA_MB_3 : 32'd104) : LPARA_MB_3,
-  localparam logic [31:0] LPARA_MB_5 = PARA_EN_SHA3_512 ? ((LPARA_MB_4 > 32'd72) ? LPARA_MB_4 : 32'd72) : LPARA_MB_4,
-  localparam logic [31:0] LPARA_MAXB = PARA_EN_SHAKE128 ? 32'd168 : LPARA_MB_5,
+  localparam logic [31:0] LPARA_MB_4 = (PARA_EN_SHA3_384 != 32'd0) ? ((LPARA_MB_3 > 32'd104) ? LPARA_MB_3 : 32'd104) : LPARA_MB_3,
+  localparam logic [31:0] LPARA_MB_5 = (PARA_EN_SHA3_512 != 32'd0) ? ((LPARA_MB_4 > 32'd72) ? LPARA_MB_4 : 32'd72) : LPARA_MB_4,
+  localparam logic [31:0] LPARA_MAXB = (PARA_EN_SHAKE128 != 32'd0) ? 32'd168 : LPARA_MB_5,
   localparam logic [31:0] LPARA_AXI_CODE = (PARA_AXI_DW == 32'd32) ? 32'd0 : ((PARA_AXI_DW == 32'd64) ? 32'd1 : 32'd2),
   localparam logic [31:0] LPARA_OPT = {26'b0, PARA_ALARM[0], PARA_FAULT_REDO[0], PARA_FAULT_PAR[0], PARA_FAULT_DUP[0],
                                        PARA_DMA[0], PARA_MASK[0]},
-  localparam logic [31:0] LPARA_CAP_S256 = LPARA_EN_256 ? PARA_S256_UNR : 32'd0,
-  localparam logic [31:0] LPARA_CAP_S512 = LPARA_EN_512 ? PARA_S512_UNR : 32'd0,
-  localparam logic [31:0] LPARA_CAP_KEC = LPARA_EN_KEC ? PARA_KEC_UNR : 32'd0
+  localparam logic [31:0] LPARA_CAP_S256 = (LPARA_EN_256 != 32'd0) ? PARA_S256_UNR : 32'd0,
+  localparam logic [31:0] LPARA_CAP_S512 = (LPARA_EN_512 != 32'd0) ? PARA_S512_UNR : 32'd0,
+  localparam logic [31:0] LPARA_CAP_KEC = (LPARA_EN_KEC != 32'd0) ? PARA_KEC_UNR : 32'd0
 ) (
   // Clocks and resets
   input  wire                     i_clk_core,
@@ -253,7 +253,7 @@ module m_vlsit_sha_top #(
   output logic                    o_dma_out_req,
   input  wire                     i_dma_out_ack,
 
-  // Entropy input (stage 2, not used in this revision)
+  // Entropy input, used when PARA_MASK is 1 and PARA_SEED_SRC is 0 (IF-004)
   input  wire                     i_ent_valid,
   input  wire  [31:0]             i_ent_data,
   output logic                    o_ent_req,
@@ -296,6 +296,7 @@ module m_vlsit_sha_top #(
   logic        w_sts_busy;
   logic        w_sts_idle;
   logic        w_sts_ready;
+  logic        w_out_act;
   logic [3:0]  w_sts_cstate;
   logic [31:0] w_blk_cnt;
   logic [31:0] w_byte_cnt;
@@ -439,13 +440,13 @@ module m_vlsit_sha_top #(
   if (LPARA_ALG_MAP == 32'd0) begin : gen_err_alg
     m_vlsit_sha_ERR_no_algorithm_built u_err ();
   end
-  if (LPARA_EN_256 && ((PARA_S256_UNR == 32'd0) || (PARA_S256_UNR > 32'd64) || ((32'd64 % PARA_S256_UNR) != 32'd0))) begin : gen_err_u256
+  if ((LPARA_EN_256 != 32'd0) && ((PARA_S256_UNR == 32'd0) || (PARA_S256_UNR > 32'd64) || ((32'd64 % PARA_S256_UNR) != 32'd0))) begin : gen_err_u256
     m_vlsit_sha_ERR_s256_unr_not_divisor u_err ();
   end
-  if (LPARA_EN_512 && ((PARA_S512_UNR == 32'd0) || (PARA_S512_UNR > 32'd80) || ((32'd80 % PARA_S512_UNR) != 32'd0))) begin : gen_err_u512
+  if ((LPARA_EN_512 != 32'd0) && ((PARA_S512_UNR == 32'd0) || (PARA_S512_UNR > 32'd80) || ((32'd80 % PARA_S512_UNR) != 32'd0))) begin : gen_err_u512
     m_vlsit_sha_ERR_s512_unr_not_divisor u_err ();
   end
-  if (LPARA_EN_KEC && ((PARA_KEC_UNR == 32'd0) || (PARA_KEC_UNR > 32'd24) || ((32'd24 % PARA_KEC_UNR) != 32'd0))) begin : gen_err_ukec
+  if ((LPARA_EN_KEC != 32'd0) && ((PARA_KEC_UNR == 32'd0) || (PARA_KEC_UNR > 32'd24) || ((32'd24 % PARA_KEC_UNR) != 32'd0))) begin : gen_err_ukec
     m_vlsit_sha_ERR_kec_unr_not_divisor u_err ();
   end
   if ((PARA_S256_PIPE != 32'd1) || (PARA_S512_PIPE != 32'd1) || (PARA_KEC_PIPE != ((PARA_MASK != 32'd0) ? 32'd2 : 32'd1))) begin : gen_err_pipe
@@ -455,7 +456,7 @@ module m_vlsit_sha_top #(
     m_vlsit_sha_ERR_axi_dw_value u_err ();
   end
   if ((PARA_AXI_DW == 32'd128) && (LPARA_MAXB != 32'd0)
-      && (PARA_EN_SHA3_256 | PARA_EN_SHA3_384 | PARA_EN_SHA3_512 | PARA_EN_SHAKE128 | PARA_EN_SHAKE256)) begin : gen_err_dw128
+      && ((PARA_EN_SHA3_256 | PARA_EN_SHA3_384 | PARA_EN_SHA3_512 | PARA_EN_SHAKE128 | PARA_EN_SHAKE256) != 32'd0)) begin : gen_err_dw128
     m_vlsit_sha_ERR_axi_dw_128_block_size u_err ();
   end
   if (PARA_AXI_AW < 32'd16) begin : gen_err_aw
@@ -802,6 +803,7 @@ module m_vlsit_sha_top #(
     .o_sts_busy    (w_sts_busy),
     .o_sts_idle    (w_sts_idle),
     .o_sts_ready   (w_sts_ready),
+    .o_out_act     (w_out_act),
     .o_sts_cstate  (w_sts_cstate),
     .o_blk_cnt     (w_blk_cnt),
     .o_byte_cnt    (w_byte_cnt),
@@ -817,6 +819,7 @@ module m_vlsit_sha_top #(
     .i_in_pop_data (w_in_pop_data),
     .i_in_empty    (w_in_empty),
     .i_out_empty   (w_out_empty),
+    .i_out_full    (w_out_full),
     .o_clr_ctx     (w_clr_ctx),
     .o_dma_clr     (w_dma_clr),
     .o_push_flag   (w_push_flag),
@@ -1154,7 +1157,7 @@ module m_vlsit_sha_top #(
       .i_in_abs      (w_in_abs_sel),
       .i_in_lvl      (w_in_lvl),
       .i_in_push_ev  (w_in_push_sel),
-      .i_out_act     (w_sts_ready),
+      .i_out_act     (w_out_act),
       .i_out_lvl     (w_out_lvl),
       .i_out_pop_ev  (w_out_pop_sel),
       .i_out_beat_ev (w_out_beat_sel),
@@ -1180,7 +1183,7 @@ module m_vlsit_sha_top #(
   end
 
   // Selected-context glue: level select, word events of the selected context, the configuration
-  // event OR and the entropy request (low in this revision).
+  // event OR and the entropy request of a build without the entropy input (always 0).
   m_vlsit_sha_sel #(
     .PARA_CTX_N (PARA_CTX_N),
     .PARA_OPT   (LPARA_OPT)

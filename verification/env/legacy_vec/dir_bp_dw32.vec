@@ -861,7 +861,7 @@ tag AXI_read_address_stall
 rwin 1
 rclr
 axir2 2 4 3
-expr 0
+expr 2
 rclr
 apbw 00c 8
 wait 30

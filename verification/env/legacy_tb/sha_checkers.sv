@@ -75,6 +75,9 @@ module sha_checkers #(
   // Internal observation points used only for the cross-interface and state checks of 15.3
   input  wire [CTXN*4-1:0]        i_ctx_cst,       // state of each context
   input  wire [CTXN-1:0]          i_ctx_abs,       // context is absorbing
+  input  wire                     i_rd_udf,        // the read beat found the output FIFO empty (underflow event)
+  input  wire [CTXN-1:0]          i_ev_cdone,      // done event of each context
+  input  wire [CTXN-1:0]          i_out_ok,        // whole digest or first block in the output FIFO, or FIFO full
   input  wire                     i_push_en,       // word pushed into the input FIFO
   input  wire [2:0]               i_core_starts,   // one bit per core start strobe
   input  wire                     i_irq,
@@ -214,10 +217,11 @@ module sha_checkers #(
     reg_a(69, 3, "IP-AXI-08 legal write to an absorbing context gets OKAY (6.3, REQ-IF-001)");
     reg_a(70, 3, "IP-AXI-09 read of the message window gives SLVERR and data 0 (6.3)");
     reg_a(71, 3, "IP-AXI-10 WRAP or narrow read gives SLVERR (6.3)");
-    reg_a(72, 3, "IP-AXI-11 legal digest read beat gets OKAY (6.3, REQ-IF-001)");
+    reg_a(72, 3, "IP-AXI-11 legal digest read beat gets OKAY, or SLVERR and data 0 when the FIFO is empty (6.3, REQ-IF-001, DEC-043)");
     reg_a(73, 3, "IP-AXI-12 write to a non-absorbing context gets SLVERR (6.3, ERR-001)");
     reg_a(74, 4, "X-AXI-APB-01 a legal write beat pushes exactly one word (6.3, REQ-IF-001)");
     reg_a(75, 4, "X-AXI-APB-02 a rejected write beat pushes no word (6.3, REQ-IF-002)");
+    reg_a(107, 4, "X-IRQ-AXI-01 when the done event of a context is raised, its whole digest or first SHAKE block is in the output FIFO, or that FIFO is full (DEC-043)");
     reg_a(76, 4, "SVA-002 every context is in a legal state (15.3)");
     reg_a(77, 4, "SVA-002b at most one core starts a block in a cycle (15.3)");
     reg_a(78, 4, "SVA-003 o_irq equals the OR of the masked events (6.4, 15.3)");
@@ -425,7 +429,7 @@ module sha_checkers #(
         chk(49, r_open, i_rlast == (rcnt == arlen_l));
         chk(70, !isdig_r && (ctx_r < CTXN), (i_rresp == 2'b10) && (i_rdata == '0));
         chk(71, isdig_r && (ctx_r < CTXN) && (arburst_l == 2'b10 || arsize_l < LWB[2:0]), i_rresp == 2'b10);
-        chk(72, rd_legal_hdr && !rd_gate_l, i_rresp == 2'b00);
+        chk(72, rd_legal_hdr && !rd_gate_l, i_rd_udf ? ((i_rresp == 2'b10) && (i_rdata == '0)) : (i_rresp == 2'b00));
         rcnt = rcnt + 1;
         if (i_rlast) r_open = 1'b0;
       end
@@ -470,6 +474,7 @@ module sha_checkers #(
   integer        zc_cnt;
   logic          z_ctx_free;
   logic          legal_state;
+  logic [CTXN-1:0] cdone_d = '0;
   logic          z_prev_all, z_prev_cond;
   integer        zs_cnt;
 
@@ -480,6 +485,9 @@ module sha_checkers #(
         if (i_ctx_cst[4*k +: 4] > 4'd4 && i_ctx_cst[4*k +: 4] != 4'hF) legal_state = 1'b0;
       end
       chk(76, 1'b1, legal_state);
+      // the level shows a pushed word one cycle after the push; a read in progress already takes words away
+      for (int k = 0; k < CTXN; k++) chk(107, cdone_d[k] && !r_open, i_out_ok[k]);
+      cdone_d = i_ev_cdone;
       chk(77, 1'b1, ((i_core_starts[0] ? 1 : 0) + (i_core_starts[1] ? 1 : 0) + (i_core_starts[2] ? 1 : 0)) <= 1);
       chk(78, 1'b1, i_irq === i_irq_sts_or);
       chk(79, 1'b1, !$isunknown(i_irq) && !$isunknown(i_alarm));

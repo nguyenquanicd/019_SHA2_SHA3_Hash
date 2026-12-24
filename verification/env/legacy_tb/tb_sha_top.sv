@@ -138,6 +138,22 @@ module tb_sha_top;
     obs_irq_or  = (|dut.u_irq.o_sts_one) || (|dut.u_irq.o_sts_cdone);
     obs_inflight = dut.u_seq.reg_pf_valid || (dut.u_seq.reg_fsm_be_current_state != 2'b00) || (dut.u_seq.reg_fsm_fe_current_state != 2'b00);
   end
+  // digest words (or words of one SHAKE block) that the output FIFO of each context must hold at its done event (DEC-043)
+  logic [CTXN-1:0]   obs_out_ok;
+  integer            obs_db;
+  always_comb begin
+    for (int k = 0; k < CTXN; k++) begin
+      case (dut.w_ctx_alg[k])
+        4'd0, 4'd4, 4'd8:  obs_db = 28;
+        4'd1, 4'd5, 4'd9:  obs_db = 32;
+        4'd2, 4'd10:       obs_db = 48;
+        4'd3, 4'd11:       obs_db = 64;
+        4'd12:             obs_db = 168;
+        default:           obs_db = 136;
+      endcase
+      obs_out_ok[k] = (dut.u_out_fifo.reg_lvl[k] * (DW / 8) >= obs_db) || dut.w_out_full[k];
+    end
+  end
   // core registers of the built cores
   logic z256, z512, zkec, i256, i512, ikec;
   generate
@@ -317,7 +333,7 @@ module tb_sha_top;
     .i_arvalid(arvalid), .i_arready(arready), .i_arid(arid), .i_araddr(araddr), .i_arlen(arlen), .i_arsize(arsize), .i_arburst(arburst),
     .i_rvalid(rvalid), .i_rready(rready), .i_rid(rid), .i_rdata(rdata), .i_rresp(rresp), .i_rlast(rlast),
     .i_mask_axi_stim(mask_axi_stim),
-    .i_ctx_cst(obs_cst), .i_ctx_abs(obs_abs), .i_push_en(obs_push), .i_core_starts(obs_starts),
+    .i_ctx_cst(obs_cst), .i_ctx_abs(obs_abs), .i_rd_udf(dut.w_ev_udf), .i_ev_cdone(dut.w_ev_cdone), .i_out_ok(obs_out_ok), .i_push_en(obs_push), .i_core_starts(obs_starts),
     .i_irq(irq), .i_irq_sts_or(obs_irq_or), .i_alarm(alarm),
     .i_dma_in_req(dma_in_req), .i_dma_in_ack(dma_in_ack), .i_dma_out_req(dma_out_req), .i_dma_out_ack(dma_out_ack),
     .i_zero_en(ZERO != 0), .i_ctx_mem_zero(obs_memz), .i_core_zero(obs_core_zero), .i_core_idle(obs_core_idle), .i_inflight(obs_inflight),

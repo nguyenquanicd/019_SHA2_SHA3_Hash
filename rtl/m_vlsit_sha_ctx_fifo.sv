@@ -165,7 +165,8 @@ module m_vlsit_sha_ctx_fifo #(
       .o_rd_data     (w_rd_data[gen_idx]),
       .o_empty       (o_empty[gen_idx]),
       .o_empty_thr   (),
-      .o_underflow   ()
+      .o_underflow   (),
+      .o_rd_blk      ()
     );
   end
 

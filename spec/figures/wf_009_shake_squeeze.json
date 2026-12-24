@@ -15,11 +15,11 @@
    },
    {
     "name": "w_squeeze_start",
-    "wave": "10............"
+    "wave": "0............."
    },
    {
     "name": "w_keccak_busy",
-    "wave": "01............"
+    "wave": "1............."
    }
   ],
   [
@@ -43,6 +43,6 @@
   ]
  ],
  "head": {
-  "text": "WF-009: simulation of the RTL (verification/waveforms_sim)"
+  "text": "Simulation of WF-009 (window of the figure, slot grid of the specification)"
  }
 }

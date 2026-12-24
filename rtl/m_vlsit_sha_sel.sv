@@ -7,10 +7,9 @@
  * Description  : Selected-context glue of the SHA2 and SHA3 hash IP. It reduces the per-context
  *                signals to those of the context chosen by sha_ctrl.ctxsel (level select, push,
  *                pop and beat events and the acceptance flag for the DMA handshake), ORs the two
- *                configuration events, and drives the entropy request low in this revision
- *                (the masked core is stage 2, DEC-018). It keeps the structural top free of logic
- *                (HIE-02).
- *                Decisions: DEC-012, DEC-014, DEC-018.
+ *                configuration events, and drives the constant 0 of the entropy request
+ *                that a build without the entropy input uses. It keeps the structural top free of
+ *                logic (HIE-02). Decisions: DEC-012, DEC-014, DEC-018.
  */
 `timescale 1ns/1ps
 

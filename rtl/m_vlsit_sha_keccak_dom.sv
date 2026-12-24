@@ -204,7 +204,7 @@ module m_vlsit_sha_keccak_dom #(
     begin
       for (int y = 0; y < 5; y++)
         for (int x = 0; x < 5; x++)
-          r[64*(x+5*y) +: 64] = i_b[64*(((x+i_k)%5)+5*y) +: 64];
+          r[64*(x+5*y) +: 64] = i_b[64*(((x+32'(i_k))%5)+5*y) +: 64];
       f_nb = r;
     end
   endfunction

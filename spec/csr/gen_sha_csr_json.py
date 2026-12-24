@@ -88,10 +88,10 @@ regs.append(R('sha_ctrl', '0x008', 'Control register. Enables the IP and selects
       'Must be below the context count of the capability register; a larger value sets the configuration error event.'),
     F('mask', '[24]', 'rw', '0x0', 'Mask enable. Runs the Keccak algorithms on two shares with random masking when the masked Keccak core is built.',
       'Program it while no SHA-3 or SHAKE message is in progress; it applies to the messages started afterwards.',
-      [('0x0', 'unmasked Keccak (reset value)'), ('0x1', 'masked Keccak')], 'none', 'Ignored when the capability register reports no masked Keccak.'),
+      [('0x0', 'unmasked Keccak (reset value)'), ('0x1', 'masked Keccak')], 'none', 'Writing 1 when the capability register reports no masked Keccak has no effect and sets the configuration error event.'),
     F('dmaen', '[25]', 'rw', '0x0', 'External DMA enable. Lets the IP raise the request signals of the external DMA handshake for the input and output windows.',
       'Program it when a DMA controller moves the message and the digest; clear it when software writes the windows.',
-      [('0x0', 'handshake off (reset value)'), ('0x1', 'handshake on')], 'none', 'Ignored when the capability register reports no DMA handshake.'),
+      [('0x0', 'handshake off (reset value)'), ('0x1', 'handshake on')], 'none', 'Writing 1 when the capability register reports no DMA handshake has no effect and sets the configuration error event.'),
 ]))
 
 CMDS = [
@@ -100,11 +100,11 @@ CMDS = [
     ('final', '[1]', 'Final command. Tells the IP that the last word of the message has been written; it adds the padding and finishes the message of the selected context.',
      'Write the length register first; rejected with the configuration error event when the context is not in the absorbing state.'),
     ('abort', '[2]', 'Abort command. Drops the message of the selected context, clears its FIFOs and state and returns it to the free state.', 'none'),
-    ('srst', '[3]', 'Soft reset command. Clears all contexts, FIFOs, cores and the error record and keeps the control, security and DMA registers.', 'none'),
-    ('clear', '[4]', 'Clear command. Writes zero into the context memory, the FIFOs and the core registers of the selected context without changing the algorithm field.',
-     'Ignored when the capability register reports no state clearing.'),
+    ('srst', '[3]', 'Soft reset command. Clears all contexts, cores and the error record, empties the FIFOs and keeps the control, security and DMA registers.', 'none'),
+    ('clear', '[4]', 'Clear command. Writes zero into the context memory and the core registers of the selected context and empties its FIFOs without changing the algorithm field.',
+     'Rejected with the configuration error event when the capability register reports no state clearing.'),
     ('seed', '[5]', 'Seed command. Loads the random generator of the masked Keccak core from the seed words that software wrote.',
-     'Accepted only when the seed source of the capability register is the seed registers.'),
+     'Accepted only when the seed source of the capability register is the seed registers; rejected with the configuration error event otherwise.'),
 ]
 regs.append(R('sha_cmd', '0x00C', 'Command register. Holds the one-shot commands of the IP.', [
     F(n, b, 'rwi', '0x0', first,
@@ -129,7 +129,7 @@ regs.append(R('sha_dmac', '0x014', 'DMA control register. Holds the burst size a
 regs.append(R('sha_sec', '0x018', 'Security register. Enables state clearing, the fault detection mechanisms and the responses to a detected fault.', [
     F('zero', '[0]', 'rw', '0x1', 'Automatic clearing enable. Clears the state of a context after its digest has been read or the message has been aborted, and holds the core registers at zero while idle.',
       'Enable it to limit the retention of message-dependent data in idle registers. It is not a side-channel countermeasure.',
-      [('0x0', 'off'), ('0x1', 'on (reset value)')], 'none', 'Ignored when state clearing is not built.'),
+      [('0x0', 'off'), ('0x1', 'on (reset value)')], 'none', 'Has no effect and raises no event when state clearing is not built, because its reset value is 1.'),
     F('fault', '[4]', 'rw', '0x0', 'Fault detection enable. Turns on the detection mechanisms selected by the duplicate, parity and recompute fields.',
       'Set it while no message runs, after choosing the mechanisms.', [('0x0', 'off (reset value)'), ('0x1', 'on')]),
     F('fdup', '[8]', 'rw', '0x0', 'Duplicate-core detection select. Compares the output of each core with the output of its duplicate.',
@@ -146,15 +146,15 @@ regs.append(R('sha_seed', '0x020', 'Seed register. Write-only words of the seed 
     F('wd', '[31:0]', 'wo', '0x0', 'Seed word. One 32-bit word of the seed; reads return zero and the hardware clears the word after the seed command has copied it.',
       'Write the eight words before the seed command; used only when the seed source of the capability register is the seed registers.',
       [('0x00000000 to 0xFFFFFFFF', 'seed word (reset value 0x00000000)')], 'none', 'Eight words are used.')],
-    repeat={'mode': 'PARAMETERIZED', 'count': 8, 'stride': '0x4', 'max': 16}))
+    repeat={'mode': 'PARAMETERIZED', 'count': 8, 'stride': '0x4', 'max': 8}))
 
 regs.append(R('sha_sts', '0x060', 'Status register. Reports the state of the IP and of the selected context.', [
     F('busy', '[0]', 'ro', '0x0', 'IP busy. A block is being computed or a message waits for the core.',
       'Poll it to know when the IP is idle before the soft reset command.', [('0x0', 'idle (reset value)'), ('0x1', 'busy')]),
     F('idle', '[1]', 'ro', '0x1', 'IP idle. No block is in a core and no word waits in an input FIFO.',
       'Use it as the condition for changing the security and the control registers.', [('0x0', 'not idle'), ('0x1', 'idle (reset value)')]),
-    F('ready', '[2]', 'ro', '0x0', 'Digest ready. The digest of the selected context has been computed and its first words are in the output FIFO.',
-      'Poll it after the final command, or use the done event.', [('0x0', 'not ready (reset value)'), ('0x1', 'ready')]),
+    F('ready', '[2]', 'ro', '0x0', 'Digest ready. The whole digest, or the first output block of a SHAKE message, of the selected context was put in the output FIFO, or that FIFO was filled, and at least one word is still in it.',
+      'Poll it after the final command, or use the done event; read no more words than the output FIFO level reports.', [('0x0', 'not ready (reset value)'), ('0x1', 'ready')]),
     F('locked', '[3]', 'ro', '0x0', 'IP locked. A fault response locked the IP until the soft reset command.',
       'Give the soft reset command to clear it.', [('0x0', 'not locked (reset value)'), ('0x1', 'locked')]),
     F('dmaact', '[4]', 'ro', '0x0', 'DMA active. The external DMA handshake has a request raised or an acknowledge pending.',
@@ -168,10 +168,10 @@ regs.append(R('sha_sts', '0x060', 'Status register. Reports the state of the IP 
 ]))
 regs.append(R('sha_lvl', '0x064', 'FIFO level register. Reports the fill level of the FIFOs of the selected context.', [
     F('inlvl', '[15:0]', 'ro', '0x0000', 'Input FIFO level. Number of AXI words in the input FIFO of the selected context.',
-      'Read before writing words into the window to avoid dropped words.',
+      'Read before writing words into the window to avoid long bus wait states; a write to a full FIFO waits and no word is dropped.',
       [('0x0000 to 0xFFFF', 'words in the FIFO (reset value 0x0000)')], 'AXI words', 'Bounded by the input FIFO depth parameter.'),
     F('outlvl', '[31:16]', 'ro', '0x0000', 'Output FIFO level. Number of AXI words in the output FIFO of the selected context.',
-      'Read before reading the window to avoid reading zeros.',
+      'Read before reading the window; a read of an empty FIFO is answered with SLVERR and zero.',
       [('0x0000 to 0xFFFF', 'words in the FIFO (reset value 0x0000)')], 'AXI words', 'Bounded by the output FIFO depth parameter.'),
 ]))
 regs.append(R('sha_blk', '0x068', 'Block counter register. Counts the blocks that the cores have processed for the selected context.', [
@@ -192,22 +192,22 @@ regs.append(R('sha_err', '0x074', 'Error information register. Records the lates
     F('ctx', '[4:0]', 'ro', '0x00', 'Error context. Context number of the latest window error.', 'Read after an overflow or underflow event.',
       [('0x00 to 0x0F', 'context number (reset value 0x00)')]),
     F('kind', '[11:8]', 'ro', '0x0', 'Error kind. Kind of the latest window error.', 'Read after an overflow, underflow, AXI or length event.',
-      [('0x0', 'no error (reset value)'), ('0x1', 'write to a full input window dropped'), ('0x2', 'read of an empty output window returned zero'),
+      [('0x0', 'no error (reset value)'), ('0x1', 'write to the input window of a context that accepts no message words, dropped'), ('0x2', 'read of an empty output window rejected with SLVERR'),
        ('0x3', 'access to the wrong window direction'), ('0x4', 'unsupported AXI transaction rejected with SLVERR'),
        ('0x5', 'message length limit exceeded')]),
     F('ovf', '[19:12]', 'ro', '0x00', 'Overflow count. Number of dropped writes since the last soft reset; saturates at 255.',
       'Read to judge how much data was lost.', [('0x00 to 0xFF', 'dropped writes (reset value 0x00)')], 'events', 'Saturating.'),
     F('udf', '[27:20]', 'ro', '0x00', 'Underflow count. Number of reads of an empty window since the last soft reset; saturates at 255.',
-      'Read to judge how many zero words software received.', [('0x00 to 0xFF', 'empty reads (reset value 0x00)')], 'events', 'Saturating.'),
+      'Read to judge how many beats were rejected.', [('0x00 to 0xFF', 'empty reads (reset value 0x00)')], 'events', 'Saturating.'),
 ]))
 regs.append(R('sha_erra', '0x078', 'Error address register. Records the low 32 bits of the AXI address of the latest window error.', [
     F('addr', '[31:0]', 'ro', '0x0', 'Error address. Low 32 bits of the AXI address that caused the latest window error.',
       'Read together with the error information register.',
       [('0x00000000 to 0xFFFFFFFF', 'AXI address (reset value 0x00000000)')], 'bytes')]))
 
-IRQ = [('cdone', '[15:0]', 'context done', 'The message of the context whose bit number is set has finished: its digest is ready, or for a SHAKE message its first output block is ready.'),
-       ('ovf', '[16]', 'FIFO overflow', 'A write to a full input FIFO window was dropped.'),
-       ('udf', '[17]', 'FIFO underflow', 'A read of an empty output FIFO window returned zero.'),
+IRQ = [('cdone', '[15:0]', 'context done', 'The message of the context whose bit number is set has finished: its digest, or for a SHAKE message its first output block, can be read from the output FIFO.'),
+       ('ovf', '[16]', 'FIFO overflow', 'A write to the input window of a context that accepts no message words was dropped. A write to a full FIFO waits and raises no event.'),
+       ('udf', '[17]', 'FIFO underflow', 'A read of an empty output FIFO window was rejected with SLVERR and zero data.'),
        ('axi', '[18]', 'AXI error', 'The AXI4 subordinate rejected an unsupported transaction with SLVERR.'),
        ('cfg', '[19]', 'configuration error', 'A command or a register value was rejected: algorithm not built, context busy or out of range, or an illegal length or burst.'),
        ('flt', '[20]', 'fault detected', 'A fault detection mechanism found a mismatch and the responses of the security register were applied.'),

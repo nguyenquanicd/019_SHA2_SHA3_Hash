@@ -243,8 +243,9 @@ module m_vlsit_sha_axi_sub #(
   end
 
   // Read beat decode: data of the digest FIFO when the burst is legal and the FIFO has a word;
-  // zero with OKAY for an empty FIFO; zero with SLVERR for an illegal burst, and from the next
-  // beat on when a gate or lock comes during the burst (DEC-034). The beat is decided and its
+  // zero with SLVERR for an empty FIFO (DEC-043), except the zero padding of a short DMA burst,
+  // which is OKAY (DEC-022); zero with SLVERR for an illegal burst, and from the next beat on
+  // when a gate or lock comes during the burst (DEC-034). The beat is decided and its
   // word is popped in the first cycle; when the manager is not ready the beat is held in
   // registers, so it does not change while RVALID waits (AXI4 A3.2.1).
   always_comb begin : p_com_rbeat
@@ -263,7 +264,7 @@ module m_vlsit_sha_axi_sub #(
     o_axi_rid     = reg_r_id;
     o_axi_rlast   = (reg_r_cnt == 8'd0);
     o_axi_rdata   = reg_r_hold ? reg_r_h_data : w_r_data;
-    o_axi_rresp   = (reg_r_hold ? reg_r_h_bad : ~w_r_ok) ? LPARA_RESP_SLVERR[1:0] : LPARA_RESP_OKAY[1:0];
+    o_axi_rresp   = (reg_r_hold ? reg_r_h_bad : (~w_r_ok | w_r_udf)) ? LPARA_RESP_SLVERR[1:0] : LPARA_RESP_OKAY[1:0];
     o_out_pop_en  = w_r_new & w_r_ok & ~w_r_empty;
     o_out_pop_ctx = reg_r_ctx;
     o_out_beat    = w_r_beat;
@@ -419,7 +420,7 @@ module m_vlsit_sha_axi_sub #(
       reg_r_h_data <= '0;
     end else if (w_r_new) begin
       reg_r_hold   <= 1'b1;
-      reg_r_h_bad  <= ~w_r_ok;
+      reg_r_h_bad  <= ~w_r_ok | w_r_udf;
       reg_r_h_late <= w_r_late;
       reg_r_h_udf  <= w_r_udf;
       reg_r_h_data <= w_r_data;
