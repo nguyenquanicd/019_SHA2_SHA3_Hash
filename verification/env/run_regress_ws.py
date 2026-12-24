@@ -8,7 +8,8 @@ archive under verification/sim/. It changes nothing in the IP folder except that
 Not part of the RTL.
 
 Usage: python run_regress_ws.py [--work DIR] [--save] [suite ...]      (no suite: main64)
-Needs Verilator (OSS CAD Suite) and the msys64 g++ named in legacy_scripts/simlib.py.
+Needs Verilator (OSS CAD Suite) and the msys64 g++ named in legacy_scripts/simlib.py; the environment variable
+VLSIT_MSYS64 replaces the msys64 folder.
 """
 import argparse
 import os
@@ -26,7 +27,7 @@ ROOT = os.path.dirname(IP)
 
 def build_workspace(work):
     ws_ip = os.path.join(work, os.path.basename(IP))
-    for sub in ('000_Common/rtl_lib', '002_SyncFIFO/rtl'):
+    for sub in ('000_Common/rtl_lib', '000_Common/rtl_cells', '002_SyncFIFO/rtl'):
         dst = os.path.join(work, sub)
         shutil.rmtree(dst, ignore_errors=True)
         shutil.copytree(os.path.join(ROOT, sub), dst)
@@ -35,6 +36,8 @@ def build_workspace(work):
     v = os.path.join(ws_ip, 'verification')
     for src, dst in (('env/legacy_scripts', 'scripts'), ('env/legacy_tb', 'tb'), ('env/legacy_vec', 'vec'),
                      ('models/legacy_ref_nist', 'ref_nist'), ('tests/legacy_unit', 'unit')):
+        if src.startswith('models/') and not os.path.isdir(os.path.join(VER, src)):
+            continue                     # the NIST archives are not in the repository; only gen_vectors.py needs them
         shutil.copytree(os.path.join(VER, src), os.path.join(v, dst))
     return os.path.join(v, 'scripts')
 

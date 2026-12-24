@@ -663,7 +663,7 @@ Sample of 3 of 23 findings drawn by the gate script: no false positive. False ne
 
 ## 7. Fixes applied after the review
 
-The user approved fixing all bugs on 2026-12-23. Sections 1 to 6 describe commit 28d9ed3; this section describes the working copy, which is not committed. The register in section 4 stays with the engineer.
+The user approved fixing all bugs on 2026-12-23. Sections 1 to 6 describe commit 28d9ed3; this section describes the branch `fix/sha-review-pb01-pb17`. The register in section 4 stays with the engineer.
 
 | ID | Change | Modules | Bug tests on the old RTL | Bug tests on the fixed RTL |
 |---|---|---|---|---|
@@ -693,8 +693,15 @@ Existing regression on the fixed RTL: 47 suites run, 46 pass, 1 fail. Failed: `f
 
 Limits of the fixes:
 
-- The new tests and the adapted checkers exist only in a private copy. The checkers 69, 72, 74 and 75 of `sha_checkers.sv` now know a lock or gate that comes during a burst, and burst code 3.
-- F-02 to F-06 and the points of the specification review are not covered by these fixes.
+- The checkers 69, 72, 74 and 75 of `sha_checkers.sv` were changed with the fixes: they now know a lock or gate that comes during a burst, and burst code 3.
+- F-03 to F-06 and the points of the specification review are not covered by these fixes.
 - The specification was updated with the fixes (sections 4, 6.3, 12, 20: DEC-033, DEC-034, DEC-038 and the new DEC-039 to DEC-042).
 - CDC, timing, area, coverage and mutation were not run on the fixed RTL.
+
+Tests added to the repository on 2026-12-24:
+
+- The 45 tests are written by `verification/env/legacy_scripts/gen_review.py` and run as six `review_*` suites of `run_regress.py`. With the project's own runner, exactly the 22 bug tests fail on the RTL of commit 28d9ed3 (with the complete file list) and all 45 pass on the fixed RTL.
+- Of F-02, the script side is fixed: the runner copies `000_Common/rtl_cells`, goes on without the NIST archives, returns an error code when a suite fails, and takes the msys64 folder from `VLSIT_MSYS64`; the two late declarations in the checker file were moved up. The tool paths of the `Makefile` are still defaults of another PC and must be given on the command line.
+- The first commit of the fixes (3dc2f20) needs these changes: its file list names cells that the runner of that commit does not copy, so `make verify` cannot build there.
+- Full regression from the repository with the final testbench and checkers: 47 existing suites, 47 pass, 0 fail. The first run was cut off from outside after 39 suites, all of them passed; the other 8 ran afterwards on the same inputs.
 

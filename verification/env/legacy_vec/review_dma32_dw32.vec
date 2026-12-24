@@ -1,0 +1,102 @@
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB09_bug_words_after_request
+dmaman 1
+apbw 014 00010020
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+apbw 008 00010101
+apbw 00c 2
+apbw 008 02000301
+wait 300
+waitout
+tag PB09_bug_words_after_request_valid_words
+chka 070 000001ff 00000010
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB09_ctl_long_timeout
+dmaman 1
+apbw 014 003c0020
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+apbw 008 00010101
+apbw 00c 2
+apbw 008 02000301
+wait 300
+waitout
+tag PB09_ctl_long_timeout_valid_words
+chka 070 000001ff 00000010
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB16_bug_two_contexts_finish_together
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00000301
+apbw 010 0
+rwin 1
+rclr
+apbw 00c 2
+apbw 008 00010101
+apbw 00c 2
+axirbg 0 256
+waitbg
+tag PB16_bug_two_contexts_finish_together
+chknz 16
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB16_ctl_one_context
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 00000301
+apbw 010 0
+rwin 1
+rclr
+apbw 00c 2
+axirbg 0 256
+waitbg
+tag PB16_ctl_one_context
+chknz 16
+end

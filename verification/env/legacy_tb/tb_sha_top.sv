@@ -334,6 +334,14 @@ module tb_sha_top;
   integer n_in_req = 0, n_out_req = 0;
   integer cyc = 0;
   integer bp = 0;
+  // review tests (gen_review.py): RREADY held low by rhold, one background burst, RDATA changes of a waiting beat
+  integer rhold = 0, bg_busy = 0, n_unst = 0;
+  reg [1:0] bg_bresp = 0;
+  logic pw = 0; logic [DW-1:0] pd = 0;
+  always @(posedge clk) begin
+    if (pw && rvalid && (rdata !== pd)) begin n_unst = n_unst + 1; $display("UNSTABLE RDATA %h -> %h while RREADY=0 @%0t", pd, rdata, $time); end
+    pw <= rvalid && !rready; pd <= rdata;
+  end
   always @(posedge clk) cyc = cyc + 1;
   always begin : p_dma_in
     @(posedge clk);
@@ -347,7 +355,7 @@ module tb_sha_top;
   end
   always @(posedge clk) begin
     if (bp != 0) begin bready <= ($urandom % 3) != 0; rready <= ($urandom % 3) != 0; end
-    else begin bready <= 1'b1; rready <= 1'b1; end
+    else begin bready <= 1'b1; rready <= (rhold == 0); end
   end
 
   // ---------------------------------------------------------------------------------------------
@@ -516,6 +524,25 @@ module tb_sha_top;
 
   // ---------------------------------------------------------------------------------------------
   // Script interpreter
+  // background bursts of the commands axiwbg and axirbg: the script goes on while they run
+  task automatic axiwp(input [3:0] ctx, input integer n);
+    integer i;
+    begin
+      @(posedge clk); #1 awvalid = 1; awaddr = {ctx, 1'b0, 11'h000}; awlen = n - 1; awsize = LWB[2:0]; awburst = 2'b01;
+      @(posedge clk); while (!awready) @(posedge clk);
+      #1 awvalid = 0;
+      for (i = 0; i < n; i = i + 1) begin
+        #1 wvalid = 1; wdata = f_pat(i, 7); wlast = (i == n - 1); wstrb = '1;
+        @(posedge clk); while (!wready) @(posedge clk);
+      end
+      #1 wvalid = 0; wlast = 0;
+      while (!bvalid) @(posedge clk);
+      bg_bresp = bresp; @(posedge clk); bg_busy = 0;
+    end
+  endtask
+  task automatic axirp(input [3:0] ctx, input integer n);
+    begin axir(ctx, n); bg_busy = 0; end
+  endtask
   integer fd, r, nw, i, k, cyc0, cyc1, perf_c0, ctxn, timeout, nbytes, nexp;
   reg [255:0] cmd;
   reg [1023:0] sarg;
@@ -588,6 +615,19 @@ module tb_sha_top;
           end
           "axir": begin r = $fscanf(fdl, "%d %d", ctxn, nw); axir(ctxn[3:0], nw); end
           "rclr": begin rn = 0; end
+          "axiwbg": begin automatic int c, n; r = $fscanf(fdl, "%d %d", c, n); bg_busy = 1; fork axiwp(c[3:0], n); join_none end
+          "axirbg": begin automatic int c, n; r = $fscanf(fdl, "%d %d", c, n); bg_busy = 1; fork axirp(c[3:0], n); join_none end
+          "chkbg": begin r = $fscanf(fdl, "%d", ctxn); sb(bg_busy == ctxn, $sformatf("background burst busy = %0d, expected %0d (wvalid=%b wready=%b)", bg_busy, ctxn, wvalid, wready)); end
+          "chkbgb": begin r = $fscanf(fdl, "%d", ctxn); sb(bg_bresp === ctxn[1:0], $sformatf("background BRESP = %0d, expected %0d", bg_bresp, ctxn[1:0])); end
+          "waitbg": begin cyc0 = 0; while (bg_busy != 0 && cyc0 < 20000) begin @(posedge clk); cyc0 = cyc0 + 1; end sb(cyc0 < 20000, "background burst timeout"); end
+          "rhold": begin r = $fscanf(fdl, "%d", rhold); end
+          // PB-13: no message data left in the assembly buffer, the slot and the first recompute result
+          "chkbuf": begin sb(dut.u_seq.reg_fe_blk === 0 && dut.u_seq.reg_pf_blk === 0 && dut.u_fault.reg_first === 0, $sformatf("message data left: assembly=%b slot=%b first=%b", |dut.u_seq.reg_fe_blk, |dut.u_seq.reg_pf_blk, |dut.u_fault.reg_first)); end
+          "chkunst": begin sb(n_unst == 0, $sformatf("RDATA changed %0d time(s) while RVALID=1 and RREADY=0", n_unst)); n_unst = 0; end
+          // number of nonzero words read since rclr
+          "chknz": begin r = $fscanf(fdl, "%d", nw); errs = 0; for (i = 0; i < rn; i = i + 1) if (rbuf[i] !== '0) errs = errs + 1;
+            for (i = 0; i < rn; i = i + 1) if (rbuf[i] !== '0) $display("NZ %h", rbuf[i]);
+            sb(errs == nw, $sformatf("digest words delivered = %0d, expected %0d", errs, nw)); rn = 0; end
           "expect": begin
             r = $fscanf(fdl, "%d %d", nbytes, nexp);
             errs = 0;

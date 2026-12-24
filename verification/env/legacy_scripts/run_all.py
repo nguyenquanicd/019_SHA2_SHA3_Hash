@@ -47,6 +47,7 @@ def main():
     step('fault vectors', [PY, 'gen_fault.py'], 'gen_fault.log', cwd=here)
     step('context-count vectors', [PY, 'gen_ctx.py'], 'gen_ctx.log', cwd=here)
     step('masking vectors', [PY, 'gen_mask.py'], 'gen_mask.log', cwd=here)
+    step('review bug-test vectors', [PY, 'gen_review.py'], 'gen_review.log', cwd=here)
     step('unit tests: masked core, random bit source', [PY, 'unit_mask.py'], 'unit_mask.log', cwd=here)
     step('waveform scenarios', [PY, 'gen_wf.py'], 'gen_wf.log', cwd=here)
     step('static checks TEST-023, TEST-024 (structure and names)', [PY, 'static_checks.py'], 'static_checks.log', cwd=here)
@@ -54,7 +55,8 @@ def main():
     step('elaboration tests TEST-002, TEST-015', [PY, 'elab_tests.py'], 'elab_tests.log', cwd=here)
     suites = ['main64', 'main32', 'main128', 'dma64', 'dma32', 'dma128', 'fault_dup64', 'fault_par64', 'fault_redo64', 'fault_all64',
               'mask_reg64', 'mask_reg32', 'mask_ent64', 'mask_stat64', 'mask_statctl64', 'mask_fault64', 'main64_mask',
-              'perf_u1', 'perf_u2', 'perf_u4', 'perf_redo', 'perf_mask', 'limit64', 'ctx1', 'ctx2', 'ctx8', 'ctx16', 'dirctx1', 'dirctx2', 'dirctx16']
+              'perf_u1', 'perf_u2', 'perf_u4', 'perf_redo', 'perf_mask', 'limit64', 'ctx1', 'ctx2', 'ctx8', 'ctx16', 'dirctx1', 'dirctx2', 'dirctx16',
+              'review_dma64', 'review_dma32', 'review_redo64', 'review_min64', 'review_mask64', 'review_nozero64']
     if not skip_boot:
         suites.append('boot')
     for r in ('r1_1', 'r1_3', 'r7_2', 'r2_7'):

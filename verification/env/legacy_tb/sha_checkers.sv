@@ -133,6 +133,7 @@ module sha_checkers #(
     end
   endtask
 
+  logic              wr_gate_l, rd_gate_l;   // the burst was accepted while the IP was locked or gated (stage 2a)
   initial begin
     cls_mask = 'hff;
     nreg = 0; wr_gate_l = 1'b0; rd_gate_l = 1'b0;
@@ -341,7 +342,6 @@ module sha_checkers #(
   integer            w_resp_wait, r_wait;
   logic              wr_legal_hdr, rd_legal_hdr;
   logic              r_known;
-  logic              wr_gate_l, rd_gate_l;   // the burst was accepted while the IP was locked or gated (stage 2a)
   logic [3:0]        ctx_w, ctx_r;
   logic              isdig_w, isdig_r;
 
@@ -383,13 +383,16 @@ module sha_checkers #(
         arlen_l = i_arlen; arid_l = i_arid; araddr_l = i_araddr; arsize_l = i_arsize; arburst_l = i_arburst;
         r_open = 1'b1; rcnt = 0; ctx_r = i_araddr[15:12]; isdig_r = i_araddr[11]; rd_gate_l = i_lock || i_gate;
       end
-      wr_legal_hdr = w_open && (awburst_l != 2'b10) && (awsize_l == LWB[2:0]) && !isdig_w && (ctx_w < CTXN);
-      rd_legal_hdr = r_open && (arburst_l != 2'b10) && (arsize_l == LWB[2:0]) && isdig_r && (ctx_r < CTXN);
+      // DEC-034: a lock or gate that rises during the burst also stops the beats that follow; burst code 3 is not legal
+      if (w_open && i_lock) wr_gate_l = 1'b1;
+      if (r_open && (i_lock || i_gate)) rd_gate_l = 1'b1;
+      wr_legal_hdr = w_open && !awburst_l[1] && (awsize_l == LWB[2:0]) && !isdig_w && (ctx_w < CTXN);
+      rd_legal_hdr = r_open && !arburst_l[1] && (arsize_l == LWB[2:0]) && isdig_r && (ctx_r < CTXN);
       // write beat
       if (i_wvalid && i_wready) begin
         chk(48, w_open, i_wlast == (wcnt == awlen_l));
-        chk(74, wr_legal_hdr && abs_l && (i_wstrb == {(DW/8){1'b1}}), i_push_en === 1'b1);
-        chk(75, w_open && !(wr_legal_hdr && abs_l && (i_wstrb == {(DW/8){1'b1}})), i_push_en === 1'b0);
+        chk(74, wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}}), i_push_en === 1'b1);
+        chk(75, w_open && !(wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}})), i_push_en === 1'b0);
         if (i_wstrb != {(DW/8){1'b1}}) wstrb_bad = 1'b1;
         wcnt = wcnt + 1;
         if (i_wlast) w_data_done = 1'b1;
@@ -562,7 +565,8 @@ module sha_checkers #(
     end
     $display("ASSERT-TOTAL enabled=%0d", tot);
     $display("assertion failures: %0d, assertions never exercised: %0d", fails, never);
-    report = fails + never;
+    // +FOCUSED: directed bug tests reach only a few assertions, so only failures count (the table still shows the rest)
+    report = $test$plusargs("FOCUSED") ? fails : fails + never;
   endfunction
 
 endmodule

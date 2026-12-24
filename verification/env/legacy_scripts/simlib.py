@@ -12,7 +12,8 @@ RTL = IP + '/rtl'
 TB = VER + '/tb'
 WORK = VER + '/work'
 VBIN = 'C:/Tools/oss-cad-suite/bin/verilator_bin.exe'
-GXX = 'C:/Users/PC/Tools/msys64/ucrt64/bin'
+MSYS = os.environ.get('VLSIT_MSYS64', 'C:/Users/PC/Tools/msys64').replace(chr(92), '/')
+GXX = MSYS + '/ucrt64/bin'
 
 
 def rtl_files():
@@ -28,7 +29,7 @@ def env_for(bdir):
         fh.write('#!/bin/bash' + chr(10) + 'exec "%s" "$@"' % sys.executable.replace(chr(92), '/') + chr(10))
     env = dict(os.environ)
     env.update(TMP=bdir + '/tmp', TEMP=bdir + '/tmp', TMPDIR=bdir + '/tmp', VERILATOR_ROOT='C:/Tools/oss-cad-suite/share/verilator')
-    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, 'C:/Tools/oss-cad-suite/bin', 'C:/Users/PC/Tools/msys64/usr/bin', env['PATH']])
+    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, 'C:/Tools/oss-cad-suite/bin', MSYS + '/usr/bin', env['PATH']])
     return env
 
 

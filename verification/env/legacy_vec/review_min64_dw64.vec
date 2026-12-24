@@ -1,0 +1,75 @@
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB12_bug_unbuilt_options
+apbw 008 01000101
+wait 10
+tag PB12_bug_unbuilt_options_mask
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 008 02000101
+wait 10
+tag PB12_bug_unbuilt_options_dma
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 018 00030111
+wait 10
+tag PB12_bug_unbuilt_options_dup
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 018 00030211
+wait 10
+tag PB12_bug_unbuilt_options_parity
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 018 00030411
+wait 10
+tag PB12_bug_unbuilt_options_recompute
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 018 000b0011
+wait 10
+tag PB12_bug_unbuilt_options_alarm
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+apbw 00c 00000010
+wait 10
+tag PB12_bug_unbuilt_options_clear
+chka 0c0 00080000 00080000
+apbw 0c0 ffffffff
+apbw 018 00030001
+apbw 008 00000101
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 0000000000636261
+apbw 008 00000101
+apbw 010 3
+apbw 00c 2
+poll 060 4 4 200000
+tag PB12_bug_unbuilt_options_digest
+waitlvl 4 400000
+axir 0 4
+expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+end

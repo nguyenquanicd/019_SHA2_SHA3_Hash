@@ -35,11 +35,16 @@ Windows needs the `python3` shim, `TMPDIR` and `VERILATOR_ROOT` that `simlib.env
 cd scripts
 python run_all.py            # everything, writes reports/summary.md (add --skip-boot to skip the two 4 MiB runs)
 python run_regress.py main64 # one suite (names in run_regress.SUITES)
+python gen_review.py         # writes the vectors of the review_* suites
 python wf_tool.py WF-001     # one waveform scenario
 python elab_tests.py         # TEST-002 and TEST-015
 python cov_report.py         # merge the coverage data
 python mutate.py             # inject 10 bugs one at a time into a copy of the RTL and run a quick regression
 ```
+
+From the repository layout run `python verification/env/run_regress_ws.py [--work DIR] review_dma64 ...` (or `make verify SUITES=...`): it copies
+the files into a workspace first. The environment variable `VLSIT_MSYS64` names the msys64 folder when it is not the default of `simlib.py`.
+The exit code is not 0 when a suite fails. The NIST archives are not in the repository; only `gen_vectors.py` needs them, the vectors are stored.
 
 Debug helpers (not part of the regression): `scripts/smoke.py` (build once, run chosen vectors), `scripts/dbg.py` (run with a VCD), `scripts/vcd_sel.py` and `scripts/vcd_tool.py` (print chosen signals at clock edges from a VCD).
 
@@ -62,6 +67,7 @@ Debug helpers (not part of the regression): `scripts/smoke.py` (build once, run 
 | `static_checks.py` | no simulator | Clock structure without gating, names of the SDC of section 17 | TEST-023, TEST-024 (structure and names only) |
 | `perf_u1`, `perf_u2`, `perf_u4`, `perf_redo`, `boot` | unroll 1, 2, 4; recompute on; CFG-BOOT | Cycles per block, the halving by recompute, 4 MiB SHA-256 and SHA-384 | TEST-018 |
 | `elab_tests.py` | verilator `--lint-only` | each algorithm alone; every illegal combination of section 8 | TEST-002, TEST-015 |
+| `review_dma64`, `review_dma32`, `review_redo64`, `review_min64`, `review_mask64`, `review_nozero64` | 16 or 2 contexts; DMA, fault, recompute, masking or a build without options, see `run_regress.SUITES` | The 45 tests of the bugs PB-01 to PB-17 of `review/vlsit_impl_2026-12-23.md`, written by `scripts/gen_review.py`: 22 bug tests (fail on the RTL of commit 28d9ed3, pass after the fix) and 23 control and neighbour tests. Each test starts with a reset, and its name starts every tag, so a failure line names the test. The suites run with `+FOCUSED` | DEC-033, DEC-034, DEC-038 to DEC-042 |
 | `strict4ph_dma64` | not in the default regression | A DMA request withdrawn by abort (allowed by DEC-031); the strict 4-phase assertions STRICT-4PH-a to d report it | informational |
 | `wf_tool.py` | 19 scenarios | One simulation per waveform of section 10.3 | R-033 |
 
@@ -79,6 +85,8 @@ One command per line. `include <file>` (relative to `+VECDIR`), `tag <name>` (na
 `waitlvl n tmo` (output FIFO level), `axiw ctx n words...`, `axir ctx n`, `expect nbytes nwords words...` (digest compare, masks the unused bytes
 of the last word), `expb`/`expr` (expected BRESP/RRESP), `expz`, `strb`, `strbl`, `win`, `rwin`, `burst`, `rburst`, `wsize`, `rsize`, `awid`,
 `pprot`, `pstrbw`, `pstrbr`, `static protect slverr`, `bp 0|1` (random back pressure), `rstc|rsta|rstb|rstov`, `axiabort`, `stream`, `perf0`, `perf1`,
+`axiwbg ctx n` / `axirbg ctx n` (one burst in the background while the script goes on), `waitbg`, `chkbg 0|1` (burst still open), `chkbgb resp`,
+`rhold 0|1` (RREADY held low), `chkunst` (RDATA of a waiting beat did not change), `chknz n` (nonzero words read), `chkbuf` (no message data left in the buffers),
 `chkirq`, `chkalarm`, `hwgrp g` / `hwdump` (share statistics), `entdly n` (entropy source delay), `dmaman`, `waitin`, `waitout`, `chkreq`, `cov alg class`, `wait n`, `end`. Plusargs: `+VEC`, `+VECDIR`, `+CLASSES=<hex>`, `+VCD=<file>`,
 `+TIMEOUT_NS`, `+AFIFO_MSYNC_SEED`.
 
@@ -86,7 +94,7 @@ of the last word), `expb`/`expr` (expected BRESP/RRESP), `expz`, `strb`, `strbl`
 
 `tb/sha_checkers.sv` holds the assertions with ids; each name carries the standard clause or the specification requirement. A run prints the table
 (`ASSERT <id> hits=<n> fails=<n> <name>`) and the last line `assertion failures: <n>, assertions never exercised: <n>`. The run fails when a
-count is not 0. Class bits of `+CLASSES` select what the run enables: 0 APB protocol, 1 APB IP errors, 2 AXI protocol, 3 AXI IP errors,
+count is not 0; with `+FOCUSED` only failures count, because a directed bug test reaches few assertions. Class bits of `+CLASSES` select what the run enables: 0 APB protocol, 1 APB IP errors, 2 AXI protocol, 3 AXI IP errors,
 4 cross checks, 5 DMA, 6 zeroing, 7 reset, 8 open findings (off in the default regression), 9 fault responses, 10 masking. A suite enables only classes whose stimulus it makes.
 Stimulus-legality rules (APB-13, AXI-33 to AXI-35) are masked for exactly the cycles in which a test breaks them on purpose.
 

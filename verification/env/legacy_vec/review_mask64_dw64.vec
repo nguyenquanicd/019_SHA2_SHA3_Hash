@@ -1,0 +1,91 @@
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB17_bug_unseeded_mask_blocks_others
+apbw 008 01000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 0000000000636261
+apbw 010 3
+apbw 00c 2
+wait 100
+tag PB17_bug_unseeded_mask_blocks_others:PB17_ent_event
+chka 0c0 00200000 00200000
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+apbw 010 3
+apbw 00c 2
+wait 400
+tag PB17_bug_unseeded_mask_blocks_others:PB17_other_context_done
+chka 0c0 00000002 00000002
+apbw 020 9f767c45
+apbw 024 4164d839
+apbw 028 bde5c099
+apbw 02c 5bc8fbbc
+apbw 030 cb91ce37
+apbw 034 b0c11fde
+apbw 038 f1446bea
+apbw 03c d76d4330
+apbw 00c 20
+poll 060 20 20 2000
+tag PB17_bug_unseeded_mask_blocks_others:PB17_other_digest
+waitlvl 4 400000
+axir 1 4
+expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
+apbw 008 00000901
+poll 060 4 4 20000
+tag PB17_bug_unseeded_mask_blocks_others:PB17_masked_digest
+waitlvl 4 400000
+axir 0 4
+expect 32 4 b225e24fa75d983a bd90d36b2d175c04 5b529d3e6e085f85 3215431145e2bf46
+dmaman 0
+rhold 0
+burst 1
+rburst 1
+rclr
+static 0 1
+rstb 6
+wait 20
+tag PB17_ctl_seeded_first
+apbw 020 9f767c45
+apbw 024 4164d839
+apbw 028 bde5c099
+apbw 02c 5bc8fbbc
+apbw 030 cb91ce37
+apbw 034 b0c11fde
+apbw 038 f1446bea
+apbw 03c d76d4330
+apbw 00c 20
+poll 060 20 20 2000
+apbw 008 01000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 0000000000636261
+apbw 010 3
+apbw 00c 2
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 1 0000000000636261
+apbw 010 3
+apbw 00c 2
+tag PB17_ctl_seeded_first:other_digest
+waitlvl 4 400000
+axir 1 4
+expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
+apbw 008 00000901
+poll 060 4 4 20000
+tag PB17_ctl_seeded_first:masked_digest
+waitlvl 4 400000
+axir 0 4
+expect 32 4 b225e24fa75d983a bd90d36b2d175c04 5b529d3e6e085f85 3215431145e2bf46
+tag PB17_ctl_seeded_first:PB17_no_ent
+chka 0c0 00200000 00000000
+end
