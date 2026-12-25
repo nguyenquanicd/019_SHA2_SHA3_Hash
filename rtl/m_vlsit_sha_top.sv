@@ -722,7 +722,8 @@ module m_vlsit_sha_top #(
     .PARA_CTX_N      (PARA_CTX_N),
     .PARA_FIFO_DEPTH (PARA_IN_DEPTH),
     .PARA_FIFO_W     (PARA_AXI_DW),
-    .PARA_PAR        (PARA_FAULT_PAR)
+    .PARA_PAR        (PARA_FAULT_PAR),
+    .PARA_ZERO       (PARA_ZERO)
   ) u_in_fifo (
     .i_clk_core   (i_clk_core),
     .i_rst_n_core (w_rst_n_core),
@@ -745,7 +746,8 @@ module m_vlsit_sha_top #(
     .PARA_CTX_N      (PARA_CTX_N),
     .PARA_FIFO_DEPTH (PARA_OUT_DEPTH),
     .PARA_FIFO_W     (PARA_AXI_DW),
-    .PARA_PAR        (PARA_FAULT_PAR)
+    .PARA_PAR        (PARA_FAULT_PAR),
+    .PARA_ZERO       (PARA_ZERO)
   ) u_out_fifo (
     .i_clk_core   (i_clk_core),
     .i_rst_n_core (w_rst_n_core),

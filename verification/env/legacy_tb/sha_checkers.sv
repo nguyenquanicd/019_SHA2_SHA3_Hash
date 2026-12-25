@@ -20,7 +20,8 @@
 module sha_checkers #(
   parameter integer DW   = 64,
   parameter integer CTXN = 4,
-  parameter integer DMA  = 0
+  parameter integer DMA  = 0,
+  parameter integer FMAX = 64    // depth of the deeper FIFO
 ) (
   // Core clock domain
   input  wire                     i_clk,
@@ -89,6 +90,9 @@ module sha_checkers #(
   input  wire                     i_dma_out_ack,
   input  wire                     i_zero_en,       // PARA_ZERO and sha_sec.zero
   input  wire [CTXN-1:0]          i_ctx_mem_zero,  // context memory word of each context is zero
+  input  wire [CTXN-1:0]          i_fifo_clr,      // clear request of the FIFOs of each context
+  input  wire [2*CTXN-1:0]        i_fifo_push,     // accepted push: output FIFOs, input FIFOs
+  input  wire [2*CTXN-1:0]        i_fifo_zero,     // every entry ever written is zero: output FIFOs, input FIFOs
   input  wire                     i_core_zero,     // core registers of the built cores are zero
   input  wire                     i_core_idle,
   input  wire                     i_inflight,      // a block is queued, being assembled or being computed
@@ -237,6 +241,8 @@ module sha_checkers #(
     reg_a(86, 6, "SVA-005 state memory zero within 3 cycles after a context is freed, a block in flight or not (REQ-SEC-001, ASM-005, DEC-030)");
     reg_a(87, 6, "SVA-005b core registers zero within 3 cycles after the last context is freed with no block in flight (REQ-SEC-001)");
     reg_a(91, 6, "SVA-005c core registers zero within 3 cycles after the last context is freed, also when a block was running (REQ-SEC-001, ASM-005, DEC-030)");
+    reg_a(108, 6, "SVA-005d the used entries of both FIFOs are zero within the depth of the deeper FIFO plus 24 cycles after a clear (REQ-SEC-001, DEC-021)");
+    reg_a(109, 6, "SVA-005e the first word after a clear enters a FIFO only when its used entries are zero (REQ-SEC-001, DEC-021)");
     reg_a(88, 7, "RST-01 o_irq and o_alarm are 0 during reset (spec 7.3)");
     reg_a(89, 7, "RST-02 DMA requests are 0 during reset (spec 7.3)");
     reg_a(101, 10, "MASK-01 share 1 is not zero in any cycle of a masked block (REQ-SEC-003)");
@@ -477,6 +483,8 @@ module sha_checkers #(
   logic [CTXN-1:0] cdone_d = '0;
   logic          z_prev_all, z_prev_cond;
   integer        zs_cnt;
+  integer        zf_cnt [0:2*CTXN-1];
+  logic [2*CTXN-1:0] zf_pend;
 
   always @(posedge i_clk) begin
     if (i_rst_n === 1'b1) begin
@@ -513,6 +521,13 @@ module sha_checkers #(
         if (z_cnt[k] == 1) chk(86, 1'b1, i_ctx_mem_zero[k]);
         z_prev_free[k] = (i_ctx_cst[4*k +: 4] == 4'd0);
       end
+      // zeroing of the FIFO storage: a time limit after the clear, and no push before it is done
+      for (int k = 0; k < 2 * CTXN; k++) begin
+        if (zf_cnt[k] > 0) zf_cnt[k] = zf_cnt[k] - 1;
+        if (zf_cnt[k] == 1 && zf_pend[k]) chk(108, 1'b1, i_fifo_zero[k]);
+        if (i_fifo_push[k] && zf_pend[k]) begin chk(109, 1'b1, i_fifo_zero[k]); zf_pend[k] = 1'b0; zf_cnt[k] = 0; end
+        if (i_zero_en && i_fifo_clr[k % CTXN]) begin zf_pend[k] = 1'b1; if (zf_cnt[k] == 0) zf_cnt[k] = FMAX + 24; end
+      end
       z_ctx_free = (i_ctx_cst == '0);
       if (zc_cnt > 0) zc_cnt = zc_cnt - 1;
       if (i_zero_en && z_ctx_free && i_core_idle && !i_inflight && !z_prev_cond) zc_cnt = 4;
@@ -524,6 +539,8 @@ module sha_checkers #(
       z_prev_cond = z_ctx_free && i_core_idle && !i_inflight;
     end else begin
       for (int k = 0; k < CTXN; k++) begin z_cnt[k] = 0; zo_cnt[k] = 0; z_prev_free[k] = 1'b1; end
+      for (int k = 0; k < 2 * CTXN; k++) zf_cnt[k] = 0;
+      zf_pend = '0;
       zc_cnt = 0; zs_cnt = 0; z_prev_all = 1'b1; z_prev_cond = 1'b1;
     end
     d_in_req = i_dma_in_req; d_in_ack = i_dma_in_ack; d_out_req = i_dma_out_req; d_out_ack = i_dma_out_ack;

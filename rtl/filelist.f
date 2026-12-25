@@ -10,6 +10,7 @@ m_vlsit_sha_core512.sv
 ../../002_SyncFIFO/rtl/m_vlsit_sfifo_rd.sv
 ../../002_SyncFIFO/rtl/m_vlsit_sfifo_wr.sv
 ../../002_SyncFIFO/rtl/m_vlsit_sfifo_top.sv
+m_vlsit_sha_fifo_clr.sv
 m_vlsit_sha_ctx_fifo.sv
 m_vlsit_sha_ctxmem.sv
 m_vlsit_sha_dma.sv

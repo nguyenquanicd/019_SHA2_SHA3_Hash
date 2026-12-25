@@ -391,7 +391,7 @@ Sample of 2 of 15 findings drawn by the gate script: no false positive. False ne
 
 *VI: Các thay đổi sau review.*
 
-The user asked on 2026-12-24 to fix the points of this review. Sections 1 to 6 describe specification v0.1; this section describes v0.2. The register in section 4 stays with the engineer.
+The user asked on 2026-12-24 to fix the points of this review. Sections 1 to 6 describe specification v0.1; this section describes v0.2, and v0.3 where it says so. The register in section 4 stays with the engineer.
 
 | ID | Change | Place |
 |---|---|---|
@@ -402,13 +402,13 @@ The user asked on 2026-12-24 to fix the points of this review. Sections 1 to 6 d
 | PB-05 | The collision rule holds for each bit; the delay of DEC-042 is described. | 11.3 |
 | PB-06 | The fault state 0xF is a row of the state table with its exits. | 10.1 |
 | F-01 | CFG-STOR and CFG-FULL use a 64-bit window. | 8 |
-| F-02 | The text says that FIFO storage is not overwritten, what an attacker can reach, and how software removes the words. The behavior is unchanged; DEC-021 is in the decision list. | 5.3, 15, 18 |
+| F-02 | The text says that FIFO storage is not overwritten, what an attacker can reach, and how software removes the words. The behavior was unchanged in v0.2. In v0.3 the used FIFO entries are overwritten with zero when `PARA_ZERO` = 1 (DEC-021, changed by the designer on 2026-12-25). | 5.3, 15, 18 |
 | F-03 | A full input FIFO is backpressure and no error, in every section. | 12 |
 | F-04 | The register texts of the command bits and of the lock agree with the RTL; the register block was generated again. | `spec/csr`, `rtl/csr` |
 | F-05 | FIXED bursts are limited to 16 beats. | 6.3 |
 | F-06 | `sdc/sha_top.sdc` is delivered. The bundled data has a max-delay bound instead of an asynchronous clock group. | 7.2, 17.1 |
 | F-07 | CFG-BOOT was synthesized with a free 45 nm library. The estimate is 217 MHz, below the 446 MHz needed, so the boot target has no support yet; the target library is still open (TBD-005) | 13, 14.3 |
 | F-08 | Paths and block names follow the repository. | 2, 8, 10.3, 14, 15 |
-| F-09 | Open. `open_decisions_2026-12-24.md` lists every unconfirmed item with its effect and a proposal; the designer decides. | 20 |
+| F-09 | On 2026-12-25 the designer accepted every proposal of `open_decisions_2026-12-24.md`; v0.3 records it and adds an integration checklist. Still open: ASM-003 and TBD-005, because the library, the corner and the clock were not given. | 17.3, 20 |
 
-New assumption: ASM-015, a one-sided reset only while no APB transfer is open. It came from the reset-crossing review and waits for the designer.
+New assumption: ASM-015, a one-sided reset only while no APB transfer is open. It came from the reset-crossing review; the designer confirmed it on 2026-12-25.

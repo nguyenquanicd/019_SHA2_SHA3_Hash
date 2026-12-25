@@ -9,9 +9,10 @@
  *                the input FIFO (message words) and as the output FIFO (digest words); the two
  *                uses are two instances of this module. One push and one pop per cycle can
  *                address different contexts. The pop data is the show-ahead word of the FIFO
- *                of the pop context. A clear request of a context is the software reset of its
- *                FIFO (pointers only, the memory is not overwritten, DEC-021). The level of the
- *                context addressed by i_lvl_ctx is counted here.
+ *                of the pop context. A clear request of a context empties its FIFO; with PARA_ZERO
+ *                = 1 the entries that held a word are also overwritten with zero, and the FIFO is
+ *                blocked (full and empty) meanwhile (m_vlsit_sha_fifo_clr, DEC-021). The level of
+ *                the context addressed by i_lvl_ctx is counted here.
  *                Decisions: DEC-015, DEC-021.
  */
 `timescale 1ns/1ps
@@ -33,6 +34,10 @@ module m_vlsit_sha_ctx_fifo #(
   // Parameter values: 0 or 1; default is 0.
   // Parameter unit: flag
   parameter logic [31:0] PARA_PAR = 0,
+  // Parameter Description: 1 = a clear request also overwrites the used entries with zero.
+  // Parameter values: 0 or 1; default is 1.
+  // Parameter unit: flag
+  parameter logic [31:0] PARA_ZERO = 1,
   localparam logic [31:0] LPARA_NP = (PARA_PAR != 32'd0) ? (PARA_FIFO_W / 32) : 32'd0,
   localparam logic [31:0] LPARA_MEM_W = PARA_FIFO_W + LPARA_NP,
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1,
@@ -67,6 +72,11 @@ module m_vlsit_sha_ctx_fifo #(
   logic [PARA_CTX_N-1:0]  w_wr_en;
   logic [PARA_CTX_N-1:0]  w_rd_en;
   logic [PARA_CTX_N-1:0]  w_rst_n_sw;
+  logic [PARA_CTX_N-1:0]  w_rst_busy;
+  logic [PARA_CTX_N-1:0]  w_blk;
+  logic [PARA_CTX_N-1:0]  w_fill_en;
+  logic [PARA_CTX_N-1:0]  w_lib_full;
+  logic [PARA_CTX_N-1:0]  w_lib_empty;
   logic [PARA_CTX_N-1:0]  w_push_ok;
   logic [PARA_CTX_N-1:0]  w_pop_ok;
   logic [LPARA_MEM_W-1:0] w_rd_data [PARA_CTX_N-1:0];
@@ -76,7 +86,8 @@ module m_vlsit_sha_ctx_fifo #(
   logic [PARA_CTX_N-1:0][LPARA_LVL_W-1:0] w_lvl_nxt;
 
   // Request decode: the push and pop enables of the FIFO of the addressed context and the
-  // accepted push and pop of each context (not full, not empty).
+  // accepted push and pop of each context (not full, not empty). A FIFO that is being cleared
+  // is full and empty.
   always_comb begin : p_com_dec
     w_wr_en = '0;
     w_rd_en = '0;
@@ -84,9 +95,10 @@ module m_vlsit_sha_ctx_fifo #(
       w_wr_en[idx] = i_push_en & (i_push_ctx == LPARA_CTX_W'(idx));
       w_rd_en[idx] = i_pop_en & (i_pop_ctx == LPARA_CTX_W'(idx));
     end
+    o_full    = w_lib_full | w_blk;
+    o_empty   = w_lib_empty | w_blk;
     w_push_ok = w_wr_en & ~o_full;
     w_pop_ok  = w_rd_en & ~o_empty;
-    w_rst_n_sw = ~i_clr_ctx;
   end
 
   // Word written to the FIFOs: the data with its parity bits above them (one even-parity bit per
@@ -139,9 +151,24 @@ module m_vlsit_sha_ctx_fifo #(
       reg_lvl <= w_lvl_nxt;
   end
 
-  // One library FIFO for each context. The overflow, underflow and threshold flags are not used;
-  // the software reset request is the clear request of the context.
+  // One library FIFO for each context with its clear control. The overflow, underflow and
+  // threshold flags are not used. The write port takes the accepted words, and the zero words of
+  // the clear control (the parity bits of a zero word are zero).
   for (genvar gen_idx = 0; gen_idx < PARA_CTX_N; gen_idx++) begin : gen_fifo
+    m_vlsit_sha_fifo_clr #(
+      .PARA_FIFO_DEPTH (PARA_FIFO_DEPTH),
+      .PARA_ZERO       (PARA_ZERO)
+    ) u_clr (
+      .i_clk_core   (i_clk_core),
+      .i_rst_n_core (i_rst_n_core),
+      .i_clr        (i_clr_ctx[gen_idx]),
+      .i_push_ok    (w_push_ok[gen_idx]),
+      .i_lib_busy   (w_rst_busy[gen_idx]),
+      .o_rst_n_sw   (w_rst_n_sw[gen_idx]),
+      .o_fill_en    (w_fill_en[gen_idx]),
+      .o_blk        (w_blk[gen_idx])
+    );
+
     m_vlsit_sfifo_top #(
       .PARA_SFIFO_DEPTH         (PARA_FIFO_DEPTH),
       .PARA_SFIFO_DATA_W        (LPARA_MEM_W),
@@ -150,20 +177,20 @@ module m_vlsit_sha_ctx_fifo #(
     ) u_fifo (
       .i_clk_wr      (i_clk_core),
       .i_rst_n_wr    (i_rst_n_core),
-      .i_wr_en       (w_wr_en[gen_idx]),
-      .i_wr_data     (w_wr_word),
+      .i_wr_en       ((w_wr_en[gen_idx] & ~w_blk[gen_idx]) | w_fill_en[gen_idx]),
+      .i_wr_data     (w_fill_en[gen_idx] ? LPARA_MEM_W'(0) : w_wr_word),
       .i_full_thr    ('0),
-      .o_full        (o_full[gen_idx]),
+      .o_full        (w_lib_full[gen_idx]),
       .o_full_thr    (),
       .o_overflow    (),
       .i_rst_n_sw    (w_rst_n_sw[gen_idx]),
-      .o_sw_rst_busy (),
+      .o_sw_rst_busy (w_rst_busy[gen_idx]),
       .i_clk_rd      (i_clk_core),
       .i_rst_n_rd    (i_rst_n_core),
-      .i_rd_en       (w_rd_en[gen_idx]),
+      .i_rd_en       (w_rd_en[gen_idx] & ~w_blk[gen_idx]),
       .i_empty_thr   ('0),
       .o_rd_data     (w_rd_data[gen_idx]),
-      .o_empty       (o_empty[gen_idx]),
+      .o_empty       (w_lib_empty[gen_idx]),
       .o_empty_thr   (),
       .o_underflow   (),
       .o_rd_blk      ()

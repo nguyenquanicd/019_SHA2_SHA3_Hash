@@ -737,3 +737,21 @@ Limits:
 - The timing numbers are estimates before placement with a free 45 nm library at the typical corner; they are no sign-off.
 - Coverage and mutation were not measured again.
 
+## 9. Change of DEC-021 (FIFO storage)
+
+*VI: Thay đổi DEC-021: ghi đè bộ nhớ FIFO khi xóa.*
+
+Made on 2026-12-25 on branch `fix/sha-open-decisions`, which starts at commit 9da2acf, after the designer accepted the proposal of `open_decisions_2026-12-24.md`. With `PARA_ZERO` = 1 every clear of a context overwrites the used entries of its two FIFOs with zero. The new module `m_vlsit_sha_fifo_clr` does it through the write port; the library FIFO is unchanged. The next word of the context is accepted N + 18 cycles after the clear for N used entries.
+
+Evidence:
+
+- Full regression: 53 suites pass, 47 existing and 6 review suites with 67 tests, no scoreboard and no assertion failure.
+- 14 new tests (`DEC021_*`) and two new checkers (108: storage zero in time, 109: storage zero before the next word). The suites review_dma64 and review_dma32 fail on the RTL of commit 9da2acf and pass on the changed RTL.
+- The first version did not cover words that were in the FIFOs at a hardware reset; the checkers found it. The first clear after a reset now overwrites every entry.
+- The 19 waveforms were simulated again and are the same.
+- Verilator -Wall warnings: default 47, DMA with faults 35, no zeroing 37, masked 32, one less than before in each build; no error. Rule checker: the same 34 errors (24 ARI-05, 10 COM-13).
+- Crossing check: PASS, 9360 flops, no unknown crossing. Constraint name check: PASS.
+- Synthesis estimate: 359 MHz for the default build and 213 MHz for CFG-BOOT, before the change 395 and 217 MHz. The new logic is on none of the slowest paths; the difference comes from the mapping. The boot target stays without support.
+
+The limits of section 8 apply.
+

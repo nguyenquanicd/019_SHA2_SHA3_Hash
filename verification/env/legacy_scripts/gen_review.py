@@ -1,5 +1,6 @@
 """Writes the vectors of the review bug tests (PB-01 to PB-17 of review/vlsit_impl_2026-12-23.md) and of
-the early digest read (PB-03 of review/vlsit_spec_2026-12-23.md, DEC-043; tests DEC043_*, bug = before DEC-043).
+the early digest read (PB-03 of review/vlsit_spec_2026-12-23.md, DEC-043; tests DEC043_*, bug = before DEC-043)
+and of the zeroing of the FIFO storage (tests DEC021_*, bug = before the change of DEC-021 on 2026-12-25).
 Each test starts with a reset of both domains and is named PBnn_<kind>_<what>:
   bug  fails on the RTL before the fix (commit 28d9ed3) and passes after it
   ctl  control: the same flow without the trigger, passes on both
@@ -509,6 +510,101 @@ def dec043():
     absorb(v, 1, 0, ABC, 'DEC043_next_message')
 
 
+def dec021():
+    """The used entries of both FIFOs are overwritten after the last digest read, abort, clear and soft reset."""
+    for suite, codes in (('review_dma64', (1, 3, 9)), ('review_dma32', (1, 12)), ('review_redo64', (1,)), ('review_mask64', (9,))):
+        for code in codes:
+            name = 'DEC021_bug_fifo_words_kept_%s_%s' % (V.ALGNAME[code], suite[7:])
+            v = new(suite, name)
+            for n in (3, 1100):               # a short message, and one that wraps the input FIFO
+                m = bytes(1 + i % 255 for i in range(n))
+                init(v, code, 1)
+                if code == 12:
+                    v.feed(1, m)
+                    final(v, n % v.wb)
+                    for c in (DONE, 'rwin 1', 'rclr', 'axir 1 8', 'expr 0'):
+                        v.add(c)
+                    v.cmd(ABORT)              # a SHAKE context ends only by abort
+                else:
+                    absorb(v, code, 1, m, name)
+                for c in ('wait 160', 'tag %s_after_%d_bytes' % (name, n), 'chkfz 1'):
+                    v.add(c)
+    v = new('review_dma64', 'DEC021_bug_abort_clear_soft_reset')
+    m = bytes(range(1, 121))
+    for c, what in ((ABORT, 'abort'), (CLEAR, 'clear'), (SRST, 'soft_reset')):
+        for k in (0, 7, 15):
+            init(v, 1, k)
+            v.feed(k, m)
+        for k in (0, 7, 15):
+            if c != SRST:
+                v.sel(1, k)
+            if c != SRST or k == 0:
+                v.cmd(c)
+        v.add('wait 160')
+        for k in (0, 7, 15):
+            v.add('tag %s_ctx%d' % (what, k))
+            v.add('chkfz %d' % k)
+    v = new('review_dma64', 'DEC021_bug_words_of_before_a_reset')
+    init(v, 1, 4)
+    v.feed(4, m)
+    v.add('rstb 6')
+    v.add('wait 20')
+    v.cmd(SRST)
+    v.add('wait 160')
+    v.add('chkfz 4')
+    # the next message starts while the storage is being overwritten; the bus waits, no word is lost
+    v = new('review_dma64', 'DEC021_nbr_next_message_at_once')
+    for code in (1, 3, 9):
+        for n in (0, 1, 8, 64, 200, 512, 700):
+            v.sel(code, 2)
+            v.cmd(INIT)
+            absorb(v, code, 2, bytes((7 * i + n) % 256 for i in range(n)), 'len%d' % n)
+    # two clears close together, then a message whose first word comes 0 to 11 cycles after the init
+    for suite in ('review_dma64', 'review_min64'):
+        v = new(suite, 'DEC021_nbr_two_clears_then_message_%s' % suite[7:])
+        for used in (0, 1):
+            for gap in range(12):
+                if used:
+                    init(v, 1, 0)
+                    v.feed(0, m[:16])
+                v.cmd(ABORT)
+                v.cmd(ABORT)
+                v.cmd(INIT)
+                if gap:
+                    v.add('wait %d' % gap)
+                absorb(v, 1, 0, m[:24], 'used%d_gap%d' % (used, gap))
+    # a clear during the overwrite of the same context, and another context that works meanwhile
+    v = new('review_dma64', 'DEC021_nbr_clear_during_overwrite')
+    init(v, 1, 3)
+    for w in (0, 4, 9, 20, 40, 70):
+        init(v, 3, 0)
+        v.feed(0, m)
+        v.cmd(ABORT)
+        if w:
+            v.add('wait %d' % w)
+        v.cmd(ABORT)
+        v.feed(3, m[:8])
+        v.add('wait 160')
+        v.add('tag wait%d' % w)
+        v.add('chkfz 0')
+        init(v, 3, 0)
+        absorb(v, 3, 0, m, 'wait%d' % w)
+    v.sel(1, 3)
+    absorb_tail = m[:8] * 6
+    v.finish(1, 3, len(absorb_tail))
+    v.collect(1, 3, V.digest(1, absorb_tail), 'other_context')
+    v = new('review_dma64', 'DEC021_nbr_soft_reset_all_contexts')
+    for c in range(16):
+        init(v, 1, c)
+        v.feed(c, m[:8 * (c + 1) if c < 15 else 120])
+    v.cmd(SRST)
+    for c in range(16):
+        v.sel(1, c)
+        v.cmd(INIT)
+    for c in range(16):
+        absorb(v, 1, c, ABC + bytes([c]), 'ctx%d' % c)
+
+
 def write_all():
     os.makedirs(OUT, exist_ok=True)
     for suite, dw in SUITE_DW.items():
@@ -527,7 +623,7 @@ def write_all():
         f.save(os.path.join(OUT, '%s_dw%d.vec' % (suite, dw)))
 
 
-for _pb in (pb01, pb02, pb03, pb04, pb05, pb06, pb07, pb08, pb09, pb10, pb11, pb12, pb13, pb14, pb15, pb16, pb17, dec043):
+for _pb in (pb01, pb02, pb03, pb04, pb05, pb06, pb07, pb08, pb09, pb10, pb11, pb12, pb13, pb14, pb15, pb16, pb17, dec043, dec021):
     _pb()
 
 if __name__ == '__main__':

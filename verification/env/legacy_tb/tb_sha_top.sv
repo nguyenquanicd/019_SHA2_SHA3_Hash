@@ -154,6 +154,30 @@ module tb_sha_top;
       obs_out_ok[k] = (dut.u_out_fifo.reg_lvl[k] * (DW / 8) >= obs_db) || dut.w_out_full[k];
     end
   end
+  // FIFO storage (DEC-021): 1 when every entry that was ever written is zero, evaluated after a clear until the next push
+  logic [CTXN-1:0]   obs_fz_in = '0, obs_fz_out = '0, obs_fpend_in = '0, obs_fpend_out = '0;
+  generate
+    for (genvar gk = 0; gk < CTXN; gk++) begin : g_fz
+      logic [IND-1:0]  in_wr = '0;
+      logic [OUTD-1:0] out_wr = '0;
+      always @(posedge clk) begin
+        if (dut.u_in_fifo.gen_fifo[gk].u_fifo.w_mem_wr_en)  in_wr[dut.u_in_fifo.gen_fifo[gk].u_fifo.w_mem_wr_addr] <= 1'b1;
+        if (dut.u_out_fifo.gen_fifo[gk].u_fifo.w_mem_wr_en) out_wr[dut.u_out_fifo.gen_fifo[gk].u_fifo.w_mem_wr_addr] <= 1'b1;
+        if (dut.u_in_fifo.i_clr_ctx[gk]) obs_fpend_in[gk] <= 1'b1; else if (dut.u_in_fifo.w_push_ok[gk]) obs_fpend_in[gk] <= 1'b0;
+        if (dut.u_out_fifo.i_clr_ctx[gk]) obs_fpend_out[gk] <= 1'b1; else if (dut.u_out_fifo.w_push_ok[gk]) obs_fpend_out[gk] <= 1'b0;
+      end
+      always @(negedge clk) begin
+        if (obs_fpend_in[gk]) begin
+          obs_fz_in[gk] = 1'b1;
+          for (int i = 0; i < IND; i++) if (in_wr[i] && dut.u_in_fifo.gen_fifo[gk].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[i] != '0) obs_fz_in[gk] = 1'b0;
+        end
+        if (obs_fpend_out[gk]) begin
+          obs_fz_out[gk] = 1'b1;
+          for (int i = 0; i < OUTD; i++) if (out_wr[i] && dut.u_out_fifo.gen_fifo[gk].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[i] != '0) obs_fz_out[gk] = 1'b0;
+        end
+      end
+    end
+  endgenerate
   // core registers of the built cores
   logic z256, z512, zkec, i256, i512, ikec;
   generate
@@ -322,7 +346,7 @@ module tb_sha_top;
     end
   endgenerate
 
-  sha_checkers #(.DW(DW), .CTXN(CTXN), .DMA(DMA)) u_chk (
+  sha_checkers #(.DW(DW), .CTXN(CTXN), .DMA(DMA), .FMAX((IND > OUTD) ? IND : OUTD)) u_chk (
     .i_clk(clk), .i_rst_n(rst_core_n), .i_pclk(clkapb), .i_presetn(rst_apb_n),
     .i_psel(psel), .i_penable(penable), .i_pwrite(pwrite), .i_paddr(paddr), .i_pwdata(pwdata), .i_pstrb(pstrb),
     .i_pprot(pprot), .i_pready(pready), .i_pslverr(pslverr), .i_prdata(prdata),
@@ -336,7 +360,8 @@ module tb_sha_top;
     .i_ctx_cst(obs_cst), .i_ctx_abs(obs_abs), .i_rd_udf(dut.w_ev_udf), .i_ev_cdone(dut.w_ev_cdone), .i_out_ok(obs_out_ok), .i_push_en(obs_push), .i_core_starts(obs_starts),
     .i_irq(irq), .i_irq_sts_or(obs_irq_or), .i_alarm(alarm),
     .i_dma_in_req(dma_in_req), .i_dma_in_ack(dma_in_ack), .i_dma_out_req(dma_out_req), .i_dma_out_ack(dma_out_ack),
-    .i_zero_en(ZERO != 0), .i_ctx_mem_zero(obs_memz), .i_core_zero(obs_core_zero), .i_core_idle(obs_core_idle), .i_inflight(obs_inflight),
+    .i_zero_en(ZERO != 0), .i_fifo_clr(dut.w_clr_ctx), .i_fifo_push({dut.u_out_fifo.w_push_ok, dut.u_in_fifo.w_push_ok}), .i_fifo_zero({obs_fz_out, obs_fz_in}),
+    .i_ctx_mem_zero(obs_memz), .i_core_zero(obs_core_zero), .i_core_idle(obs_core_idle), .i_inflight(obs_inflight),
     .i_lock(dut.w_lock), .i_gate(dut.w_gate), .i_ev_flt(dut.w_ev_flt), .i_sec_resp(dut.w_sec_resp), .i_srst_ack(dut.w_ack_srst),
     .i_mk_run(mk_run), .i_mk_s1nz(mk_s1nz), .i_mk_plain_run(mk_plain_run), .i_mk_s1z(mk_s1z), .i_rnd_chg(rnd_chg),
     .i_mk_start(mk_start), .i_seeded(dut.w_seeded), .i_ev_ent(dut.w_ev_ent), .i_ent_req(ent_req)
@@ -748,6 +773,12 @@ module tb_sha_top;
                 $display("HW %0d %0d %0d %0f %0f %0f %0f", gg, kk, hw_n[gg][kk], hw_sum[gg][kk][0], hw_sq[gg][kk][0], hw_sum[gg][kk][1], hw_sq[gg][kk][1]);
           end
           "entdly": begin r = $fscanf(fdl, "%d", ent_dly); end
+          "chkfz": begin   // both FIFO storages of a context hold only zero (after a clear, before the next push)
+            r = $fscanf(fdl, "%d", ctxn); @(negedge clk); #1;
+            sb(obs_fpend_in[ctxn] && obs_fpend_out[ctxn] && obs_fz_in[ctxn] && obs_fz_out[ctxn],
+               $sformatf("FIFO storage of context %0d: input cleared=%b zero=%b, output cleared=%b zero=%b", ctxn,
+                         obs_fpend_in[ctxn], obs_fz_in[ctxn], obs_fpend_out[ctxn], obs_fz_out[ctxn]));
+          end
           "chkcz": begin r = $fscanf(fdl, "%d", ctxn); sb(obs_core_zero === ctxn[0], $sformatf("core registers zero = %b, expected %0d", obs_core_zero, ctxn[0])); end
           "chkreq": begin r = $fscanf(fdl, "%d %d", nw, ctxn); sb(dma_in_req === nw[0] && dma_out_req === ctxn[0], $sformatf("DMA requests in=%b out=%b, expected in=%0d out=%0d", dma_in_req, dma_out_req, nw[0], ctxn[0])); end
           "chkdmaeq": begin r = $fscanf(fdl, "%d %d", nw, ctxn); sb(n_in_req == nw && n_out_req == ctxn, $sformatf("DMA requests in=%0d out=%0d, expected in=%0d out=%0d", n_in_req, n_out_req, nw, ctxn)); end

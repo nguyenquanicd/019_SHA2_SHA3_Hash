@@ -9,8 +9,8 @@ This check supports CDC-001, CDC-003 and CDC-004 of the specification and findin
 | Item | Value |
 |---|---|
 | Design | `m_vlsit_sha_top`, default parameters with `PARA_CSR_ASYNC` = 1 |
-| Netlist | `syn/run_syn.sh cdc`, 9339 flops, no latch |
-| Clocks | `i_clk_core` 9243 flops, `i_clk_apb` 96 flops; no other clock and no gated clock |
+| Netlist | `syn/run_syn.sh cdc`, 9360 flops, no latch (checked again on 2026-12-25 after the change of DEC-021; same crossings) |
+| Clocks | `i_clk_core` 9264 flops, `i_clk_apb` 96 flops; no other clock and no gated clock |
 | Clock crossings | 4 synchronized bits, the held write bundle, the held read data; 0 unknown |
 | Reset domains | `i_rst_n_core`, `i_rst_n_apb`, each released by its own 2-stage synchronizer |
 | Findings | None in the RTL. One condition for the integrator, ASM-015 |
@@ -37,11 +37,11 @@ The script finds a bundle by its start registers and end registers. That the ena
 | Path | Assessment |
 |---|---|
 | `i_rst_n_core` and `i_rst_n_apb` to the flops | Asynchronous assertion, release through `m_vlsit_rst_sync` in the clock of the domain |
-| 158 register pairs from flops with reset to flops without reset inside `i_clk_core` | Data storage (FIFO words, context memory, core data). A reset can write a wrong value there, but the context state, FIFO levels and valid bits are reset, so the value is never used before it is written again (section 7.3) |
+| 171 register pairs from flops with reset to flops without reset inside `i_clk_core` | Data storage (FIFO words, context memory, core data). A reset can write a wrong value there, but the context state, FIFO levels and valid bits are reset, so the value is never used before it is written again (section 7.3) |
 | APB side reset alone | The request falls, and the acknowledge follows it. If a write is in progress, address and data are cleared in the same moment and the core side can sample them while they change: a wrong register write is possible |
 | Core side reset alone | The acknowledge falls. If a request is open, it is seen as new after the release and the access runs again |
 
-The last two rows need a transfer in progress at the reset. ASM-015 of the specification therefore asks the system to reset one side only while the APB is idle, or to reset both sides. The designer has to confirm it.
+The last two rows need a transfer in progress at the reset. ASM-015 of the specification therefore asks the system to reset one side only while the APB is idle, or to reset both sides. The designer confirmed it on 2026-12-25.
 
 *VI: Hai dòng cuối chỉ xảy ra khi có APB transfer đang chạy lúc reset. ASM-015 yêu cầu hệ thống chỉ reset một phía khi APB đang idle, hoặc reset cả hai phía.*
 
