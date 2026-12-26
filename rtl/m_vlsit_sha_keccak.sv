@@ -38,6 +38,9 @@ module m_vlsit_sha_keccak #(
   input  wire  [1343:0] i_block,
   input  wire  [1599:0] i_state,
   output logic [1599:0] o_result,
+
+  // Self-test of the parity check: inverts one computed parity bit
+  input  wire           i_tst,
   output logic          o_par_err
 );
 
@@ -237,7 +240,9 @@ module m_vlsit_sha_keccak #(
   end
 
   always_comb begin : p_com_par
-    o_par_err = (PARA_PAR != 32'd0) & reg_run & (f_pars(reg_st) != reg_ps);
+    // The state is checked in every running cycle and while the result is offered.
+    o_par_err = (PARA_PAR != 32'd0) & (reg_run | reg_done)
+             & ((f_pars(reg_st) ^ 50'(i_tst)) != reg_ps);
   end
 
 endmodule

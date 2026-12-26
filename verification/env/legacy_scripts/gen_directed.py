@@ -139,7 +139,7 @@ def apb_file(dw, ctxn, algs, zero=1):
     v.add('apbw %03x 0' % LEN)
     # Read of every mapped register once (X policy, 15.3): values must not be X
     v.add('tag APB_read_all_registers')
-    for a in (0x000, 0x004, CTRL, CMD, LEN, DMAC, SEC, STS, LVL, 0x068, 0x06C, DVLD, ERR, ERRA, RAW, EN, INJ, ISTS):
+    for a in (0x000, 0x004, CTRL, CMD, LEN, DMAC, SEC, 0x01C, STS, LVL, 0x068, 0x06C, DVLD, ERR, ERRA, RAW, EN, INJ, ISTS):
         v.add('apbr %03x' % a)
         v.add('chkerr 0')
     v.add('end')

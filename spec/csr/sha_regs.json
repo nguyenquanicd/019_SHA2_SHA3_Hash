@@ -30,6 +30,13 @@
      "description": "AXI data width code. Width of the AXI4 data bus of the message and digest windows, set by the elaboration parameter.\n\nUsage: Read by software to find how many bytes one window beat carries.\n\nValues:\n0x0 32 bits;\n0x1 64 bits (reset value);\n0x2 128 bits.\n\nUnit: code\n\nLimits: Constant after elaboration."
     },
     {
+     "name": "asil",
+     "bits": "[27:26]",
+     "type": "ro",
+     "reset": "0x0",
+     "description": "Safety level built in. Target Automotive Safety Integrity Level of the fault detection, set by the elaboration parameter.\n\nUsage: Read by software to know which fault detections are built and always on, and which self-test bits have an effect.\n\nValues:\n0x0 no level; the fault detections follow their own parameters (reset value);\n0x1 ASIL B set;\n0x2 ASIL D set.\n\nUnit: code\n\nLimits: Constant after elaboration. The level is a design target, not a certificate."
+    },
+    {
      "name": "rev",
      "bits": "[31:28]",
      "type": "ro",
@@ -112,6 +119,13 @@
      "type": "ro",
      "reset": "0x0",
      "description": "Mask seed source. Selects where the random generator of the masked Keccak core gets its seed: the entropy input port or the seed registers.\n\nUsage: Read by software to know whether it has to write the seed registers and give the seed command.\n\nValues:\n0x0 entropy input port (reset value);\n0x1 seed registers written by software.\n\nUnit: none\n\nLimits: Meaningful only when masked Keccak is built."
+    },
+    {
+     "name": "fon",
+     "bits": "[31]",
+     "type": "ro",
+     "reset": "0x0",
+     "description": "Fault detection always on. Indicates that the built duplicate and parity detections and the gate, lock and alarm responses are active without the security register.\n\nUsage: Read by software to know that the fault, fdup and fpar fields and the response bits 0, 1 and 3 of the security register cannot switch the detection off.\n\nValues:\n0x0 selected by the security register (reset value);\n0x1 always on.\n\nUnit: none\n\nLimits: Constant after elaboration; the recompute detection is always selected by software."
     }
    ]
   },
@@ -287,6 +301,20 @@
      "type": "rw",
      "reset": "0x3",
      "description": "Fault response select. Bit 0 gates the digest and output words until soft reset; bit 1 locks the IP until soft reset; bit 2 clears all context state; bit 3 raises the alarm output.\n\nUsage: Program it while no message runs; the fault event and interrupt are always raised.\n\nValues:\n0x0 to 0xF mask of the active responses (reset value 0x3).\n\nUnit: mask\n\nLimits: Bit 3 has an effect only when the alarm output is built."
+    }
+   ]
+  },
+  {
+   "name": "sha_ftst",
+   "offset": "0x01C",
+   "description": "Fault detection self-test register. Lets software prove that every checker of the fault detection still works.",
+   "fields": [
+    {
+     "name": "sel",
+     "bits": "[17:0]",
+     "type": "rw",
+     "reset": "0x00000",
+     "description": "Checker select. A checker whose bit is 1 sees one inverted bit, so it reports a fault the next time it compares.\n\nUsage: Set one bit, run a short message, read the fault event, then write zero and give the soft reset command. The soft reset does not change this field.\n\nValues:\n0x00000 normal operation (reset value);\n0x00001 to 0x3FFFF bit mask: bit 0 core compare A, 1 core compare B, 2 sequencer compare A, 3 sequencer compare B, 4 recompute compare, 5 core parity, 6 context memory check, 7 input FIFO check, 8 output FIFO check, 9 context table parity, 10 assembly buffer parity, 11 prefetch slot parity, 12 digest selection compare A, 13 digest selection compare B, 14 AXI compare A, 15 AXI compare B, 16 input FIFO control, 17 output FIFO control.\n\nUnit: mask\n\nLimits: A bit has an effect only when its detection is built and selected. Keep zero while real messages are hashed."
     }
    ]
   },

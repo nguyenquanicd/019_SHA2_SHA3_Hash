@@ -157,6 +157,24 @@ module m_vlsit_sha_top #(
   // Parameter values: 0 or 1; default is 0.
   // Parameter unit: none
   parameter logic [31:0] PARA_ALARM = 0,
+  // Parameter Description: the fault detections that are built and the gate, lock and alarm
+  // responses are always on; 0 leaves them to the register sha_sec. No effect without a detection.
+  // Parameter values: 0 or 1; default is 1.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_FAULT_ON = 1,
+  // Parameter Description: target safety level of the fault detection (DEC-054). 1 and 2 build the
+  // duplicate and parity detections, the alarm and the error detecting code and keep them always
+  // on, whatever the parameters above say; 2 adds the duplicate of the digest selection and of the
+  // AXI subordinate and the FIFO control check. Recompute stays selected by PARA_FAULT_REDO.
+  // Parameter values: 0 none, 1 ASIL B, 2 ASIL D; default is 0.
+  // Parameter unit: none
+  parameter logic [31:0] PARA_ASIL_TARGET = 0,
+  localparam logic [31:0] LPARA_LVL_B = (PARA_ASIL_TARGET != 32'd0) ? 32'd1 : 32'd0,
+  localparam logic [31:0] LPARA_LVL_D = (PARA_ASIL_TARGET == 32'd2) ? 32'd1 : 32'd0,
+  localparam logic [31:0] LPARA_FDUP = PARA_FAULT_DUP | LPARA_LVL_B,
+  localparam logic [31:0] LPARA_FPAR = PARA_FAULT_PAR | LPARA_LVL_B,
+  localparam logic [31:0] LPARA_ALM = PARA_ALARM | LPARA_LVL_B,
+  localparam logic [31:0] LPARA_FON = PARA_FAULT_ON | LPARA_LVL_B,
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1,
   localparam logic [31:0] LPARA_WB = PARA_AXI_DW / 8,
   localparam logic [31:0] LPARA_STRB_W = PARA_AXI_DW / 8,
@@ -182,11 +200,15 @@ module m_vlsit_sha_top #(
   localparam logic [31:0] LPARA_MB_5 = (PARA_EN_SHA3_512 != 32'd0) ? ((LPARA_MB_4 > 32'd72) ? LPARA_MB_4 : 32'd72) : LPARA_MB_4,
   localparam logic [31:0] LPARA_MAXB = (PARA_EN_SHAKE128 != 32'd0) ? 32'd168 : LPARA_MB_5,
   localparam logic [31:0] LPARA_AXI_CODE = (PARA_AXI_DW == 32'd32) ? 32'd0 : ((PARA_AXI_DW == 32'd64) ? 32'd1 : 32'd2),
-  localparam logic [31:0] LPARA_OPT = {26'b0, PARA_ALARM[0], PARA_FAULT_REDO[0], PARA_FAULT_PAR[0], PARA_FAULT_DUP[0],
+  localparam logic [31:0] LPARA_OPT = {26'b0, LPARA_ALM[0], PARA_FAULT_REDO[0], LPARA_FPAR[0], LPARA_FDUP[0],
                                        PARA_DMA[0], PARA_MASK[0]},
   localparam logic [31:0] LPARA_CAP_S256 = (LPARA_EN_256 != 32'd0) ? PARA_S256_UNR : 32'd0,
   localparam logic [31:0] LPARA_CAP_S512 = (LPARA_EN_512 != 32'd0) ? PARA_S512_UNR : 32'd0,
-  localparam logic [31:0] LPARA_CAP_KEC = (LPARA_EN_KEC != 32'd0) ? PARA_KEC_UNR : 32'd0
+  localparam logic [31:0] LPARA_CAP_KEC = (LPARA_EN_KEC != 32'd0) ? PARA_KEC_UNR : 32'd0,
+  localparam logic [31:0] LPARA_CAP_FON = ((LPARA_FDUP | LPARA_FPAR) != 32'd0) ? LPARA_FON : 32'd0,
+  localparam logic [31:0] LPARA_SQW = 32'd1441 + 8 * PARA_CTX_N + 5 * LPARA_CTX_W + 2 * LPARA_STW,
+  localparam logic [31:0] LPARA_OPW = 32'd3 + 4 * LPARA_CTX_W + PARA_AXI_DW,
+  localparam logic [31:0] LPARA_AXW = 32'd16 + 2 * LPARA_CTX_W + 2 * PARA_AXI_IDW + 2 * PARA_AXI_DW
 ) (
   // Clocks and resets
   input  wire                     i_clk_core,
@@ -291,6 +313,7 @@ module m_vlsit_sha_top #(
   logic        w_ack_final;
   logic        w_ack_abort;
   logic        w_ack_srst;
+  logic        w_ack_srst_b;
   logic        w_ack_clear;
   logic        w_ack_seed;
   logic        w_sts_busy;
@@ -410,6 +433,22 @@ module m_vlsit_sha_top #(
   logic                    w_ev_ent;
   logic                    w_mask_en;
   logic [255:0]            w_seed_wd;
+  logic [17:0]             w_ftst_sel;
+  logic [LPARA_SQW-1:0]    w_seq_sig;
+  logic [LPARA_SQW-1:0]    w_seq_sig_b;
+  logic [LPARA_OPW-1:0]    w_outp_sig;
+  logic [LPARA_OPW-1:0]    w_outp_sig_b;
+  logic [LPARA_AXW-1:0]    w_axi_sig;
+  logic [LPARA_AXW-1:0]    w_axi_sig_b;
+  logic                    w_cnta_en;
+  logic [LPARA_CTX_W-1:0]  w_cnta_ctx;
+  logic                    w_cntb_en;
+  logic [LPARA_CTX_W-1:0]  w_cntb_ctx;
+  logic                    w_cerr_in;
+  logic                    w_cerr_out;
+  logic                    w_perr_seq;
+  logic                    w_pop_bad;
+  logic [6:0]              w_flt_b;
   logic                    w_mismatch;
   logic                    w_ev_flt;
   logic                    w_lock;
@@ -479,11 +518,15 @@ module m_vlsit_sha_top #(
   if ((PARA_MASK != 32'd0) && ((LPARA_EN_KEC == 32'd0) || (PARA_KEC_UNR != 32'd1))) begin : gen_err_mask_kec
     m_vlsit_sha_ERR_mask_needs_keccak_unr1 u_err ();
   end
-  if ((PARA_FAULT_DUP > 32'd1) || (PARA_FAULT_PAR > 32'd1) || (PARA_FAULT_REDO > 32'd1) || (PARA_ALARM > 32'd1)) begin : gen_err_fault
+  if ((PARA_FAULT_DUP > 32'd1) || (PARA_FAULT_PAR > 32'd1) || (PARA_FAULT_REDO > 32'd1) || (PARA_ALARM > 32'd1) || (PARA_FAULT_ON > 32'd1)
+      || (PARA_ASIL_TARGET > 32'd2)) begin : gen_err_fault
     m_vlsit_sha_ERR_fault_value u_err ();
   end
-  if ((PARA_ALARM != 32'd0) && (PARA_FAULT_DUP == 32'd0) && (PARA_FAULT_PAR == 32'd0) && (PARA_FAULT_REDO == 32'd0)) begin : gen_err_alarm
+  if ((PARA_ALARM != 32'd0) && (LPARA_FDUP == 32'd0) && (LPARA_FPAR == 32'd0) && (PARA_FAULT_REDO == 32'd0)) begin : gen_err_alarm
     m_vlsit_sha_ERR_alarm_needs_fault u_err ();
+  end
+  if ((PARA_ASIL_TARGET != 32'd0) && (PARA_AXI_DW == 32'd32) && ((PARA_IN_DEPTH > 32'd64) || (PARA_OUT_DEPTH > 32'd64))) begin : gen_err_asil_depth
+    m_vlsit_sha_ERR_asil_depth_above_64 u_err ();
   end
 
   // Reset release of the core domain and of the APB domain: asynchronous assertion, release
@@ -533,16 +576,18 @@ module m_vlsit_sha_top #(
     .i_protect_en                 (i_protect_en),
     .i_slverr_en                  (i_slverr_en),
     .i_sha_cap0_rev               (4'd1),
+    .i_sha_cap0_asil              (PARA_ASIL_TARGET[1:0]),
     .i_sha_cap0_axiw              (LPARA_AXI_CODE[1:0]),
     .i_sha_cap0_ctxn              (PARA_CTX_N[4:0]),
     .i_sha_cap0_alg               (LPARA_ALG_MAP[11:0]),
+    .i_sha_cap1_fon               (LPARA_CAP_FON[0]),
     .i_sha_cap1_sdsrc             (PARA_SEED_SRC[0]),
     .i_sha_cap1_dma               (PARA_DMA[0]),
     .i_sha_cap1_zero              (PARA_ZERO[0]),
     .i_sha_cap1_mask              (PARA_MASK[0]),
     .i_sha_cap1_fredo             (PARA_FAULT_REDO[0]),
-    .i_sha_cap1_fpar              (PARA_FAULT_PAR[0]),
-    .i_sha_cap1_fdup              (PARA_FAULT_DUP[0]),
+    .i_sha_cap1_fpar              (LPARA_FPAR[0]),
+    .i_sha_cap1_fdup              (LPARA_FDUP[0]),
     .i_sha_cap1_kecunr            (LPARA_CAP_KEC[4:0]),
     .i_sha_cap1_s512unr           (LPARA_CAP_S512[6:0]),
     .i_sha_cap1_s256unr           (LPARA_CAP_S256[6:0]),
@@ -578,6 +623,7 @@ module m_vlsit_sha_top #(
     .o_sha_sec_fdup               (w_sec_fdup),
     .o_sha_sec_fault              (w_sec_fault),
     .o_sha_sec_zero               (w_sec_zero),
+    .o_sha_ftst_sel               (w_ftst_sel),
     .o_sha_seed_wd                (w_seed_wd),
     .i_hw_clr_sha_seed_wd         ({8{w_seed_load}}),
     .i_sha_sts_cstate             (w_sts_cstate),
@@ -703,6 +749,7 @@ module m_vlsit_sha_top #(
     .i_pad_ok       (w_dma_pad_ok),
     .i_lock         (w_lock),
     .i_gate         (w_gate),
+    .i_pop_bad      (w_pop_bad),
     .i_ev_len       (w_ev_len),
     .i_len_ctx      (w_len_ctx),
     .o_out_beat     (w_out_beat),
@@ -717,12 +764,167 @@ module m_vlsit_sha_top #(
     .o_err_addr     (w_err_addr)
   );
 
+  // Duplicate AXI4 subordinate (PARA_ASIL_TARGET = 2, DEC-053): the same inputs, all bus outputs
+  // and FIFO requests compared in every cycle; identifiers, data and responses while they are
+  // valid. The error record is for diagnosis only and is not compared.
+  if (LPARA_LVL_D != 32'd0) begin : gen_axi_b
+    logic                        w_x_awready;
+    logic                        w_x_wready;
+    logic                        w_x_bvalid;
+    logic [PARA_AXI_IDW-1:0]     w_x_bid;
+    logic [1:0]                  w_x_bresp;
+    logic                        w_x_arready;
+    logic                        w_x_rvalid;
+    logic [PARA_AXI_IDW-1:0]     w_x_rid;
+    logic [PARA_AXI_DW-1:0]      w_x_rdata;
+    logic [1:0]                  w_x_rresp;
+    logic                        w_x_rlast;
+    logic                        w_x_push_en;
+    logic [LPARA_CTX_W-1:0]      w_x_push_ctx;
+    logic [PARA_AXI_DW-1:0]      w_x_push_data;
+    logic                        w_x_pop_en;
+    logic [LPARA_CTX_W-1:0]      w_x_pop_ctx;
+    logic                        w_x_beat;
+    logic                        w_x_ev_ovf;
+    logic                        w_x_ev_udf;
+    logic                        w_x_ev_axi;
+    // Error record of the duplicate: not compared, no load.
+    logic [56:0]                 w_unused_err;
+
+    m_vlsit_sha_axi_sub #(
+      .PARA_AXI_DW  (PARA_AXI_DW),
+      .PARA_AXI_IDW (PARA_AXI_IDW),
+      .PARA_AXI_AW  (PARA_AXI_AW),
+      .PARA_CTX_N   (PARA_CTX_N)
+    ) u_axi_sub_b (
+      .i_clk_core     (i_clk_core),
+      .i_rst_n_core   (w_rst_n_core),
+      .i_axi_awvalid  (i_axi_awvalid),
+      .o_axi_awready  (w_x_awready),
+      .i_axi_awid     (i_axi_awid),
+      .i_axi_awaddr   (i_axi_awaddr),
+      .i_axi_awlen    (i_axi_awlen),
+      .i_axi_awsize   (i_axi_awsize),
+      .i_axi_awburst  (i_axi_awburst),
+      .i_axi_wvalid   (i_axi_wvalid),
+      .o_axi_wready   (w_x_wready),
+      .i_axi_wdata    (i_axi_wdata),
+      .i_axi_wstrb    (i_axi_wstrb),
+      .i_axi_wlast    (i_axi_wlast),
+      .o_axi_bvalid   (w_x_bvalid),
+      .i_axi_bready   (i_axi_bready),
+      .o_axi_bid      (w_x_bid),
+      .o_axi_bresp    (w_x_bresp),
+      .i_axi_arvalid  (i_axi_arvalid),
+      .o_axi_arready  (w_x_arready),
+      .i_axi_arid     (i_axi_arid),
+      .i_axi_araddr   (i_axi_araddr),
+      .i_axi_arlen    (i_axi_arlen),
+      .i_axi_arsize   (i_axi_arsize),
+      .i_axi_arburst  (i_axi_arburst),
+      .o_axi_rvalid   (w_x_rvalid),
+      .i_axi_rready   (i_axi_rready),
+      .o_axi_rid      (w_x_rid),
+      .o_axi_rdata    (w_x_rdata),
+      .o_axi_rresp    (w_x_rresp),
+      .o_axi_rlast    (w_x_rlast),
+      .o_in_push_en   (w_x_push_en),
+      .o_in_push_ctx  (w_x_push_ctx),
+      .o_in_push_data (w_x_push_data),
+      .i_in_full      (w_in_full),
+      .i_ctx_abs      (w_ctx_abs),
+      .o_out_pop_en   (w_x_pop_en),
+      .o_out_pop_ctx  (w_x_pop_ctx),
+      .i_out_pop_data (w_out_pop_data),
+      .i_out_empty    (w_out_empty),
+      .i_pad_ok       (w_dma_pad_ok),
+      .i_lock         (w_lock),
+      .i_gate         (w_gate),
+      .i_pop_bad      (w_pop_bad),
+      .i_ev_len       (w_ev_len),
+      .i_len_ctx      (w_len_ctx),
+      .o_out_beat     (w_x_beat),
+      .i_srst         (w_ack_srst_b),
+      .o_ev_ovf       (w_x_ev_ovf),
+      .o_ev_udf       (w_x_ev_udf),
+      .o_ev_axi       (w_x_ev_axi),
+      .o_err_ctx      (w_unused_err[56:52]),
+      .o_err_kind     (w_unused_err[51:48]),
+      .o_err_ovf      (w_unused_err[47:40]),
+      .o_err_udf      (w_unused_err[39:32]),
+      .o_err_addr     (w_unused_err[31:0])
+    );
+
+    // Compared outputs of both copies.
+    m_vlsit_sha_axi_sig #(
+      .PARA_CTX_N   (PARA_CTX_N),
+      .PARA_AXI_DW  (PARA_AXI_DW),
+      .PARA_AXI_IDW (PARA_AXI_IDW)
+    ) u_axi_sig (
+      .i_awready   (o_axi_awready),
+      .i_wready    (o_axi_wready),
+      .i_bvalid    (o_axi_bvalid),
+      .i_arready   (o_axi_arready),
+      .i_rvalid    (o_axi_rvalid),
+      .i_push_en   (w_in_push_en),
+      .i_pop_en    (w_out_pop_en),
+      .i_beat      (w_out_beat),
+      .i_ev_ovf    (w_ev_ovf),
+      .i_ev_udf    (w_ev_udf),
+      .i_ev_axi    (w_ev_axi),
+      .i_bid       (o_axi_bid),
+      .i_bresp     (o_axi_bresp),
+      .i_rid       (o_axi_rid),
+      .i_rresp     (o_axi_rresp),
+      .i_rlast     (o_axi_rlast),
+      .i_rdata     (o_axi_rdata),
+      .i_push_ctx  (w_in_push_ctx),
+      .i_push_data (w_in_push_data),
+      .i_pop_ctx   (w_out_pop_ctx),
+      .o_sig       (w_axi_sig)
+    );
+
+    m_vlsit_sha_axi_sig #(
+      .PARA_CTX_N   (PARA_CTX_N),
+      .PARA_AXI_DW  (PARA_AXI_DW),
+      .PARA_AXI_IDW (PARA_AXI_IDW)
+    ) u_axi_sig_b (
+      .i_awready   (w_x_awready),
+      .i_wready    (w_x_wready),
+      .i_bvalid    (w_x_bvalid),
+      .i_arready   (w_x_arready),
+      .i_rvalid    (w_x_rvalid),
+      .i_push_en   (w_x_push_en),
+      .i_pop_en    (w_x_pop_en),
+      .i_beat      (w_x_beat),
+      .i_ev_ovf    (w_x_ev_ovf),
+      .i_ev_udf    (w_x_ev_udf),
+      .i_ev_axi    (w_x_ev_axi),
+      .i_bid       (w_x_bid),
+      .i_bresp     (w_x_bresp),
+      .i_rid       (w_x_rid),
+      .i_rresp     (w_x_rresp),
+      .i_rlast     (w_x_rlast),
+      .i_rdata     (w_x_rdata),
+      .i_push_ctx  (w_x_push_ctx),
+      .i_push_data (w_x_push_data),
+      .i_pop_ctx   (w_x_pop_ctx),
+      .o_sig       (w_axi_sig_b)
+    );
+  end else begin : gen_no_axi_b
+    // Absent option: one AXI4 subordinate.
+    assign w_axi_sig   = '0;
+    assign w_axi_sig_b = '0;
+  end
+
   // Input FIFOs, one per context (DEC-015); the level of the selected context goes to sha_lvl.
   m_vlsit_sha_ctx_fifo #(
     .PARA_CTX_N      (PARA_CTX_N),
     .PARA_FIFO_DEPTH (PARA_IN_DEPTH),
     .PARA_FIFO_W     (PARA_AXI_DW),
-    .PARA_PAR        (PARA_FAULT_PAR),
+    .PARA_PAR        (LPARA_FPAR),
+    .PARA_EDC        (LPARA_LVL_B),
+    .PARA_CTL        (LPARA_LVL_D),
     .PARA_ZERO       (PARA_ZERO)
   ) u_in_fifo (
     .i_clk_core   (i_clk_core),
@@ -738,7 +940,10 @@ module m_vlsit_sha_top #(
     .i_clr_ctx    (w_clr_ctx),
     .i_lvl_ctx    (w_lvl_ctx),
     .o_lvl        (w_in_lvl),
-    .o_par_err    (w_perr_in)
+    .i_tst        (w_ftst_sel[7]),
+    .o_par_err    (w_perr_in),
+    .i_tst_ctl    (w_ftst_sel[16]),
+    .o_ctl_err    (w_cerr_in)
   );
 
   // Output FIFOs, one per context.
@@ -746,7 +951,9 @@ module m_vlsit_sha_top #(
     .PARA_CTX_N      (PARA_CTX_N),
     .PARA_FIFO_DEPTH (PARA_OUT_DEPTH),
     .PARA_FIFO_W     (PARA_AXI_DW),
-    .PARA_PAR        (PARA_FAULT_PAR),
+    .PARA_PAR        (LPARA_FPAR),
+    .PARA_EDC        (LPARA_LVL_B),
+    .PARA_CTL        (LPARA_LVL_D),
     .PARA_ZERO       (PARA_ZERO)
   ) u_out_fifo (
     .i_clk_core   (i_clk_core),
@@ -762,7 +969,10 @@ module m_vlsit_sha_top #(
     .i_clr_ctx    (w_clr_ctx),
     .i_lvl_ctx    (w_lvl_ctx),
     .o_lvl        (w_out_lvl),
-    .o_par_err    (w_perr_out)
+    .i_tst        (w_ftst_sel[8]),
+    .o_par_err    (w_perr_out),
+    .i_tst_ctl    (w_ftst_sel[17]),
+    .o_ctl_err    (w_cerr_out)
   );
 
   // Context sequencer: commands, context table, block assembly, padding and core control.
@@ -775,7 +985,8 @@ module m_vlsit_sha_top #(
     .PARA_KECW   (LPARA_KECW),
     .PARA_MASK   (PARA_MASK),
     .PARA_SEED_SRC (PARA_SEED_SRC),
-    .PARA_MAXB   (LPARA_MAXB)
+    .PARA_MAXB   (LPARA_MAXB),
+    .PARA_PAR    (LPARA_FPAR)
   ) u_seq (
     .i_clk_core    (i_clk_core),
     .i_rst_n_core  (w_rst_n_core),
@@ -859,26 +1070,467 @@ module m_vlsit_sha_top #(
     .o_par_chk     (w_par_chk),
     .o_seed_load   (w_seed_load),
     .o_ev_ent      (w_ev_ent),
-    .o_mask_en     (w_mask_en)
+    .o_mask_en     (w_mask_en),
+    .i_tst         (w_ftst_sel[11:9]),
+    .o_par_err     (w_perr_seq)
   );
+
+  // Duplicate sequencer (PARA_FAULT_DUP = 1, DEC-045): the same inputs as the sequencer. It drives
+  // the duplicate cores, so everything from the input FIFO to the core result exists twice, and its
+  // outputs are compared with those of the sequencer in every cycle.
+  if (LPARA_FDUP != 32'd0) begin : gen_lane_b
+    logic                    w_c256_start_b;
+    logic                    w_c256_clr_b;
+    logic                    w_c512_start_b;
+    logic                    w_c512_clr_b;
+    logic                    w_kec_start_b;
+    logic                    w_kec_clr_b;
+    logic [1343:0]           w_core_blk_b;
+    logic [LPARA_STW-1:0]    w_core_state_b;
+    logic                    w_mask_en_b;
+    logic                          w_b_ack_init;
+    logic                          w_b_ack_final;
+    logic                          w_b_ack_abort;
+    logic                          w_b_ack_srst;
+    logic                          w_b_ack_clear;
+    logic                          w_b_ack_seed;
+    logic                          w_b_sts_busy;
+    logic                          w_b_sts_idle;
+    logic                          w_b_sts_ready;
+    logic                          w_b_out_act;
+    logic [3:0]                    w_b_sts_cstate;
+    logic [31:0]                   w_b_blk_cnt;
+    logic [31:0]                   w_b_byte_cnt;
+    logic [PARA_CTX_N-1:0]         w_b_ev_cdone;
+    logic                          w_b_ev_cfg;
+    logic                          w_b_ev_len;
+    logic [LPARA_CTX_W-1:0]        w_b_len_ctx;
+    logic [PARA_CTX_N-1:0]         w_b_ctx_abs;
+    logic                          w_b_in_pop_en;
+    logic [LPARA_CTX_W-1:0]        w_b_in_pop_ctx;
+    logic [PARA_CTX_N-1:0]         w_b_clr_ctx;
+    logic                          w_b_dma_clr;
+    logic [PARA_CTX_N-1:0]         w_b_push_flag;
+    logic [PARA_CTX_N-1:0][3:0]    w_b_ctx_alg;
+    logic                          w_b_wra_en;
+    logic [LPARA_CTX_W-1:0]        w_b_wra_ctx;
+    logic [LPARA_STW-1:0]          w_b_wra_data;
+    logic                          w_b_wrb_en;
+    logic [LPARA_CTX_W-1:0]        w_b_wrb_ctx;
+    logic [LPARA_STW-1:0]          w_b_wrb_data;
+    logic [LPARA_CTX_W-1:0]        w_b_rd0_ctx;
+    logic                          w_b_be_done;
+    logic                          w_b_pass_first;
+    logic                          w_b_pass_second;
+    logic                          w_b_par_chk;
+    logic                          w_b_seed_load;
+    logic                          w_b_ev_ent;
+
+    m_vlsit_sha_seq #(
+      .PARA_CTX_N  (PARA_CTX_N),
+      .PARA_AXI_DW (PARA_AXI_DW),
+      .PARA_ALG_EN (LPARA_ALG_MAP),
+      .PARA_ZERO   (PARA_ZERO),
+      .PARA_STW    (LPARA_STW),
+      .PARA_KECW   (LPARA_KECW),
+      .PARA_MASK   (PARA_MASK),
+      .PARA_SEED_SRC (PARA_SEED_SRC),
+      .PARA_MAXB   (LPARA_MAXB),
+      .PARA_PAR    (32'd0)
+    ) u_seq_b (
+      .i_clk_core    (i_clk_core),
+      .i_rst_n_core  (w_rst_n_core),
+      .i_ctrl_en     (w_ctrl_en),
+      .i_ctrl_algo   (w_ctrl_algo),
+      .i_ctrl_ctxsel (w_ctrl_ctxsel),
+      .i_len_tail    (w_len_tail),
+      .i_sec_zero    (w_sec_zero),
+      .i_ctrl_mask   (w_ctrl_mask),
+      .i_seeded      (w_seeded),
+      .i_sec_redo    (w_redo_en),
+      .i_mismatch    (w_mismatch),
+      .i_lock        (w_lock),
+      .i_wipe        (w_wipe),
+      .i_cmd_init    (w_cmd_init),
+      .i_cmd_final   (w_cmd_final),
+      .i_cmd_abort   (w_cmd_abort),
+      .i_cmd_srst    (w_cmd_srst),
+      .i_cmd_clear   (w_cmd_clear),
+      .i_cmd_seed    (w_cmd_seed),
+      .o_ack_init    (w_b_ack_init),
+      .o_ack_final   (w_b_ack_final),
+      .o_ack_abort   (w_b_ack_abort),
+      .o_ack_srst    (w_b_ack_srst),
+      .o_ack_clear   (w_b_ack_clear),
+      .o_ack_seed    (w_b_ack_seed),
+      .o_sts_busy    (w_b_sts_busy),
+      .o_sts_idle    (w_b_sts_idle),
+      .o_sts_ready   (w_b_sts_ready),
+      .o_out_act     (w_b_out_act),
+      .o_sts_cstate  (w_b_sts_cstate),
+      .o_blk_cnt     (w_b_blk_cnt),
+      .o_byte_cnt    (w_b_byte_cnt),
+      .o_ev_cdone    (w_b_ev_cdone),
+      .o_ev_cfg      (w_b_ev_cfg),
+      .o_ev_len      (w_b_ev_len),
+      .o_len_ctx     (w_b_len_ctx),
+      .i_push_ev     (w_in_push_en),
+      .i_push_ctx    (w_in_push_ctx),
+      .o_ctx_abs     (w_b_ctx_abs),
+      .o_in_pop_en   (w_b_in_pop_en),
+      .o_in_pop_ctx  (w_b_in_pop_ctx),
+      .i_in_pop_data (w_in_pop_data),
+      .i_in_empty    (w_in_empty),
+      .i_out_empty   (w_out_empty),
+      .i_out_full    (w_out_full),
+      .o_clr_ctx     (w_b_clr_ctx),
+      .o_dma_clr     (w_b_dma_clr),
+      .o_push_flag   (w_b_push_flag),
+      .o_ctx_alg     (w_b_ctx_alg),
+      .i_done_ev     (w_done_ev),
+      .i_done_ctx    (w_done_ctx),
+      .i_perm_ev     (w_perm_ev),
+      .i_perm_ctx    (w_perm_ctx),
+      .o_wra_en      (w_b_wra_en),
+      .o_wra_ctx     (w_b_wra_ctx),
+      .o_wra_data    (w_b_wra_data),
+      .o_wrb_en      (w_b_wrb_en),
+      .o_wrb_ctx     (w_b_wrb_ctx),
+      .o_wrb_data    (w_b_wrb_data),
+      .o_rd0_ctx     (w_b_rd0_ctx),
+      .i_rd0_data    (w_rd0_data),
+      .o_c256_start  (w_c256_start_b),
+      .o_c256_clr    (w_c256_clr_b),
+      .i_c256_done   (w_c256_done),
+      .i_c256_result (w_c256_result),
+      .o_c512_start  (w_c512_start_b),
+      .o_c512_clr    (w_c512_clr_b),
+      .i_c512_done   (w_c512_done),
+      .i_c512_result (w_c512_result),
+      .o_kec_start   (w_kec_start_b),
+      .o_kec_clr     (w_kec_clr_b),
+      .i_kec_done    (w_kec_done),
+      .i_kec_result  (w_kec_result),
+      .o_core_blk    (w_core_blk_b),
+      .o_core_state  (w_core_state_b),
+      .o_be_done     (w_b_be_done),
+      .o_be_res      (),
+      .o_pass_first  (w_b_pass_first),
+      .o_pass_second (w_b_pass_second),
+      .o_par_chk     (w_b_par_chk),
+      .o_seed_load   (w_b_seed_load),
+      .o_ev_ent      (w_b_ev_ent),
+      .o_mask_en     (w_mask_en_b),
+      .i_tst         (3'b000),
+      .o_par_err     ()
+    );
+
+    m_vlsit_sha_seq_sig #(
+      .PARA_CTX_N (PARA_CTX_N),
+      .PARA_STW   (LPARA_STW)
+    ) u_sig (
+      .i_ack_init    (w_ack_init),
+      .i_ack_final   (w_ack_final),
+      .i_ack_abort   (w_ack_abort),
+      .i_ack_srst    (w_ack_srst),
+      .i_ack_clear   (w_ack_clear),
+      .i_ack_seed    (w_ack_seed),
+      .i_sts_busy    (w_sts_busy),
+      .i_sts_idle    (w_sts_idle),
+      .i_sts_ready   (w_sts_ready),
+      .i_out_act     (w_out_act),
+      .i_sts_cstate  (w_sts_cstate),
+      .i_blk_cnt     (w_blk_cnt),
+      .i_byte_cnt    (w_byte_cnt),
+      .i_ev_cdone    (w_ev_cdone),
+      .i_ev_cfg      (w_ev_cfg),
+      .i_ev_len      (w_ev_len),
+      .i_len_ctx     (w_len_ctx),
+      .i_ctx_abs     (w_ctx_abs),
+      .i_in_pop_en   (w_in_pop_en),
+      .i_in_pop_ctx  (w_in_pop_ctx),
+      .i_clr_ctx     (w_clr_ctx),
+      .i_dma_clr     (w_dma_clr),
+      .i_push_flag   (w_push_flag),
+      .i_ctx_alg     (w_ctx_alg),
+      .i_wra_en      (w_wra_en),
+      .i_wra_ctx     (w_wra_ctx),
+      .i_wra_data    (w_wra_data),
+      .i_wrb_en      (w_wrb_en),
+      .i_wrb_ctx     (w_wrb_ctx),
+      .i_wrb_data    (w_wrb_data),
+      .i_rd0_ctx     (w_rd0_ctx),
+      .i_c256_start  (w_c256_start),
+      .i_c256_clr    (w_c256_clr),
+      .i_c512_start  (w_c512_start),
+      .i_c512_clr    (w_c512_clr),
+      .i_kec_start   (w_kec_start),
+      .i_kec_clr     (w_kec_clr),
+      .i_core_blk    (w_core_blk),
+      .i_be_done     (w_be_done),
+      .i_pass_first  (w_pass_first),
+      .i_pass_second (w_pass_second),
+      .i_par_chk     (w_par_chk),
+      .i_seed_load   (w_seed_load),
+      .i_ev_ent      (w_ev_ent),
+      .i_mask_en     (w_mask_en),
+      .o_sig         (w_seq_sig)
+    );
+
+    m_vlsit_sha_seq_sig #(
+      .PARA_CTX_N (PARA_CTX_N),
+      .PARA_STW   (LPARA_STW)
+    ) u_sig_b (
+      .i_ack_init    (w_b_ack_init),
+      .i_ack_final   (w_b_ack_final),
+      .i_ack_abort   (w_b_ack_abort),
+      .i_ack_srst    (w_b_ack_srst),
+      .i_ack_clear   (w_b_ack_clear),
+      .i_ack_seed    (w_b_ack_seed),
+      .i_sts_busy    (w_b_sts_busy),
+      .i_sts_idle    (w_b_sts_idle),
+      .i_sts_ready   (w_b_sts_ready),
+      .i_out_act     (w_b_out_act),
+      .i_sts_cstate  (w_b_sts_cstate),
+      .i_blk_cnt     (w_b_blk_cnt),
+      .i_byte_cnt    (w_b_byte_cnt),
+      .i_ev_cdone    (w_b_ev_cdone),
+      .i_ev_cfg      (w_b_ev_cfg),
+      .i_ev_len      (w_b_ev_len),
+      .i_len_ctx     (w_b_len_ctx),
+      .i_ctx_abs     (w_b_ctx_abs),
+      .i_in_pop_en   (w_b_in_pop_en),
+      .i_in_pop_ctx  (w_b_in_pop_ctx),
+      .i_clr_ctx     (w_b_clr_ctx),
+      .i_dma_clr     (w_b_dma_clr),
+      .i_push_flag   (w_b_push_flag),
+      .i_ctx_alg     (w_b_ctx_alg),
+      .i_wra_en      (w_b_wra_en),
+      .i_wra_ctx     (w_b_wra_ctx),
+      .i_wra_data    (w_b_wra_data),
+      .i_wrb_en      (w_b_wrb_en),
+      .i_wrb_ctx     (w_b_wrb_ctx),
+      .i_wrb_data    (w_b_wrb_data),
+      .i_rd0_ctx     (w_b_rd0_ctx),
+      .i_c256_start  (w_c256_start_b),
+      .i_c256_clr    (w_c256_clr_b),
+      .i_c512_start  (w_c512_start_b),
+      .i_c512_clr    (w_c512_clr_b),
+      .i_kec_start   (w_kec_start_b),
+      .i_kec_clr     (w_kec_clr_b),
+      .i_core_blk    (w_core_blk_b),
+      .i_be_done     (w_b_be_done),
+      .i_pass_first  (w_b_pass_first),
+      .i_pass_second (w_b_pass_second),
+      .i_par_chk     (w_b_par_chk),
+      .i_seed_load   (w_b_seed_load),
+      .i_ev_ent      (w_b_ev_ent),
+      .i_mask_en     (w_mask_en_b),
+      .o_sig         (w_seq_sig_b)
+    );
+
+    // Duplicate cores of the duplicate-core detection: driven by the
+    // duplicate sequencer, compared by the fault logic when the core reports done.
+    if (LPARA_EN_256 != 32'd0) begin : gen_c256_b
+      m_vlsit_sha_core256 #(
+        .PARA_UNR (PARA_S256_UNR)
+      ) u_core256_b (
+        .i_clk_core   (i_clk_core),
+        .i_rst_n_core (w_rst_n_core),
+        .i_start      (w_c256_start_b),
+        .i_clr        (w_c256_clr_b),
+        .o_done       (w_c256_done_b),
+        .i_block      (w_core_blk_b[511:0]),
+        .i_state      (w_core_state_b[255:0]),
+        .o_result     (w_c256_result_b),
+        .i_tst        (1'b0),
+        .o_par_err    ()
+      );
+    end else begin : gen_no_c256_b
+      // Absent option: no duplicate of the SHA-256 core.
+      assign w_c256_done_b   = 1'b0;
+      assign w_c256_result_b = '0;
+    end
+    if (LPARA_EN_512 != 32'd0) begin : gen_c512_b
+      m_vlsit_sha_core512 #(
+        .PARA_UNR (PARA_S512_UNR)
+      ) u_core512_b (
+        .i_clk_core   (i_clk_core),
+        .i_rst_n_core (w_rst_n_core),
+        .i_start      (w_c512_start_b),
+        .i_clr        (w_c512_clr_b),
+        .o_done       (w_c512_done_b),
+        .i_block      (w_core_blk_b[1023:0]),
+        .i_state      (w_core_state_b[511:0]),
+        .o_result     (w_c512_result_b),
+        .i_tst        (1'b0),
+        .o_par_err    ()
+      );
+    end else begin : gen_no_c512_b
+      // Absent option: no duplicate of the SHA-512 core.
+      assign w_c512_done_b   = 1'b0;
+      assign w_c512_result_b = '0;
+    end
+    if ((LPARA_EN_KEC != 32'd0) && (PARA_MASK == 32'd0)) begin : gen_kec_b
+      m_vlsit_sha_keccak #(
+        .PARA_UNR (PARA_KEC_UNR)
+      ) u_keccak_b (
+        .i_clk_core   (i_clk_core),
+        .i_rst_n_core (w_rst_n_core),
+        .i_start      (w_kec_start_b),
+        .i_clr        (w_kec_clr_b),
+        .o_done       (w_kec_done_b),
+        .i_block      (w_core_blk_b),
+        .i_state      (w_core_state_b[1599:0]),
+        .o_result     (w_kec_result_b),
+        .i_tst        (1'b0),
+        .o_par_err    ()
+      );
+    end else if (LPARA_EN_KEC != 32'd0) begin : gen_kec_dom_b
+      // The duplicate of the masked core gets the same random bits, so its shares equal those
+      // of the core.
+      m_vlsit_sha_keccak_dom #(
+        .PARA_PAR (32'd0)
+      ) u_keccak_b (
+        .i_clk_core   (i_clk_core),
+        .i_rst_n_core (w_rst_n_core),
+        .i_start      (w_kec_start_b),
+        .i_clr        (w_kec_clr_b),
+        .o_done       (w_kec_done_b),
+        .i_block      (w_core_blk_b),
+        .i_state      (w_core_state_b[3199:0]),
+        .i_rnd        (w_rnd),
+        .i_mask_en    (w_mask_en_b),
+        .o_result     (w_kec_result_b),
+        .i_tst        (1'b0),
+        .o_par_err    ()
+      );
+    end else begin : gen_no_kec_b
+      // Absent option: no duplicate of the Keccak core.
+      assign w_kec_done_b   = 1'b0;
+      assign w_kec_result_b = '0;
+    end
+
+    // Duplicate digest selection (PARA_ASIL_TARGET = 2, DEC-051): driven by the duplicate sequencer
+    // and by the same state word; every output is compared in every cycle.
+    if (LPARA_LVL_D != 32'd0) begin : gen_outp_b
+      logic [LPARA_CTX_W-1:0] w_y_rd1_ctx;
+      logic                   w_y_out_push_en;
+      logic [LPARA_CTX_W-1:0] w_y_out_push_ctx;
+      logic [PARA_AXI_DW-1:0] w_y_out_push_data;
+      logic                   w_y_done_ev;
+      logic [LPARA_CTX_W-1:0] w_y_done_ctx;
+      logic                   w_y_perm_ev;
+      logic [LPARA_CTX_W-1:0] w_y_perm_ctx;
+
+      m_vlsit_sha_outp #(
+        .PARA_CTX_N  (PARA_CTX_N),
+        .PARA_AXI_DW (PARA_AXI_DW),
+        .PARA_STW    (LPARA_STW)
+      ) u_outp_b (
+        .i_clk_core   (i_clk_core),
+        .i_rst_n_core (w_rst_n_core),
+        .i_push_flag  (w_b_push_flag),
+        .i_ctx_alg    (w_b_ctx_alg),
+        .i_clr_ctx    (w_b_clr_ctx),
+        .o_rd_ctx     (w_y_rd1_ctx),
+        .i_rd_data    (w_rd1_data),
+        .i_out_full   (w_out_full),
+        .o_push_en    (w_y_out_push_en),
+        .o_push_ctx   (w_y_out_push_ctx),
+        .o_push_data  (w_y_out_push_data),
+        .o_done_ev    (w_y_done_ev),
+        .o_done_ctx   (w_y_done_ctx),
+        .o_perm_ev    (w_y_perm_ev),
+        .o_perm_ctx   (w_y_perm_ctx)
+      );
+
+      // Compared outputs of both copies.
+      m_vlsit_sha_outp_sig #(
+        .PARA_CTX_N   (PARA_CTX_N),
+        .PARA_AXI_DW  (PARA_AXI_DW)
+      ) u_outp_sig (
+        .i_rd_ctx    (w_rd1_ctx),
+        .i_push_en   (w_out_push_en),
+        .i_push_ctx  (w_out_push_ctx),
+        .i_push_data (w_out_push_data),
+        .i_done_ev   (w_done_ev),
+        .i_done_ctx  (w_done_ctx),
+        .i_perm_ev   (w_perm_ev),
+        .i_perm_ctx  (w_perm_ctx),
+        .o_sig       (w_outp_sig)
+      );
+
+      m_vlsit_sha_outp_sig #(
+        .PARA_CTX_N   (PARA_CTX_N),
+        .PARA_AXI_DW  (PARA_AXI_DW)
+      ) u_outp_sig_b (
+        .i_rd_ctx    (w_y_rd1_ctx),
+        .i_push_en   (w_y_out_push_en),
+        .i_push_ctx  (w_y_out_push_ctx),
+        .i_push_data (w_y_out_push_data),
+        .i_done_ev   (w_y_done_ev),
+        .i_done_ctx  (w_y_done_ctx),
+        .i_perm_ev   (w_y_perm_ev),
+        .i_perm_ctx  (w_y_perm_ctx),
+        .o_sig       (w_outp_sig_b)
+      );
+    end else begin : gen_no_outp_b
+      // Absent option: one digest selection.
+      assign w_outp_sig   = '0;
+      assign w_outp_sig_b = '0;
+    end
+
+    // Soft reset acknowledge of the duplicate sequencer for the second fault logic (DEC-049) and
+    // its write requests for the write counters of the context memory (DEC-050).
+    assign w_ack_srst_b = w_b_ack_srst;
+    assign w_cnta_en    = w_b_wra_en;
+    assign w_cnta_ctx   = w_b_wra_ctx;
+    assign w_cntb_en    = w_b_wrb_en;
+    assign w_cntb_ctx   = w_b_wrb_ctx;
+  end else begin : gen_no_lane_b
+    // Absent option: no duplicate of the sequencer and of the cores.
+    assign w_seq_sig       = '0;
+    assign w_seq_sig_b     = '0;
+    assign w_c256_done_b   = 1'b0;
+    assign w_c256_result_b = '0;
+    assign w_c512_done_b   = 1'b0;
+    assign w_c512_result_b = '0;
+    assign w_kec_done_b    = 1'b0;
+    assign w_kec_result_b  = '0;
+    assign w_outp_sig      = '0;
+    assign w_outp_sig_b    = '0;
+    assign w_ack_srst_b    = w_ack_srst;
+    assign w_cnta_en       = w_wra_en;
+    assign w_cnta_ctx      = w_wra_ctx;
+    assign w_cntb_en       = w_wrb_en;
+    assign w_cntb_ctx      = w_wrb_ctx;
+  end
 
   // Context memory: hash state of the contexts that are not in a core.
   m_vlsit_sha_ctxmem #(
     .PARA_CTX_N (PARA_CTX_N),
     .PARA_STW   (LPARA_STW),
-    .PARA_PAR   (PARA_FAULT_PAR)
+    .PARA_PAR   (LPARA_FPAR),
+    .PARA_EDC   (LPARA_LVL_B)
   ) u_ctxmem (
     .i_clk_core (i_clk_core),
+    .i_rst_n_core (w_rst_n_core),
     .i_wra_en   (w_wra_en),
     .i_wra_ctx  (w_wra_ctx),
     .i_wra_data (w_wra_data),
     .i_wrb_en   (w_wrb_en),
     .i_wrb_ctx  (w_wrb_ctx),
     .i_wrb_data (w_wrb_data),
+    .i_cnta_en  (w_cnta_en),
+    .i_cnta_ctx (w_cnta_ctx),
+    .i_cntb_en  (w_cntb_en),
+    .i_cntb_ctx (w_cntb_ctx),
     .i_rd0_ctx  (w_rd0_ctx),
     .o_rd0_data (w_rd0_data),
     .i_rd0_chk  (w_par_chk),
     .i_rd1_chk  (w_out_push_en),
+    .i_tst      (w_ftst_sel[6]),
     .o_par_err  (w_perr_mem),
     .i_rd1_ctx  (w_rd1_ctx),
     .o_rd1_data (w_rd1_data)
@@ -911,7 +1563,7 @@ module m_vlsit_sha_top #(
   if (LPARA_EN_256 != 32'd0) begin : gen_c256
     m_vlsit_sha_core256 #(
       .PARA_UNR (PARA_S256_UNR),
-      .PARA_PAR (PARA_FAULT_PAR)
+      .PARA_PAR (LPARA_FPAR)
     ) u_core256 (
       .i_clk_core   (i_clk_core),
       .i_rst_n_core (w_rst_n_core),
@@ -921,6 +1573,7 @@ module m_vlsit_sha_top #(
       .i_block      (w_core_blk[511:0]),
       .i_state      (w_core_state[255:0]),
       .o_result     (w_c256_result),
+      .i_tst        (w_ftst_sel[5]),
       .o_par_err    (w_perr_c256)
     );
   end else begin : gen_no_c256
@@ -934,7 +1587,7 @@ module m_vlsit_sha_top #(
   if (LPARA_EN_512 != 32'd0) begin : gen_c512
     m_vlsit_sha_core512 #(
       .PARA_UNR (PARA_S512_UNR),
-      .PARA_PAR (PARA_FAULT_PAR)
+      .PARA_PAR (LPARA_FPAR)
     ) u_core512 (
       .i_clk_core   (i_clk_core),
       .i_rst_n_core (w_rst_n_core),
@@ -944,6 +1597,7 @@ module m_vlsit_sha_top #(
       .i_block      (w_core_blk[1023:0]),
       .i_state      (w_core_state[511:0]),
       .o_result     (w_c512_result),
+      .i_tst        (w_ftst_sel[5]),
       .o_par_err    (w_perr_c512)
     );
   end else begin : gen_no_c512
@@ -958,7 +1612,7 @@ module m_vlsit_sha_top #(
   if ((LPARA_EN_KEC != 32'd0) && (PARA_MASK == 32'd0)) begin : gen_kec
     m_vlsit_sha_keccak #(
       .PARA_UNR (PARA_KEC_UNR),
-      .PARA_PAR (PARA_FAULT_PAR)
+      .PARA_PAR (LPARA_FPAR)
     ) u_keccak (
       .i_clk_core   (i_clk_core),
       .i_rst_n_core (w_rst_n_core),
@@ -968,11 +1622,12 @@ module m_vlsit_sha_top #(
       .i_block      (w_core_blk),
       .i_state      (w_core_state[1599:0]),
       .o_result     (w_kec_result),
+      .i_tst        (w_ftst_sel[5]),
       .o_par_err    (w_perr_kec)
     );
   end else if (LPARA_EN_KEC != 32'd0) begin : gen_kec_dom
     m_vlsit_sha_keccak_dom #(
-      .PARA_PAR (PARA_FAULT_PAR)
+      .PARA_PAR (LPARA_FPAR)
     ) u_keccak (
       .i_clk_core   (i_clk_core),
       .i_rst_n_core (w_rst_n_core),
@@ -984,6 +1639,7 @@ module m_vlsit_sha_top #(
       .i_rnd        (w_rnd),
       .i_mask_en    (w_mask_en),
       .o_result     (w_kec_result),
+      .i_tst        (w_ftst_sel[5]),
       .o_par_err    (w_perr_kec)
     );
   end else begin : gen_no_kec
@@ -1016,84 +1672,6 @@ module m_vlsit_sha_top #(
     assign w_rnd     = '0;
   end
 
-  // Duplicate cores for the duplicate-core detection (PARA_FAULT_DUP = 1): the same inputs as the
-  // core, compared by the fault logic when the core reports done.
-  if ((LPARA_EN_256 != 32'd0) && (PARA_FAULT_DUP != 32'd0)) begin : gen_c256_b
-    m_vlsit_sha_core256 #(
-      .PARA_UNR (PARA_S256_UNR)
-    ) u_core256_b (
-      .i_clk_core   (i_clk_core),
-      .i_rst_n_core (w_rst_n_core),
-      .i_start      (w_c256_start),
-      .i_clr        (w_c256_clr),
-      .o_done       (w_c256_done_b),
-      .i_block      (w_core_blk[511:0]),
-      .i_state      (w_core_state[255:0]),
-      .o_result     (w_c256_result_b),
-      .o_par_err    ()
-    );
-  end else begin : gen_no_c256_b
-    // Absent option: no duplicate of the SHA-256 core.
-    assign w_c256_done_b   = 1'b0;
-    assign w_c256_result_b = '0;
-  end
-  if ((LPARA_EN_512 != 32'd0) && (PARA_FAULT_DUP != 32'd0)) begin : gen_c512_b
-    m_vlsit_sha_core512 #(
-      .PARA_UNR (PARA_S512_UNR)
-    ) u_core512_b (
-      .i_clk_core   (i_clk_core),
-      .i_rst_n_core (w_rst_n_core),
-      .i_start      (w_c512_start),
-      .i_clr        (w_c512_clr),
-      .o_done       (w_c512_done_b),
-      .i_block      (w_core_blk[1023:0]),
-      .i_state      (w_core_state[511:0]),
-      .o_result     (w_c512_result_b),
-      .o_par_err    ()
-    );
-  end else begin : gen_no_c512_b
-    // Absent option: no duplicate of the SHA-512 core.
-    assign w_c512_done_b   = 1'b0;
-    assign w_c512_result_b = '0;
-  end
-  if ((LPARA_EN_KEC != 32'd0) && (PARA_FAULT_DUP != 32'd0) && (PARA_MASK == 32'd0)) begin : gen_kec_b
-    m_vlsit_sha_keccak #(
-      .PARA_UNR (PARA_KEC_UNR)
-    ) u_keccak_b (
-      .i_clk_core   (i_clk_core),
-      .i_rst_n_core (w_rst_n_core),
-      .i_start      (w_kec_start),
-      .i_clr        (w_kec_clr),
-      .o_done       (w_kec_done_b),
-      .i_block      (w_core_blk),
-      .i_state      (w_core_state[1599:0]),
-      .o_result     (w_kec_result_b),
-      .o_par_err    ()
-    );
-  end else if ((LPARA_EN_KEC != 32'd0) && (PARA_FAULT_DUP != 32'd0)) begin : gen_kec_dom_b
-    // The duplicate of the masked core gets the same random bits, so its shares equal those of the
-    // core.
-    m_vlsit_sha_keccak_dom #(
-      .PARA_PAR (32'd0)
-    ) u_keccak_b (
-      .i_clk_core   (i_clk_core),
-      .i_rst_n_core (w_rst_n_core),
-      .i_start      (w_kec_start),
-      .i_clr        (w_kec_clr),
-      .o_done       (w_kec_done_b),
-      .i_block      (w_core_blk),
-      .i_state      (w_core_state[3199:0]),
-      .i_rnd        (w_rnd),
-      .i_mask_en    (w_mask_en),
-      .o_result     (w_kec_result_b),
-      .o_par_err    ()
-    );
-  end else begin : gen_no_kec_b
-    // Absent option: no duplicate of the Keccak core.
-    assign w_kec_done_b   = 1'b0;
-    assign w_kec_result_b = '0;
-  end
-
   // Fault detection and responses (stage 2a): compare of the duplicates and of the recompute,
   // parity flags, the fault event, lock, gate, clear and alarm.
   m_vlsit_sha_fault #(
@@ -1102,10 +1680,15 @@ module m_vlsit_sha_top #(
     .PARA_EN_KEC (LPARA_EN_KEC),
     .PARA_STW    (LPARA_STW),
     .PARA_KECW   (LPARA_KECW),
-    .PARA_DUP    (PARA_FAULT_DUP),
-    .PARA_PAR    (PARA_FAULT_PAR),
+    .PARA_DUP    (LPARA_FDUP),
+    .PARA_PAR    (LPARA_FPAR),
     .PARA_REDO   (PARA_FAULT_REDO),
-    .PARA_ALARM  (PARA_ALARM)
+    .PARA_ALARM  (LPARA_ALM),
+    .PARA_ON     (LPARA_FON),
+    .PARA_SQW    (LPARA_SQW),
+    .PARA_DUP2   (LPARA_LVL_D),
+    .PARA_OPW    (LPARA_OPW),
+    .PARA_AXW    (LPARA_AXW)
   ) u_fault (
     .i_clk_core    (i_clk_core),
     .i_rst_n_core  (w_rst_n_core),
@@ -1132,17 +1715,101 @@ module m_vlsit_sha_top #(
     .i_pass_first  (w_pass_first),
     .i_pass_second (w_pass_second),
     .i_first_clr   (w_c256_clr | w_c512_clr | w_kec_clr),
+    .i_seq_a       (w_seq_sig),
+    .i_seq_b       (w_seq_sig_b),
+    .i_outp_a      (w_outp_sig),
+    .i_outp_b      (w_outp_sig_b),
+    .i_axi_a       (w_axi_sig),
+    .i_axi_b       (w_axi_sig_b),
     .i_par_err     (w_par_err),
+    .i_par_out     (w_perr_out),
+    .i_tst         ({w_ftst_sel[14], w_ftst_sel[12], w_ftst_sel[4], w_ftst_sel[2], w_ftst_sel[0]}),
+    .i_peer        (w_flt_b),
     .o_mismatch    (w_mismatch),
     .o_ev_flt      (w_ev_flt),
     .o_lock        (w_lock),
     .o_gate        (w_gate),
     .o_wipe        (w_wipe),
     .o_alarm_set   (w_alarm_set),
-    .o_redo_en     (w_redo_en)
+    .o_redo_en     (w_redo_en),
+    .o_pop_bad     (w_pop_bad)
   );
-  // Parity error flags of the cores, context memory and FIFOs (zero when PARA_FAULT_PAR = 0).
-  assign w_par_err = w_perr_c256 | w_perr_c512 | w_perr_kec | w_perr_mem | w_perr_in | w_perr_out;
+
+  // Second fault logic (PARA_FAULT_DUP = 1, DEC-048): both see all compares and parity
+  // flags, except the recompute compare, which exists once; each of them alone gives the responses.
+  if (LPARA_FDUP != 32'd0) begin : gen_fault_b
+    m_vlsit_sha_fault #(
+      .PARA_EN_256 (LPARA_EN_256),
+      .PARA_EN_512 (LPARA_EN_512),
+      .PARA_EN_KEC (LPARA_EN_KEC),
+      .PARA_STW    (LPARA_STW),
+      .PARA_KECW   (LPARA_KECW),
+      .PARA_DUP    (LPARA_FDUP),
+      .PARA_PAR    (LPARA_FPAR),
+      .PARA_REDO   (32'd0),
+      .PARA_ALARM  (LPARA_ALM),
+      .PARA_ON     (LPARA_FON),
+      .PARA_SQW    (LPARA_SQW),
+      .PARA_DUP2   (LPARA_LVL_D),
+      .PARA_OPW    (LPARA_OPW),
+      .PARA_AXW    (LPARA_AXW)
+    ) u_fault_b (
+      .i_clk_core    (i_clk_core),
+      .i_rst_n_core  (w_rst_n_core),
+      .i_srst        (w_ack_srst_b),
+      .i_sec_fault   (w_sec_fault),
+      .i_sec_fdup    (w_sec_fdup),
+      .i_sec_fpar    (w_sec_fpar),
+      .i_sec_fredo   (w_sec_fredo),
+      .i_sec_resp    (w_sec_resp),
+      .i_c256_done   (w_c256_done),
+      .i_c256_res    (w_c256_result),
+      .i_c256_done_b (w_c256_done_b),
+      .i_c256_res_b  (w_c256_result_b),
+      .i_c512_done   (w_c512_done),
+      .i_c512_res    (w_c512_result),
+      .i_c512_done_b (w_c512_done_b),
+      .i_c512_res_b  (w_c512_result_b),
+      .i_kec_done    (w_kec_done),
+      .i_kec_res     (w_kec_result),
+      .i_kec_done_b  (w_kec_done_b),
+      .i_kec_res_b   (w_kec_result_b),
+      .i_be_done     (w_be_done),
+      .i_be_res      (w_be_res),
+      .i_pass_first  (w_pass_first),
+      .i_pass_second (w_pass_second),
+      .i_first_clr   (1'b0),
+      .i_seq_a       (w_seq_sig),
+      .i_seq_b       (w_seq_sig_b),
+      .i_outp_a      (w_outp_sig),
+      .i_outp_b      (w_outp_sig_b),
+      .i_axi_a       (w_axi_sig),
+      .i_axi_b       (w_axi_sig_b),
+      .i_par_err     (w_par_err),
+      .i_par_out     (w_perr_out),
+      .i_tst         ({w_ftst_sel[15], w_ftst_sel[13], 1'b0, w_ftst_sel[3], w_ftst_sel[1]}),
+      .i_peer        (7'b0),
+      .o_mismatch    (w_flt_b[0]),
+      .o_ev_flt      (w_flt_b[1]),
+      .o_lock        (w_flt_b[2]),
+      .o_gate        (w_flt_b[3]),
+      .o_wipe        (w_flt_b[4]),
+      .o_alarm_set   (w_flt_b[5]),
+      .o_redo_en     (),
+      .o_pop_bad     (w_flt_b[6])
+    );
+  end else begin : gen_no_fault_b
+    // Absent option: one fault logic without the duplicate detection; its self-test bits have no
+    // load.
+    logic [3:0] w_unused_tst;
+    assign w_unused_tst = {w_ftst_sel[15], w_ftst_sel[13], w_ftst_sel[3], w_ftst_sel[1]};
+    assign w_flt_b      = 7'b0;
+  end
+
+  // Error flags of the cores, sequencer, context memory and FIFOs (zero without the parity
+  // detection) and of the FIFO control (zero below level 2).
+  assign w_par_err = w_perr_c256 | w_perr_c512 | w_perr_kec | w_perr_seq | w_perr_mem | w_perr_in | w_perr_out
+                   | w_cerr_in | w_cerr_out;
 
   // External DMA handshake, built when PARA_DMA = 1; otherwise the requests are 0.
   if (PARA_DMA != 32'd0) begin : gen_dma
@@ -1221,6 +1888,7 @@ module m_vlsit_sha_top #(
     .i_reg_wr_en   (w_reg_wr_en),
     .i_reg_wr_addr (w_reg_wr_addr),
     .i_srst        (w_ack_srst),
+    .i_srst_b      (w_ack_srst_b),
     .i_raw_one     (w_raw_one),
     .i_raw_cdone   (w_raw_cdone),
     .i_en_one      (w_en_one),

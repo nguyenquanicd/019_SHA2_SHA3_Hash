@@ -1,0 +1,5675 @@
+{
+ "meta": {
+  "ip": "VLSIT_SHA2_SHA3_HASH",
+  "version": "0.2",
+  "date": "2026-12-26",
+  "asil": "B",
+  "source_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.5",
+  "selected_config": "CFG-2",
+  "source_rtl": {
+   "top": "m_vlsit_sha_top",
+   "inventory": "m_vlsit_sha_top_rtl_inventory.json",
+   "parameters": {
+    "PARA_EN_SHA224": 1,
+    "PARA_EN_SHA256": 1,
+    "PARA_EN_SHA384": 1,
+    "PARA_EN_SHA512": 1,
+    "PARA_EN_SHA512_224": 0,
+    "PARA_EN_SHA512_256": 0,
+    "PARA_EN_SHA3_224": 0,
+    "PARA_EN_SHA3_256": 0,
+    "PARA_EN_SHA3_384": 0,
+    "PARA_EN_SHA3_512": 0,
+    "PARA_EN_SHAKE128": 0,
+    "PARA_EN_SHAKE256": 0,
+    "PARA_S256_UNR": 2,
+    "PARA_S512_UNR": 2,
+    "PARA_KEC_UNR": 1,
+    "PARA_S256_PIPE": 1,
+    "PARA_S512_PIPE": 1,
+    "PARA_KEC_PIPE": 1,
+    "PARA_CTX_N": 1,
+    "PARA_CTX_MEM": 0,
+    "PARA_AXI_DW": 64,
+    "PARA_AXI_IDW": 4,
+    "PARA_AXI_AW": 16,
+    "PARA_IN_DEPTH": 64,
+    "PARA_OUT_DEPTH": 32,
+    "PARA_DMA": 1,
+    "PARA_CSR_ASYNC": 0,
+    "PARA_ZERO": 1,
+    "PARA_FAULT_DUP": 0,
+    "PARA_FAULT_PAR": 0,
+    "PARA_FAULT_REDO": 0,
+    "PARA_MASK": 0,
+    "PARA_SEED_SRC": 0,
+    "PARA_ALARM": 0,
+    "PARA_FAULT_ON": 1,
+    "PARA_ASIL_TARGET": 1,
+    "LPARA_LVL_B": 1,
+    "LPARA_LVL_D": 0,
+    "LPARA_FDUP": 1,
+    "LPARA_FPAR": 1,
+    "LPARA_ALM": 1,
+    "LPARA_FON": 1,
+    "LPARA_CTX_W": 1,
+    "LPARA_WB": 8,
+    "LPARA_STRB_W": 8,
+    "LPARA_EN_256": 1,
+    "LPARA_EN_512": 1,
+    "LPARA_EN_KEC": 0,
+    "LPARA_ALG_MAP": 15,
+    "LPARA_KECW": 1600,
+    "LPARA_STW": 512,
+    "LPARA_MB_0": 64,
+    "LPARA_MB_1": 128,
+    "LPARA_MB_2": 128,
+    "LPARA_MB_3": 128,
+    "LPARA_MB_4": 128,
+    "LPARA_MB_5": 128,
+    "LPARA_MAXB": 128,
+    "LPARA_AXI_CODE": 1,
+    "LPARA_OPT": 46,
+    "LPARA_CAP_S256": 2,
+    "LPARA_CAP_S512": 2,
+    "LPARA_CAP_KEC": 0,
+    "LPARA_CAP_FON": 1,
+    "LPARA_SQW": 2478,
+    "LPARA_OPW": 71,
+    "LPARA_AXW": 154
+   },
+   "files": 38
+  },
+  "abbreviations": [
+   [
+    "ALARM",
+    "output o_alarm of the IP"
+   ],
+   [
+    "AXI",
+    "Advanced eXtensible Interface, data port"
+   ],
+   [
+    "APB",
+    "Advanced Peripheral Bus, register port"
+   ],
+   [
+    "CSR",
+    "Control and Status Register"
+   ],
+   [
+    "CTX",
+    "context memory (running hash state)"
+   ],
+   [
+    "DMA",
+    "Direct Memory Access request logic"
+   ],
+   [
+    "EDC",
+    "Error Detecting Code"
+   ],
+   [
+    "FIFO",
+    "First In, First Out buffer"
+   ],
+   [
+    "IRQ",
+    "interrupt logic"
+   ],
+   [
+    "SEQ",
+    "sequencer (padding, block and state control)"
+   ],
+   [
+    "SHA",
+    "Secure Hash Algorithm"
+   ],
+   [
+    "SLVERR",
+    "AXI error response"
+   ],
+   [
+    "WDG",
+    "watchdog"
+   ],
+   [
+    "FM",
+    "failure mode (row of the FMEDA)"
+   ],
+   [
+    "MF",
+    "malfunction"
+   ],
+   [
+    "OI",
+    "open issue"
+   ],
+   [
+    "REC",
+    "recommendation"
+   ]
+  ]
+ },
+ "budget": {
+  "pmhf_share": 0.1,
+  "pmhf_share_source": "approved assumption 2026-12-26",
+  "lifetime_h": 10000,
+  "lifetime_h_source": "assumed 10 000 operating hours",
+  "area_overhead_limit": 1.0,
+  "area_overhead_limit_source": "assumed; the duplicate alone costs about 0.8",
+  "gates_per_mem_bit": 6,
+  "gates_per_mem_bit_source": "FIFO storage is built from flops"
+ },
+ "fit_basis": {
+  "logic_permanent_per_mgate": {
+   "value": 2.0,
+   "source": "assumed placeholder; replace with foundry data",
+   "confidence": "assumed"
+  },
+  "memory_permanent_per_mbit": {
+   "value": 12.0,
+   "source": "assumed placeholder; replace with foundry data",
+   "confidence": "assumed"
+  },
+  "flop_transient_per_mflop": {
+   "value": 500.0,
+   "source": "assumed placeholder; replace with foundry data",
+   "confidence": "assumed"
+  },
+  "memory_transient_per_mbit": {
+   "value": 524.0,
+   "source": "assumed placeholder; replace with foundry data",
+   "confidence": "assumed"
+  }
+ },
+ "assumptions": [
+  {
+   "id": "AOU-01",
+   "topic": "Goals",
+   "status": "confirmed",
+   "text": "Goals SG-01 and SG-02, FTTI 10 ms and the 10 % share approved by the user on 2026-12-26 as assumptions; the integrator confirms them against the item HARA."
+  },
+  {
+   "id": "AOU-02",
+   "topic": "Timeout",
+   "status": "open",
+   "text": "Software stops waiting for a digest after at most 5 ms (90 % coverage assumed)."
+  },
+  {
+   "id": "AOU-03",
+   "topic": "Clock, reset",
+   "status": "open",
+   "text": "The SoC monitors clock and reset of the IP within 0.1 ms with at least 90 % coverage and tests the monitors at power-up."
+  },
+  {
+   "id": "AOU-04",
+   "topic": "Read-back",
+   "status": "open",
+   "text": "Software reads back the configuration after the write and before the digest is used."
+  },
+  {
+   "id": "AOU-05",
+   "topic": "Self-test",
+   "status": "open",
+   "text": "Software runs the self-test of all sha_ftst bits at every power-up."
+  },
+  {
+   "id": "AOU-06",
+   "topic": "Build",
+   "status": "open",
+   "text": "PARA_ASIL_TARGET is 1; synthesis does not merge the duplicates."
+  },
+  {
+   "id": "AOU-07",
+   "topic": "Bus",
+   "status": "open",
+   "text": "The bus outside the IP protects WDATA and RDATA on the way to and from the IP."
+  }
+ ],
+ "malfunctions": [
+  {
+   "id": "MF-01",
+   "function": "Hash a message",
+   "guide_word": "incorrect",
+   "text": "The digest is wrong without an indication.",
+   "effect": "a wrong message is accepted or a correct one rejected"
+  },
+  {
+   "id": "MF-02",
+   "function": "Select algorithm and length",
+   "guide_word": "incorrect",
+   "text": "The digest belongs to another algorithm or length.",
+   "effect": "wrong digest"
+  },
+  {
+   "id": "MF-03",
+   "function": "Return the digest",
+   "guide_word": "incorrect",
+   "text": "A lost, repeated, swapped or old word is returned.",
+   "effect": "wrong digest"
+  },
+  {
+   "id": "MF-04",
+   "function": "Deliver the result",
+   "guide_word": "missing or late",
+   "text": "No digest and no indication.",
+   "effect": "the consumer waits"
+  }
+ ],
+ "safety_goals": [
+  {
+   "id": "SG-01",
+   "text": "The IP shall not return a wrong digest without an indication.",
+   "status": "assumed",
+   "asil": "B",
+   "safe_state": "digest read blocked (SLVERR, data 0), IP locked, o_alarm = 1",
+   "ftti_ms": 10,
+   "malfunctions": [
+    "MF-01",
+    "MF-02",
+    "MF-03"
+   ]
+  },
+  {
+   "id": "SG-02",
+   "text": "The IP shall not lose or delay a result without an indication.",
+   "status": "assumed",
+   "asil": "B",
+   "safe_state": "fault reported, lock until soft reset",
+   "ftti_ms": 10,
+   "malfunctions": [
+    "MF-04"
+   ]
+  }
+ ],
+ "requirements": [
+  {
+   "id": "FSR-01",
+   "level": "FSR",
+   "text": "A wrong message word, state or digest word shall be detected before the digest is used.",
+   "parents": [
+    "SG-01"
+   ]
+  },
+  {
+   "id": "FSR-02",
+   "level": "FSR",
+   "text": "A wrong algorithm, length or mode shall be detected before the digest is used.",
+   "parents": [
+    "SG-01"
+   ]
+  },
+  {
+   "id": "FSR-03",
+   "level": "FSR",
+   "text": "A missing or late result shall be detected within the FTTI.",
+   "parents": [
+    "SG-02"
+   ]
+  },
+  {
+   "id": "FSR-04",
+   "level": "FSR",
+   "text": "A fault of a detection mechanism shall be found before a second fault matters.",
+   "parents": [
+    "SG-01",
+    "SG-02"
+   ]
+  },
+  {
+   "id": "TSR-01",
+   "level": "TSR",
+   "text": "The hash calculation and its control shall be checked by redundancy.",
+   "parents": [
+    "FSR-01"
+   ]
+  },
+  {
+   "id": "TSR-02",
+   "level": "TSR",
+   "text": "Stored words shall carry a code from the write to the read.",
+   "parents": [
+    "FSR-01"
+   ]
+  },
+  {
+   "id": "TSR-03",
+   "level": "TSR",
+   "text": "The path from the stored state to the bus shall be checked.",
+   "parents": [
+    "FSR-01"
+   ]
+  },
+  {
+   "id": "TSR-04",
+   "level": "TSR",
+   "text": "The configuration shall be checked while a message is active.",
+   "parents": [
+    "FSR-02"
+   ]
+  },
+  {
+   "id": "TSR-05",
+   "level": "TSR",
+   "text": "The time of an operation, the clock and the reset shall be monitored.",
+   "parents": [
+    "FSR-03"
+   ]
+  },
+  {
+   "id": "TSR-06",
+   "level": "TSR",
+   "text": "A detected fault shall block the digest, lock the IP and raise the alarm.",
+   "parents": [
+    "FSR-01",
+    "FSR-02",
+    "FSR-03"
+   ]
+  },
+  {
+   "id": "TSR-07",
+   "level": "TSR",
+   "text": "Software shall be able to test every detector at power-up.",
+   "parents": [
+    "FSR-04"
+   ]
+  },
+  {
+   "id": "HSR-01",
+   "level": "HSR",
+   "text": "The IP shall contain duplicate cores and a duplicate sequencer with compare.",
+   "parents": [
+    "TSR-01"
+   ],
+   "mechanisms": [
+    "SM-01",
+    "SM-02"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-02",
+   "level": "HSR",
+   "text": "Core registers and sequencer buffers shall carry parity.",
+   "parents": [
+    "TSR-01"
+   ],
+   "mechanisms": [
+    "SM-03",
+    "SM-04"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-03",
+   "level": "HSR",
+   "text": "The IP shall support the recompute of each block.",
+   "parents": [
+    "TSR-01"
+   ],
+   "mechanisms": [
+    "SM-07"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-04",
+   "level": "HSR",
+   "text": "Context memory and FIFO words shall carry parity; for ASIL D an error detecting code.",
+   "parents": [
+    "TSR-02"
+   ],
+   "mechanisms": [
+    "SM-05",
+    "SM-06",
+    "SM-19"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-05",
+   "level": "HSR",
+   "text": "Digest selection, FIFO control and AXI subordinate shall be duplicated and compared.",
+   "parents": [
+    "TSR-03"
+   ],
+   "mechanisms": [
+    "SM-15",
+    "SM-16",
+    "SM-17"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-06",
+   "level": "HSR",
+   "text": "Safety-relevant register fields shall have a compared copy.",
+   "parents": [
+    "TSR-04"
+   ],
+   "mechanisms": [
+    "SM-18"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-07",
+   "level": "HSR",
+   "text": "A watchdog shall limit the time without progress.",
+   "parents": [
+    "TSR-05"
+   ],
+   "mechanisms": [
+    "SM-20"
+   ],
+   "verification": "simulation"
+  },
+  {
+   "id": "HSR-08",
+   "level": "HSR",
+   "text": "The reaction shall exist twice and shall be always on.",
+   "parents": [
+    "TSR-06"
+   ],
+   "mechanisms": [
+    "SM-08",
+    "SM-09"
+   ],
+   "verification": "fault injection"
+  },
+  {
+   "id": "HSR-09",
+   "level": "HSR",
+   "text": "Each detector shall have an error injection by sha_ftst.",
+   "parents": [
+    "TSR-07"
+   ],
+   "mechanisms": [
+    "SM-10"
+   ],
+   "verification": "simulation, one mutant for each disabled checker",
+   "injection_for": [
+    "SM-01",
+    "SM-02",
+    "SM-03",
+    "SM-04",
+    "SM-05",
+    "SM-06",
+    "SM-07",
+    "SM-09",
+    "SM-15",
+    "SM-16",
+    "SM-17",
+    "SM-18",
+    "SM-19",
+    "SM-20"
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "HOST",
+   "name": "AXI manager / DMA",
+   "function": "writes messages, reads digests",
+   "parent": null,
+   "kind": "external"
+  },
+  {
+   "id": "CPU",
+   "name": "APB manager (software)",
+   "function": "configures the IP, polls status",
+   "parent": null,
+   "kind": "external"
+  },
+  {
+   "id": "SYS",
+   "name": "System fault manager",
+   "function": "receives o_alarm and o_irq",
+   "parent": null,
+   "kind": "external"
+  },
+  {
+   "id": "TOP",
+   "name": "m_vlsit_sha_top",
+   "function": "hash IP",
+   "parent": null
+  },
+  {
+   "id": "GLUE",
+   "name": "top glue, u_sel",
+   "function": "wiring, event selection",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top",
+    "m_vlsit_sha_top.u_sel"
+   ],
+   "gates": 94,
+   "flops": 0,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "RST",
+   "name": "u_rst_core, u_rst_apb",
+   "function": "reset release of both clock domains",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_rst_core",
+    "m_vlsit_sha_top.u_rst_apb"
+   ],
+   "gates": 1086,
+   "flops": 12,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "CSR",
+   "name": "u_csr",
+   "function": "APB4 registers: control, length, security, self-test, status",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_csr"
+   ],
+   "gates": 10838,
+   "flops": 494,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "AXI",
+   "name": "u_axi_sub",
+   "function": "AXI4 subordinate: message and digest windows",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_axi_sub"
+   ],
+   "gates": 2892,
+   "flops": 219,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "INF",
+   "name": "u_in_fifo",
+   "function": "FIFO for message words",
+   "parent": "TOP"
+  },
+  {
+   "id": "INC",
+   "name": "in fifo control",
+   "function": "pointers, level, clear, order counters",
+   "parent": "INF",
+   "rtl": [
+    "m_vlsit_sha_top.u_in_fifo",
+    "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_clr",
+    "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo",
+    "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_wr",
+    "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd"
+   ],
+   "gates": 5054,
+   "flops": 90,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "INM",
+   "name": "in fifo storage",
+   "function": "words with check bits",
+   "parent": "INF",
+   "rtl": [
+    "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem"
+   ],
+   "gates": 7956,
+   "flops": 78,
+   "mem_bits": 4992,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "OUTF",
+   "name": "u_out_fifo",
+   "function": "FIFO for digest words",
+   "parent": "TOP"
+  },
+  {
+   "id": "OUTC",
+   "name": "out fifo control",
+   "function": "pointers, level, clear, order counters",
+   "parent": "OUTF",
+   "rtl": [
+    "m_vlsit_sha_top.u_out_fifo",
+    "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_clr",
+    "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo",
+    "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_wr",
+    "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd"
+   ],
+   "gates": 4929,
+   "flops": 84,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "OUTM",
+   "name": "out fifo storage",
+   "function": "words with check bits",
+   "parent": "OUTF",
+   "rtl": [
+    "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem"
+   ],
+   "gates": 4212,
+   "flops": 78,
+   "mem_bits": 2496,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "SEQ",
+   "name": "u_seq",
+   "function": "context sequencer, block assembly, padding",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_seq/**"
+   ],
+   "gates": 52281,
+   "flops": 2297,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "C256",
+   "name": "u_core256",
+   "function": "SHA-224/256 core",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_c256.u_core256"
+   ],
+   "gates": 18822,
+   "flops": 1064,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "C512",
+   "name": "u_core512",
+   "function": "SHA-384/512 core",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_c512.u_core512"
+   ],
+   "gates": 37398,
+   "flops": 2120,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "CTX",
+   "name": "u_ctxmem",
+   "function": "hash state with check bits",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_ctxmem"
+   ],
+   "gates": 8765,
+   "flops": 627,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "OUTP",
+   "name": "u_outp",
+   "function": "digest word selection",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_outp"
+   ],
+   "gates": 5079,
+   "flops": 10,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "DMA",
+   "name": "u_dma",
+   "function": "DMA request handshake",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_dma.u_dma"
+   ],
+   "gates": 3397,
+   "flops": 144,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "IRQ",
+   "name": "u_irq",
+   "function": "raw events, interrupt, alarm flag",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_irq"
+   ],
+   "gates": 620,
+   "flops": 47,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed"
+  },
+  {
+   "id": "SEQB",
+   "name": "u_seq_b",
+   "function": "duplicate sequencer",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_lane_b.u_seq_b/**"
+   ],
+   "gates": 52281,
+   "flops": 2297,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-02"
+  },
+  {
+   "id": "SIG",
+   "name": "u_sig, u_sig_b",
+   "function": "compare vectors of both sequencers",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_lane_b.u_sig",
+    "m_vlsit_sha_top.gen_lane_b.u_sig_b"
+   ],
+   "gates": 7434.0,
+   "flops": 0,
+   "mem_bits": 0,
+   "size_basis": "bit count of the vector (1441 + 8 + 5 + 2 x 512) times 1.5 gates, two instances; the text estimate of the scan (117046) is not plausible",
+   "size_confidence": "assumed",
+   "sm": "SM-02"
+  },
+  {
+   "id": "C256B",
+   "name": "u_core256_b",
+   "function": "duplicate SHA-256 core",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_lane_b.gen_c256_b.u_core256_b"
+   ],
+   "gates": 18822,
+   "flops": 1064,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-01"
+  },
+  {
+   "id": "C512B",
+   "name": "u_core512_b",
+   "function": "duplicate SHA-512 core",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_lane_b.gen_c512_b.u_core512_b"
+   ],
+   "gates": 37398,
+   "flops": 2120,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-01"
+  },
+  {
+   "id": "FLT",
+   "name": "u_fault",
+   "function": "compares, fault event, lock, gate, alarm",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_fault"
+   ],
+   "gates": 24759,
+   "flops": 516,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-08"
+  },
+  {
+   "id": "FLTB",
+   "name": "u_fault_b",
+   "function": "second fault logic",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.gen_fault_b.u_fault_b"
+   ],
+   "gates": 24759,
+   "flops": 516,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-09"
+  },
+  {
+   "id": "OUTPB",
+   "name": "u_outp_b (level 2 only)",
+   "function": "duplicate digest selection, compare vectors",
+   "parent": "TOP",
+   "planned": true,
+   "gates": 5761,
+   "flops": 10,
+   "mem_bits": 0,
+   "size_basis": "estimate for planned hardware",
+   "size_confidence": "assumed",
+   "sm": "SM-15"
+  },
+  {
+   "id": "AXIB",
+   "name": "u_axi_sub_b (level 2 only)",
+   "function": "duplicate AXI subordinate, compare vectors",
+   "parent": "TOP",
+   "planned": true,
+   "gates": 5848,
+   "flops": 219,
+   "mem_bits": 0,
+   "size_basis": "estimate for planned hardware",
+   "size_confidence": "assumed",
+   "sm": "SM-17"
+  },
+  {
+   "id": "FCHK",
+   "name": "fifo control check (level 2 only)",
+   "function": "second clear control and level, predicted flags, compare",
+   "parent": "TOP",
+   "planned": true,
+   "gates": 1040,
+   "flops": 36,
+   "mem_bits": 0,
+   "size_basis": "estimate for planned hardware",
+   "size_confidence": "assumed",
+   "sm": "SM-16"
+  },
+  {
+   "id": "EDC",
+   "name": "u_edc_*",
+   "function": "check bit generators of both FIFOs and of the context memory",
+   "parent": "TOP",
+   "rtl": [
+    "m_vlsit_sha_top.u_in_fifo.gen_edc.u_edc_wr",
+    "m_vlsit_sha_top.u_in_fifo.gen_edc.u_edc_rd",
+    "m_vlsit_sha_top.u_out_fifo.gen_edc.u_edc_wr",
+    "m_vlsit_sha_top.u_out_fifo.gen_edc.u_edc_rd",
+    "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_wra",
+    "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_wrb",
+    "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_rd0",
+    "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_rd1"
+   ],
+   "gates": 7372,
+   "flops": 0,
+   "mem_bits": 0,
+   "size_basis": "RTL scan, text estimate",
+   "size_confidence": "assumed",
+   "sm": "SM-19"
+  },
+  {
+   "id": "CSRB",
+   "name": "register copy (planned)",
+   "function": "copy of the safety-relevant fields, compare",
+   "parent": "TOP",
+   "planned": true,
+   "gates": 900,
+   "flops": 60,
+   "mem_bits": 0,
+   "size_basis": "estimate for planned hardware",
+   "size_confidence": "assumed",
+   "sm": "SM-18"
+  },
+  {
+   "id": "WDG",
+   "name": "result watchdog (planned)",
+   "function": "limits the time without progress of a message",
+   "parent": "TOP",
+   "planned": true,
+   "gates": 450,
+   "flops": 34,
+   "mem_bits": 0,
+   "size_basis": "estimate for planned hardware",
+   "size_confidence": "assumed",
+   "sm": "SM-20"
+  }
+ ],
+ "connections": [
+  {
+   "from": "HOST",
+   "to": "AXI",
+   "label": "AW/W/AR",
+   "kind": "data"
+  },
+  {
+   "from": "AXI",
+   "to": "HOST",
+   "label": "R/B",
+   "kind": "data"
+  },
+  {
+   "from": "CPU",
+   "to": "CSR",
+   "label": "APB write",
+   "kind": "data"
+  },
+  {
+   "from": "CSR",
+   "to": "CPU",
+   "label": "APB read, status",
+   "kind": "data"
+  },
+  {
+   "from": "AXI",
+   "to": "INC",
+   "label": "push word",
+   "kind": "data"
+  },
+  {
+   "from": "INC",
+   "to": "INM",
+   "label": "word and parity",
+   "kind": "data"
+  },
+  {
+   "from": "INM",
+   "to": "INC",
+   "label": "stored word",
+   "kind": "data"
+  },
+  {
+   "from": "INC",
+   "to": "SEQ",
+   "label": "message word",
+   "kind": "data"
+  },
+  {
+   "from": "INC",
+   "to": "SEQB",
+   "label": "message word",
+   "kind": "data"
+  },
+  {
+   "from": "CSR",
+   "to": "SEQ",
+   "label": "commands, algorithm",
+   "kind": "control"
+  },
+  {
+   "from": "CSR",
+   "to": "SEQB",
+   "label": "commands, algorithm",
+   "kind": "control"
+  },
+  {
+   "from": "CSR",
+   "to": "DMA",
+   "label": "burst, timeout",
+   "kind": "control"
+  },
+  {
+   "from": "CSR",
+   "to": "FLT",
+   "label": "sha_sec, sha_ftst",
+   "kind": "control"
+  },
+  {
+   "from": "CSR",
+   "to": "FLTB",
+   "label": "sha_sec, sha_ftst",
+   "kind": "control"
+  },
+  {
+   "from": "SEQ",
+   "to": "C256",
+   "label": "block, state, start",
+   "kind": "data"
+  },
+  {
+   "from": "SEQ",
+   "to": "C512",
+   "label": "block, state, start",
+   "kind": "data"
+  },
+  {
+   "from": "C256",
+   "to": "SEQ",
+   "label": "result",
+   "kind": "data"
+  },
+  {
+   "from": "C512",
+   "to": "SEQ",
+   "label": "result",
+   "kind": "data"
+  },
+  {
+   "from": "SEQB",
+   "to": "C256B",
+   "label": "block, state, start",
+   "kind": "data"
+  },
+  {
+   "from": "SEQB",
+   "to": "C512B",
+   "label": "block, state, start",
+   "kind": "data"
+  },
+  {
+   "from": "SEQ",
+   "to": "CTX",
+   "label": "state write",
+   "kind": "data"
+  },
+  {
+   "from": "CTX",
+   "to": "SEQ",
+   "label": "state read",
+   "kind": "data"
+  },
+  {
+   "from": "CTX",
+   "to": "SEQB",
+   "label": "state read",
+   "kind": "data"
+  },
+  {
+   "from": "CTX",
+   "to": "OUTP",
+   "label": "state for digest",
+   "kind": "data"
+  },
+  {
+   "from": "SEQ",
+   "to": "OUTP",
+   "label": "push flag, algorithm",
+   "kind": "control"
+  },
+  {
+   "from": "OUTP",
+   "to": "SEQ",
+   "label": "digest done",
+   "kind": "control"
+  },
+  {
+   "from": "OUTP",
+   "to": "OUTC",
+   "label": "digest word",
+   "kind": "data"
+  },
+  {
+   "from": "OUTC",
+   "to": "OUTM",
+   "label": "word and parity",
+   "kind": "data"
+  },
+  {
+   "from": "OUTM",
+   "to": "OUTC",
+   "label": "stored word",
+   "kind": "data"
+  },
+  {
+   "from": "OUTC",
+   "to": "AXI",
+   "label": "digest word",
+   "kind": "data"
+  },
+  {
+   "from": "SEQ",
+   "to": "SIG",
+   "label": "outputs",
+   "kind": "control"
+  },
+  {
+   "from": "SEQB",
+   "to": "SIG",
+   "label": "outputs",
+   "kind": "control"
+  },
+  {
+   "from": "SIG",
+   "to": "FLT",
+   "label": "two compare vectors",
+   "kind": "alarm"
+  },
+  {
+   "from": "SIG",
+   "to": "FLTB",
+   "label": "two compare vectors",
+   "kind": "alarm"
+  },
+  {
+   "from": "C256",
+   "to": "FLT",
+   "label": "result, parity error",
+   "kind": "alarm"
+  },
+  {
+   "from": "C512",
+   "to": "FLT",
+   "label": "result, parity error",
+   "kind": "alarm"
+  },
+  {
+   "from": "C256B",
+   "to": "FLT",
+   "label": "duplicate result",
+   "kind": "alarm"
+  },
+  {
+   "from": "C512B",
+   "to": "FLT",
+   "label": "duplicate result",
+   "kind": "alarm"
+  },
+  {
+   "from": "SEQ",
+   "to": "FLT",
+   "label": "parity error, soft reset",
+   "kind": "alarm"
+  },
+  {
+   "from": "SEQ",
+   "to": "FLTB",
+   "label": "parity error, soft reset",
+   "kind": "alarm"
+  },
+  {
+   "from": "CTX",
+   "to": "FLT",
+   "label": "parity error",
+   "kind": "alarm"
+  },
+  {
+   "from": "INC",
+   "to": "FLT",
+   "label": "parity error",
+   "kind": "alarm"
+  },
+  {
+   "from": "OUTC",
+   "to": "FLT",
+   "label": "parity error",
+   "kind": "alarm"
+  },
+  {
+   "from": "FLTB",
+   "to": "FLT",
+   "label": "seven outputs",
+   "kind": "alarm"
+  },
+  {
+   "from": "FLT",
+   "to": "AXI",
+   "label": "gate, lock, bad word",
+   "kind": "alarm"
+  },
+  {
+   "from": "FLT",
+   "to": "SEQ",
+   "label": "mismatch, lock",
+   "kind": "alarm"
+  },
+  {
+   "from": "FLT",
+   "to": "IRQ",
+   "label": "fault event, alarm set",
+   "kind": "alarm"
+  },
+  {
+   "from": "IRQ",
+   "to": "SYS",
+   "label": "o_alarm, o_irq",
+   "kind": "alarm"
+  },
+  {
+   "from": "IRQ",
+   "to": "CSR",
+   "label": "raw status",
+   "kind": "alarm"
+  },
+  {
+   "from": "DMA",
+   "to": "HOST",
+   "label": "DMA request",
+   "kind": "control"
+  },
+  {
+   "from": "RST",
+   "to": "SEQ",
+   "label": "core reset",
+   "kind": "control"
+  }
+ ],
+ "mechanisms": [
+  {
+   "id": "SM-01",
+   "name": "Duplicate hash cores",
+   "type": "hardware redundancy",
+   "principle": "A second core of each type runs in the same cycle from the duplicate sequencer; result and done cycle are compared.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, hardware redundancy with compare: high",
+   "confidence": "literature",
+   "effects": "C256B, C512B; compare in FLT, FLTB",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "partial",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 0 (first), 1 (second fault logic)",
+    "stimulus": "inverts bit 0 of the duplicate result before the compare",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_fault.sv:189",
+     "m_vlsit_sha_fault.sv:192"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_top.sv:1337",
+    "m_vlsit_sha_fault.sv:188",
+    "m_vlsit_sha_fault.sv:256"
+   ]
+  },
+  {
+   "id": "SM-02",
+   "name": "Duplicate sequencer",
+   "type": "hardware redundancy",
+   "principle": "A second sequencer sees the same inputs; all qualified outputs are compared in every cycle.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, hardware redundancy with compare: high",
+   "confidence": "literature",
+   "effects": "SEQB, SIG; compare in FLT, FLTB",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "partial",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 2 (first), 3 (second fault logic)",
+    "stimulus": "inverts bit 0 of the duplicate compare vector",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_fault.sv:207"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_top.sv:1140",
+    "m_vlsit_sha_fault.sv:207",
+    "m_vlsit_sha_fault.sv:256"
+   ]
+  },
+  {
+   "id": "SM-03",
+   "name": "Core register parity",
+   "type": "information redundancy",
+   "principle": "One parity bit for each 32 bits of the working registers, checked while the core runs and when the result is offered.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.6,
+   "dc_latent": 0.6,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, one-bit redundancy: low",
+   "confidence": "literature",
+   "effects": "xor trees inside C256 and C512",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 5",
+    "stimulus": "inverts one computed parity bit",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_core256.sv:322"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_core256.sv:300",
+    "m_vlsit_sha_core256.sv:321",
+    "m_vlsit_sha_top.sv:1811"
+   ]
+  },
+  {
+   "id": "SM-04",
+   "name": "Sequencer parity",
+   "type": "information redundancy",
+   "principle": "Parity on assembly buffer, prefetch slot and context table; unused state codes are errors.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.6,
+   "dc_latent": 0.6,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, one-bit redundancy: low",
+   "confidence": "literature",
+   "effects": "xor trees inside SEQ",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 9, 10, 11",
+    "stimulus": "inverts one computed parity bit of the table, the buffer or the slot",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_seq.sv:1081",
+     "m_vlsit_sha_seq.sv:1086",
+     "m_vlsit_sha_seq.sv:1088"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_seq.sv:1033",
+    "m_vlsit_sha_seq.sv:1074",
+    "m_vlsit_sha_top.sv:1811"
+   ]
+  },
+  {
+   "id": "SM-05",
+   "name": "Context memory parity",
+   "type": "information redundancy",
+   "principle": "One parity bit for each 32 bits of the hash state.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.6,
+   "dc_latent": 0.6,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, one-bit redundancy: low",
+   "confidence": "literature",
+   "effects": "CTX",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 6",
+    "stimulus": "inverts one computed parity bit",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_ctxmem.sv:228"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_ctxmem.sv:199",
+    "m_vlsit_sha_ctxmem.sv:227"
+   ],
+   "rtl_note": "built only with PARA_ASIL_TARGET = 0, so not part of this build; SM-19 replaces it"
+  },
+  {
+   "id": "SM-06",
+   "name": "FIFO word parity",
+   "type": "information redundancy",
+   "principle": "One parity bit for each 32 bits of every FIFO word.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.6,
+   "dc_latent": 0.6,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, one-bit redundancy: low",
+   "confidence": "literature",
+   "effects": "INC, INM, OUTC, OUTM",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 7 (input), 8 (output)",
+    "stimulus": "inverts one computed parity bit",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_ctx_fifo.sv:200"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_ctx_fifo.sv:199",
+    "m_vlsit_sha_ctx_fifo.sv:222"
+   ],
+   "rtl_note": "built only with PARA_ASIL_TARGET = 0, so not part of this build; SM-19 replaces it"
+  },
+  {
+   "id": "SM-07",
+   "name": "Recompute of each block",
+   "type": "time redundancy",
+   "principle": "Each block runs twice on the same core and the results are compared; software selects it.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, time redundancy: medium, transient faults only",
+   "confidence": "literature",
+   "effects": "result store in FLT",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 4",
+    "stimulus": "inverts one bit of the stored first result",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_fault.sv:247"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_fault.sv:282",
+    "m_vlsit_sha_fault.sv:248",
+    "m_vlsit_sha_fault.sv:256"
+   ],
+   "rtl_note": "off after reset (sha_sec.fredo = 0); one compare only"
+  },
+  {
+   "id": "SM-08",
+   "name": "Fault reaction",
+   "type": "fault reaction",
+   "principle": "Registers the fault, locks the IP, blocks the digest read with SLVERR and 0, sets the alarm.",
+   "alarm": "o_alarm, sha_irq_raw.flt, SLVERR",
+   "dc_rf": 0,
+   "dc_latent": 0.0,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "reaction path; takes no coverage of its own",
+   "confidence": "literature",
+   "effects": "FLT, alarm flag in IRQ",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "not_applicable",
+    "reason": "every self-test of the other mechanisms runs through this path; the test of sha_ftst bits 0 to 17 replaces an own injection"
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_fault.sv:273",
+    "m_vlsit_sha_fault.sv:294",
+    "m_vlsit_sha_irq.sv:120"
+   ]
+  },
+  {
+   "id": "SM-09",
+   "name": "Second fault logic",
+   "type": "hardware redundancy",
+   "principle": "A second copy of the compares and of the reaction; each copy alone gives the reaction.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0,
+   "dc_latent": 0.9,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "redundant detection logic, tested separately by sha_ftst bits 1 and 3: medium",
+   "confidence": "literature",
+   "effects": "FLTB",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 1, 3",
+    "stimulus": "inverts one bit at the compare of the second copy only",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_top.sv:1790"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_top.sv:1756",
+    "m_vlsit_sha_top.sv:1727"
+   ],
+   "rtl_note": "each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1695, m_vlsit_sha_top.sv:1759)"
+  },
+  {
+   "id": "SM-10",
+   "name": "Self-test of the checkers",
+   "type": "test by software",
+   "principle": "At every power-up software sets each bit of sha_ftst.sel, hashes a block and expects the fault event, the lock and the alarm.",
+   "alarm": "missing event found by software",
+   "dc_rf": 0,
+   "dc_latent": 0.6,
+   "fdti_ms": 0,
+   "frti_ms": 0,
+   "dc_basis": "one bit position of each checker: low",
+   "confidence": "literature",
+   "effects": "register in CSR; xor gates in the checkers",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "not_applicable",
+    "reason": "it is the test itself; its result is read by software"
+   },
+   "rtl_evidence": [
+    "m_vlsit_csr_sha.sv:144",
+    "m_vlsit_sha_top.sv:1726",
+    "m_vlsit_sha_top.sv:1790"
+   ]
+  },
+  {
+   "id": "SM-11",
+   "name": "Result timeout",
+   "type": "monitoring",
+   "principle": "Software limits the time from the final command to the digest.",
+   "alarm": "software error",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 5,
+   "frti_ms": 1,
+   "dc_basis": "timeout: medium",
+   "confidence": "literature",
+   "effects": "outside the IP",
+   "rtl_status": "external",
+   "location": "integration",
+   "aou": "AOU-02"
+  },
+  {
+   "id": "SM-12",
+   "name": "Clock monitor",
+   "type": "monitoring",
+   "principle": "Detects a stopped or wrong core or APB clock.",
+   "alarm": "system fault manager",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 0.1,
+   "frti_ms": 1,
+   "dc_basis": "clock monitor with independent reference: medium",
+   "confidence": "literature",
+   "effects": "outside the IP",
+   "rtl_status": "external",
+   "location": "integration",
+   "aou": "AOU-03"
+  },
+  {
+   "id": "SM-13",
+   "name": "Reset monitor",
+   "type": "monitoring",
+   "principle": "Detects an unintended or stuck reset.",
+   "alarm": "system fault manager",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 0.1,
+   "frti_ms": 1,
+   "dc_basis": "reset monitor: medium",
+   "confidence": "literature",
+   "effects": "outside the IP",
+   "rtl_status": "external",
+   "location": "integration",
+   "aou": "AOU-03"
+  },
+  {
+   "id": "SM-14",
+   "name": "Register read-back",
+   "type": "test by software",
+   "principle": "Software reads sha_ctrl, sha_len and sha_sec after the write and again before it uses the digest.",
+   "alarm": "software error",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 5,
+   "frti_ms": 1,
+   "dc_basis": "read-back of configuration: medium",
+   "confidence": "literature",
+   "effects": "outside the IP",
+   "rtl_status": "external",
+   "location": "integration",
+   "aou": "AOU-04"
+  },
+  {
+   "id": "SM-15",
+   "name": "Duplicate digest selection",
+   "type": "hardware redundancy",
+   "principle": "A second output unit, driven by the duplicate sequencer, reads the same state; word, context, push and end events are compared in every cycle.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, hardware redundancy: high",
+   "confidence": "literature",
+   "effects": "OUTPB; compare in FLT, FLTB",
+   "rtl_status": "absent",
+   "injection": {
+    "status": "planned",
+    "scope": "detector",
+    "control": "further bits of sha_ftst.sel",
+    "stimulus": "inverts one compared bit before the detector",
+    "expected": "sha_irq_raw.flt, lock, o_alarm",
+    "restore": "write 0, soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "counted in the planned block"
+   }
+  },
+  {
+   "id": "SM-16",
+   "name": "FIFO control check",
+   "type": "hardware redundancy",
+   "principle": "A second clear control and level run beside those of each FIFO; the full and empty flags of the library FIFO are compared with predicted flags. The pointers of the library FIFO are not copied: a pointer error changes the word order, which SM-19 finds.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, hardware redundancy: high",
+   "confidence": "literature",
+   "effects": "FCHK",
+   "rtl_status": "absent",
+   "injection": {
+    "status": "planned",
+    "scope": "detector",
+    "control": "further bits of sha_ftst.sel",
+    "stimulus": "inverts one compared bit before the detector",
+    "expected": "sha_irq_raw.flt, lock, o_alarm",
+    "restore": "write 0, soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "counted in the planned block"
+   }
+  },
+  {
+   "id": "SM-17",
+   "name": "Duplicate AXI subordinate",
+   "type": "hardware redundancy",
+   "principle": "A second subordinate sees the same bus inputs; bus outputs, push and pop are compared, which includes the held read beat. One wrong beat can pass before the alarm (DEC-053).",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, hardware redundancy: high",
+   "confidence": "literature",
+   "effects": "AXIB; compare in FLT, FLTB",
+   "rtl_status": "absent",
+   "injection": {
+    "status": "planned",
+    "scope": "detector",
+    "control": "further bits of sha_ftst.sel",
+    "stimulus": "inverts one compared bit before the detector",
+    "expected": "sha_irq_raw.flt, lock, o_alarm",
+    "restore": "write 0, soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "counted in the planned block"
+   }
+  },
+  {
+   "id": "SM-18",
+   "name": "Register copy",
+   "type": "hardware redundancy",
+   "principle": "A copy of the control, length, security and self-test fields is compared in every cycle.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, compared copy: high",
+   "confidence": "literature",
+   "effects": "CSRB",
+   "rtl_status": "absent",
+   "injection": {
+    "status": "planned",
+    "scope": "detector",
+    "control": "further bits of sha_ftst.sel",
+    "stimulus": "inverts one compared bit before the detector",
+    "expected": "sha_irq_raw.flt, lock, o_alarm",
+    "restore": "write 0, soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "counted in the planned block"
+   }
+  },
+  {
+   "id": "SM-19",
+   "name": "Error detecting code",
+   "type": "information redundancy",
+   "principle": "Seven check bits for each 32-bit lane of the FIFO words and of the stored state. The code includes the order number of a FIFO word, and the context and write number of a state word, so a lost, repeated or old word is found too.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.99,
+   "dc_latent": 0.99,
+   "fdti_ms": 0.001,
+   "frti_ms": 0.001,
+   "dc_basis": "ISO 26262-5 Annex D, EDC: high; enumeration: all errors of 1 to 3 bits in a lane found, 1.66 % of the errors of 4 bits missed",
+   "confidence": "literature",
+   "effects": "EDC; stored bits in INM, OUTM, CTX",
+   "rtl_status": "implemented",
+   "injection": {
+    "status": "implemented",
+    "scope": "detector",
+    "control": "sha_ftst.sel bit 6 (context memory), 7 (input FIFO), 8 (output FIFO)",
+    "stimulus": "inverts one computed check bit",
+    "expected": "sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR",
+    "restore": "write 0 to sha_ftst, then soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
+    "evidence": [
+     "m_vlsit_sha_ctx_fifo.sv:192",
+     "m_vlsit_sha_ctxmem.sv:228"
+    ]
+   },
+   "rtl_evidence": [
+    "m_vlsit_sha_ctx_fifo.sv:192",
+    "m_vlsit_sha_ctxmem.sv:227",
+    "m_vlsit_sha_top.sv:1811"
+   ]
+  },
+  {
+   "id": "SM-20",
+   "name": "Result watchdog",
+   "type": "monitoring",
+   "principle": "Counts cycles without progress of an active message and raises the fault.",
+   "alarm": "lock, gate, o_alarm",
+   "dc_rf": 0.9,
+   "dc_latent": 0.9,
+   "fdti_ms": 1,
+   "frti_ms": 0.001,
+   "dc_basis": "watchdog: medium",
+   "confidence": "literature",
+   "effects": "WDG",
+   "rtl_status": "absent",
+   "injection": {
+    "status": "planned",
+    "scope": "detector",
+    "control": "further bits of sha_ftst.sel",
+    "stimulus": "inverts one compared bit before the detector",
+    "expected": "sha_irq_raw.flt, lock, o_alarm",
+    "restore": "write 0, soft reset",
+    "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
+    "hardware": "counted in the planned block"
+   }
+  }
+ ],
+ "routes": [
+  {
+   "id": "R1",
+   "name": "Message to core",
+   "path": [
+    "HOST",
+    "AXI",
+    "INC",
+    "INM"
+   ],
+   "spans": [
+    {
+     "sm": "SM-17",
+     "from": "AXI",
+     "to": "INC"
+    },
+    {
+     "sm": "SM-06",
+     "from": "INC",
+     "to": "INM",
+     "to_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "INC",
+     "to": "INM",
+     "to_stored": true
+    }
+   ],
+   "gaps": {
+    "HOST>AXI": "bus outside the IP, AOU-07"
+   }
+  },
+  {
+   "id": "R2",
+   "name": "FIFO to core",
+   "path": [
+    "INM",
+    "INC",
+    "SEQ",
+    "C256"
+   ],
+   "spans": [
+    {
+     "sm": "SM-06",
+     "from": "INM",
+     "to": "INC",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "INM",
+     "to": "INC",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-02",
+     "from": "INC",
+     "to": "C256"
+    },
+    {
+     "sm": "SM-01",
+     "from": "SEQ",
+     "to": "C256"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "Core to state",
+   "path": [
+    "C256",
+    "SEQ",
+    "CTX"
+   ],
+   "spans": [
+    {
+     "sm": "SM-01",
+     "from": "C256",
+     "to": "SEQ"
+    },
+    {
+     "sm": "SM-02",
+     "from": "SEQ",
+     "to": "CTX"
+    },
+    {
+     "sm": "SM-05",
+     "from": "SEQ",
+     "to": "CTX",
+     "to_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "SEQ",
+     "to": "CTX",
+     "to_stored": true
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "name": "State to digest FIFO",
+   "path": [
+    "CTX",
+    "OUTP",
+    "OUTC",
+    "OUTM"
+   ],
+   "spans": [
+    {
+     "sm": "SM-05",
+     "from": "CTX",
+     "to": "OUTP",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "CTX",
+     "to": "OUTP",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-15",
+     "from": "OUTP",
+     "to": "OUTC"
+    },
+    {
+     "sm": "SM-06",
+     "from": "OUTC",
+     "to": "OUTM",
+     "to_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "OUTC",
+     "to": "OUTM",
+     "to_stored": true
+    }
+   ]
+  },
+  {
+   "id": "R5",
+   "name": "Digest to bus",
+   "path": [
+    "OUTM",
+    "OUTC",
+    "AXI",
+    "HOST"
+   ],
+   "spans": [
+    {
+     "sm": "SM-06",
+     "from": "OUTM",
+     "to": "OUTC",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-19",
+     "from": "OUTM",
+     "to": "OUTC",
+     "from_stored": true
+    },
+    {
+     "sm": "SM-17",
+     "from": "OUTC",
+     "to": "HOST"
+    }
+   ]
+  },
+  {
+   "id": "R6",
+   "name": "Configuration",
+   "path": [
+    "CPU",
+    "CSR",
+    "SEQ"
+   ],
+   "spans": [
+    {
+     "sm": "SM-14",
+     "from": "CPU",
+     "to": "CSR"
+    },
+    {
+     "sm": "SM-18",
+     "from": "CSR",
+     "to": "SEQ"
+    }
+   ]
+  }
+ ],
+ "fmeda": [
+  {
+   "id": "FM-001",
+   "block": "GLUE",
+   "type": "permanent",
+   "subpart": "u_sel",
+   "mode": "level or event of the selected context wrong",
+   "share": 1,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "wrong status",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-002",
+   "block": "RST",
+   "type": "permanent",
+   "subpart": "synchronizers",
+   "mode": "reset stuck active",
+   "share": 0.5,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-13"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-13"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "IP stays in reset",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-003",
+   "block": "RST",
+   "type": "permanent",
+   "subpart": "synchronizers",
+   "mode": "reset never active",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-13"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-13"
+    }
+   ],
+   "local_effect": "undefined start state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-004",
+   "block": "RST",
+   "type": "transient",
+   "subpart": "synchronizers",
+   "mode": "unintended reset",
+   "share": 1,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-13"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-13"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "message and state lost",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-005",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "control and length fields",
+   "mode": "wrong algorithm, length or mode",
+   "share": 0.08,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-14"
+    },
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    },
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "local_effect": "wrong setting for both sequencers",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-006",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "APB address, data, decode",
+   "mode": "write reaches a wrong value or register",
+   "share": 0.3,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-14"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ],
+   "local_effect": "wrong setting",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-007",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "command and DMA fields",
+   "mode": "command lost",
+   "share": 0.1,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "no start or no end",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-008",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "status and interrupt fields",
+   "mode": "done or status wrong",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "software waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-009",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "sha_sec, sha_ftst",
+   "mode": "self-test or option not selectable",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    },
+    {
+     "sm": "SM-14"
+    }
+   ],
+   "local_effect": "self-test does not work",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-010",
+   "block": "CSR",
+   "type": "permanent",
+   "subpart": "seed registers and their decode",
+   "mode": "seed bit wrong",
+   "share": 0.32,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "the seed is used only by the masked core, which is not built (PARA_MASK = 0)",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-011",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "control and length fields",
+   "mode": "wrong algorithm, length or mode",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-14"
+    },
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    },
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "local_effect": "wrong setting for both sequencers",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-012",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "APB address, data, strobe",
+   "mode": "write with a wrong value",
+   "share": 0.17,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0.9,
+   "f_safe_basis": "the capture registers matter only in the cycle of a configuration write; 10 % is assumed",
+   "sm_rf": [
+    {
+     "sm": "SM-14"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-14"
+    }
+   ],
+   "local_effect": "wrong setting",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-013",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "command and DMA fields",
+   "mode": "command lost",
+   "share": 0.06,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "no start or no end",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-014",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "status and interrupt fields",
+   "mode": "done or status wrong",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "software waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-015",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "sha_sec, sha_ftst",
+   "mode": "option bit flips",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "detection does not depend on sha_sec (PARA_FAULT_ON = 1); a self-test bit raises the fault itself",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-016",
+   "block": "CSR",
+   "type": "transient",
+   "subpart": "seed registers",
+   "mode": "seed bit wrong",
+   "share": 0.52,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "the seed is used only by the masked core, which is not built (PARA_MASK = 0)",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-017",
+   "block": "AXI",
+   "type": "permanent",
+   "subpart": "write and read data path",
+   "mode": "data bit wrong",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "wrong message or digest word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-018",
+   "block": "AXI",
+   "type": "permanent",
+   "subpart": "beat control, context",
+   "mode": "beat lost, repeated or from a wrong window",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-019",
+   "block": "AXI",
+   "type": "permanent",
+   "subpart": "state machines",
+   "mode": "handshake stops",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "bus waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-020",
+   "block": "AXI",
+   "type": "permanent",
+   "subpart": "gate and SLVERR multiplexer",
+   "mode": "faulty word is not blocked",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "reaction lost",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-021",
+   "block": "AXI",
+   "type": "permanent",
+   "subpart": "error record",
+   "mode": "record wrong",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "the record is diagnostic information only",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-022",
+   "block": "AXI",
+   "type": "transient",
+   "subpart": "held read beat",
+   "mode": "digest bit wrong",
+   "share": 0.31,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0.5,
+   "f_safe_basis": "the register is used only while the manager is not ready; 50 % is assumed",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "wrong digest word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-023",
+   "block": "AXI",
+   "type": "transient",
+   "subpart": "beat control, context",
+   "mode": "beat lost, repeated or from a wrong window",
+   "share": 0.07,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-024",
+   "block": "AXI",
+   "type": "transient",
+   "subpart": "state machines",
+   "mode": "handshake stops",
+   "share": 0.07,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-17"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    },
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "bus waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-025",
+   "block": "AXI",
+   "type": "transient",
+   "subpart": "error record and its addresses",
+   "mode": "record wrong",
+   "share": 0.55,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "the record is diagnostic information only",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-026",
+   "block": "INC",
+   "type": "permanent",
+   "subpart": "pointers, level, clear",
+   "mode": "word lost, repeated or from a wrong row",
+   "share": 0.6,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-027",
+   "block": "INC",
+   "type": "permanent",
+   "subpart": "full and empty flags",
+   "mode": "flag stuck, no transfer",
+   "share": 0.2,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "FIFO blocked",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-028",
+   "block": "INC",
+   "type": "permanent",
+   "subpart": "pop data multiplexer",
+   "mode": "data bit wrong",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-029",
+   "block": "INC",
+   "type": "permanent",
+   "subpart": "check of the popped word",
+   "mode": "error is not reported",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "check is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-030",
+   "block": "INC",
+   "type": "permanent",
+   "subpart": "check of the popped word",
+   "mode": "false error",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-031",
+   "block": "INC",
+   "type": "transient",
+   "subpart": "pointers, level, clear",
+   "mode": "word lost, repeated or from a wrong row",
+   "share": 0.6,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-032",
+   "block": "INC",
+   "type": "transient",
+   "subpart": "order counters",
+   "mode": "order number wrong",
+   "share": 0.25,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-033",
+   "block": "INC",
+   "type": "transient",
+   "subpart": "clear state machine",
+   "mode": "FIFO stays blocked",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "FIFO blocked",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-034",
+   "block": "INM",
+   "type": "permanent",
+   "subpart": "storage",
+   "mode": "data bit wrong",
+   "share": 0.59,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-035",
+   "block": "INM",
+   "type": "permanent",
+   "subpart": "write and read select",
+   "mode": "wrong row",
+   "share": 0.23,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "a valid but wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-036",
+   "block": "INM",
+   "type": "permanent",
+   "subpart": "check bits",
+   "mode": "check bit wrong",
+   "share": 0.18,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-037",
+   "block": "INM",
+   "type": "transient",
+   "subpart": "storage, read register",
+   "mode": "data bit wrong",
+   "share": 0.82,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-038",
+   "block": "INM",
+   "type": "transient",
+   "subpart": "check bits",
+   "mode": "check bit wrong",
+   "share": 0.18,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-039",
+   "block": "OUTC",
+   "type": "permanent",
+   "subpart": "pointers, level, clear",
+   "mode": "word lost, repeated or from a wrong row",
+   "share": 0.6,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-040",
+   "block": "OUTC",
+   "type": "permanent",
+   "subpart": "full and empty flags",
+   "mode": "flag stuck, no transfer",
+   "share": 0.2,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "FIFO blocked",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-041",
+   "block": "OUTC",
+   "type": "permanent",
+   "subpart": "pop data multiplexer",
+   "mode": "data bit wrong",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-042",
+   "block": "OUTC",
+   "type": "permanent",
+   "subpart": "check of the popped word",
+   "mode": "error is not reported",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "check is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-043",
+   "block": "OUTC",
+   "type": "permanent",
+   "subpart": "check of the popped word",
+   "mode": "false error",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-044",
+   "block": "OUTC",
+   "type": "transient",
+   "subpart": "pointers, level, clear",
+   "mode": "word lost, repeated or from a wrong row",
+   "share": 0.6,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    },
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "wrong word order",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-045",
+   "block": "OUTC",
+   "type": "transient",
+   "subpart": "order counters",
+   "mode": "order number wrong",
+   "share": 0.25,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-046",
+   "block": "OUTC",
+   "type": "transient",
+   "subpart": "clear state machine",
+   "mode": "FIFO stays blocked",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "FIFO blocked",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-047",
+   "block": "OUTM",
+   "type": "permanent",
+   "subpart": "storage",
+   "mode": "data bit wrong",
+   "share": 0.59,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-048",
+   "block": "OUTM",
+   "type": "permanent",
+   "subpart": "write and read select",
+   "mode": "wrong row",
+   "share": 0.23,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "a valid but wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-049",
+   "block": "OUTM",
+   "type": "permanent",
+   "subpart": "check bits",
+   "mode": "check bit wrong",
+   "share": 0.18,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-050",
+   "block": "OUTM",
+   "type": "transient",
+   "subpart": "storage, read register",
+   "mode": "data bit wrong",
+   "share": 0.82,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-06",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-06"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong word",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-051",
+   "block": "OUTM",
+   "type": "transient",
+   "subpart": "check bits",
+   "mode": "check bit wrong",
+   "share": 0.18,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-052",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "assembly buffer, prefetch slot",
+   "mode": "block bit wrong",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04"
+    }
+   ],
+   "local_effect": "wrong block",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-053",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "padding",
+   "mode": "wrong padding or length",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "wrong last block",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-054",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "initial value, state multiplexer",
+   "mode": "wrong state",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-055",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "context table, control",
+   "mode": "wrong step or context",
+   "share": 0.12,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "wrong message",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-056",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "state machines",
+   "mode": "sequence stops",
+   "share": 0.05,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "no result",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-057",
+   "block": "SEQ",
+   "type": "permanent",
+   "subpart": "parity generation and check",
+   "mode": "error is not reported",
+   "share": 0.03,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "parity check is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-058",
+   "block": "SEQ",
+   "type": "transient",
+   "subpart": "assembly buffer, prefetch slot",
+   "mode": "block bit wrong",
+   "share": 0.89,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04"
+    }
+   ],
+   "local_effect": "wrong block",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-059",
+   "block": "SEQ",
+   "type": "transient",
+   "subpart": "context table",
+   "mode": "wrong length, algorithm or state",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-04"
+    }
+   ],
+   "local_effect": "wrong message",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-060",
+   "block": "SEQ",
+   "type": "transient",
+   "subpart": "item control",
+   "mode": "wrong step or context",
+   "share": 0.05,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "wrong message",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-061",
+   "block": "SEQ",
+   "type": "transient",
+   "subpart": "state machines",
+   "mode": "sequence stops",
+   "share": 0.01,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "no result",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-062",
+   "block": "C256",
+   "type": "permanent",
+   "subpart": "round logic, message schedule",
+   "mode": "wrong result",
+   "share": 0.75,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-063",
+   "block": "C256",
+   "type": "permanent",
+   "subpart": "working registers",
+   "mode": "register bit wrong",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-064",
+   "block": "C256",
+   "type": "permanent",
+   "subpart": "round counter, control",
+   "mode": "wrong number of rounds, no done",
+   "share": 0.05,
+   "goals": [
+    "SG-01",
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "wrong or missing result",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-065",
+   "block": "C256",
+   "type": "transient",
+   "subpart": "working registers",
+   "mode": "register bit wrong",
+   "share": 0.95,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-066",
+   "block": "C256",
+   "type": "transient",
+   "subpart": "round counter, control",
+   "mode": "wrong number of rounds, no done",
+   "share": 0.05,
+   "goals": [
+    "SG-01",
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "local_effect": "wrong or missing result",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-067",
+   "block": "C512",
+   "type": "permanent",
+   "subpart": "round logic, message schedule",
+   "mode": "wrong result",
+   "share": 0.75,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-068",
+   "block": "C512",
+   "type": "permanent",
+   "subpart": "working registers",
+   "mode": "register bit wrong",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-069",
+   "block": "C512",
+   "type": "permanent",
+   "subpart": "round counter, control",
+   "mode": "wrong number of rounds, no done",
+   "share": 0.05,
+   "goals": [
+    "SG-01",
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "wrong or missing result",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-070",
+   "block": "C512",
+   "type": "transient",
+   "subpart": "working registers",
+   "mode": "register bit wrong",
+   "share": 0.95,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-03"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-071",
+   "block": "C512",
+   "type": "transient",
+   "subpart": "round counter, control",
+   "mode": "wrong number of rounds, no done",
+   "share": 0.05,
+   "goals": [
+    "SG-01",
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    },
+    {
+     "sm": "SM-07"
+    }
+   ],
+   "local_effect": "wrong or missing result",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-072",
+   "block": "CTX",
+   "type": "permanent",
+   "subpart": "state storage, read path",
+   "mode": "state bit wrong",
+   "share": 0.7,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-05"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-05"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-073",
+   "block": "CTX",
+   "type": "permanent",
+   "subpart": "write multiplexer",
+   "mode": "state bit wrong",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-05"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-05"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-074",
+   "block": "CTX",
+   "type": "permanent",
+   "subpart": "parity generation and check",
+   "mode": "error is not reported",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "parity check is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-075",
+   "block": "CTX",
+   "type": "transient",
+   "subpart": "state storage",
+   "mode": "state bit wrong",
+   "share": 0.82,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-05",
+     "dc": 0.9,
+     "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-05"
+    },
+    {
+     "sm": "SM-19"
+    }
+   ],
+   "local_effect": "wrong state",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-076",
+   "block": "CTX",
+   "type": "transient",
+   "subpart": "check bits",
+   "mode": "check bit wrong",
+   "share": 0.18,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-077",
+   "block": "OUTP",
+   "type": "permanent",
+   "subpart": "word selection",
+   "mode": "wrong digest word",
+   "share": 0.9,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "local_effect": "wrong word gets valid parity",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-078",
+   "block": "OUTP",
+   "type": "permanent",
+   "subpart": "offset, finish flag",
+   "mode": "digest push stops",
+   "share": 0.1,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-15"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "digest incomplete",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-079",
+   "block": "OUTP",
+   "type": "transient",
+   "subpart": "word offset",
+   "mode": "word skipped or repeated",
+   "share": 0.8,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "local_effect": "wrong digest",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-080",
+   "block": "OUTP",
+   "type": "transient",
+   "subpart": "finish flag, pointer",
+   "mode": "digest push stops",
+   "share": 0.2,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-15"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    },
+    {
+     "sm": "SM-11"
+    },
+    {
+     "sm": "SM-20"
+    }
+   ],
+   "local_effect": "digest incomplete",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-081",
+   "block": "DMA",
+   "type": "permanent",
+   "subpart": "request logic",
+   "mode": "request lost",
+   "share": 0.75,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "DMA waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-082",
+   "block": "DMA",
+   "type": "permanent",
+   "subpart": "padding flag, valid word count",
+   "mode": "zero word returned as OKAY",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "padding taken as digest",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-083",
+   "block": "DMA",
+   "type": "permanent",
+   "subpart": "burst timer",
+   "mode": "burst too early or too late",
+   "share": 0.15,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "a wrong burst time changes only the performance",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-084",
+   "block": "DMA",
+   "type": "transient",
+   "subpart": "request logic, counters",
+   "mode": "request lost",
+   "share": 0.72,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "DMA waits",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-085",
+   "block": "DMA",
+   "type": "transient",
+   "subpart": "padding flag, valid word count",
+   "mode": "zero word returned as OKAY",
+   "share": 0.08,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "padding taken as digest",
+   "goal_effect": "wrong digest without indication"
+  },
+  {
+   "id": "FM-086",
+   "block": "DMA",
+   "type": "transient",
+   "subpart": "burst timer",
+   "mode": "burst too early or too late",
+   "share": 0.2,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "a wrong burst time changes only the performance",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-087",
+   "block": "IRQ",
+   "type": "permanent",
+   "subpart": "event and interrupt logic",
+   "mode": "event lost",
+   "share": 0.5,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "software is not told",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-088",
+   "block": "IRQ",
+   "type": "permanent",
+   "subpart": "alarm flag",
+   "mode": "alarm does not come",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "alarm lost; SLVERR and lock stay",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-089",
+   "block": "IRQ",
+   "type": "permanent",
+   "subpart": "event and interrupt logic",
+   "mode": "false interrupt",
+   "share": 0.4,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "software reads the status and finds no digest",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-090",
+   "block": "IRQ",
+   "type": "transient",
+   "subpart": "pending events",
+   "mode": "event lost",
+   "share": 0.35,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "single",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "sm_latent": [
+    {
+     "sm": "SM-11"
+    }
+   ],
+   "local_effect": "software is not told",
+   "goal_effect": "result missing or late"
+  },
+  {
+   "id": "FM-091",
+   "block": "IRQ",
+   "type": "transient",
+   "subpart": "alarm flag",
+   "mode": "alarm cleared",
+   "share": 0.02,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    }
+   ],
+   "local_effect": "alarm lost; SLVERR and lock stay",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-092",
+   "block": "IRQ",
+   "type": "transient",
+   "subpart": "injection and edge registers",
+   "mode": "false interrupt",
+   "share": 0.63,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "software reads the status and finds no digest",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-093",
+   "block": "SEQB",
+   "type": "permanent",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-094",
+   "block": "SEQB",
+   "type": "transient",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-02"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-095",
+   "block": "SIG",
+   "type": "permanent",
+   "subpart": "compare vector",
+   "mode": "one compared bit is blind",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind for this bit",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-096",
+   "block": "SIG",
+   "type": "permanent",
+   "subpart": "compare vector",
+   "mode": "false difference",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-097",
+   "block": "C256B",
+   "type": "permanent",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-098",
+   "block": "C256B",
+   "type": "transient",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-099",
+   "block": "C512B",
+   "type": "permanent",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-100",
+   "block": "C512B",
+   "type": "transient",
+   "subpart": "copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-01"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-101",
+   "block": "FLT",
+   "type": "permanent",
+   "subpart": "compares, enables",
+   "mode": "difference is not reported",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-102",
+   "block": "FLT",
+   "type": "permanent",
+   "subpart": "lock, gate, alarm",
+   "mode": "reaction does not come",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "reaction is lost",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-103",
+   "block": "FLT",
+   "type": "permanent",
+   "subpart": "compares, reaction",
+   "mode": "false fault",
+   "share": 0.4,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-104",
+   "block": "FLT",
+   "type": "transient",
+   "subpart": "stored first result, flags",
+   "mode": "one compare or flag wrong",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-09"
+    },
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "reaction lost for one event",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-105",
+   "block": "FLT",
+   "type": "transient",
+   "subpart": "stored first result, flags",
+   "mode": "false fault or unused value",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-106",
+   "block": "FLTB",
+   "type": "permanent",
+   "subpart": "compares, enables",
+   "mode": "difference is not reported",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-107",
+   "block": "FLTB",
+   "type": "permanent",
+   "subpart": "lock, gate, alarm",
+   "mode": "reaction does not come",
+   "share": 0.1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "reaction is lost",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-108",
+   "block": "FLTB",
+   "type": "permanent",
+   "subpart": "compares, reaction",
+   "mode": "false fault",
+   "share": 0.4,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-109",
+   "block": "FLTB",
+   "type": "transient",
+   "subpart": "stored first result, flags",
+   "mode": "one compare or flag wrong",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "reaction lost for one event",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-110",
+   "block": "FLTB",
+   "type": "transient",
+   "subpart": "stored first result, flags",
+   "mode": "false fault or unused value",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-111",
+   "block": "OUTPB",
+   "type": "permanent",
+   "subpart": "second output unit",
+   "mode": "copy gives a wrong value",
+   "share": 0.8,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-112",
+   "block": "OUTPB",
+   "type": "permanent",
+   "subpart": "compare",
+   "mode": "difference is not reported",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-113",
+   "block": "OUTPB",
+   "type": "transient",
+   "subpart": "second output unit",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-15"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-114",
+   "block": "AXIB",
+   "type": "permanent",
+   "subpart": "second subordinate",
+   "mode": "copy gives a wrong value",
+   "share": 0.8,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-115",
+   "block": "AXIB",
+   "type": "permanent",
+   "subpart": "compare",
+   "mode": "difference is not reported",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-116",
+   "block": "AXIB",
+   "type": "transient",
+   "subpart": "second subordinate",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-17"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-117",
+   "block": "FCHK",
+   "type": "permanent",
+   "subpart": "second pointers",
+   "mode": "copy gives a wrong value",
+   "share": 0.8,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-118",
+   "block": "FCHK",
+   "type": "permanent",
+   "subpart": "compare",
+   "mode": "difference is not reported",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-119",
+   "block": "FCHK",
+   "type": "transient",
+   "subpart": "second pointers",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-16"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-120",
+   "block": "EDC",
+   "type": "permanent",
+   "subpart": "code generation",
+   "mode": "error is not reported",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "check is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-121",
+   "block": "EDC",
+   "type": "permanent",
+   "subpart": "code generation",
+   "mode": "false error",
+   "share": 0.5,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-122",
+   "block": "CSRB",
+   "type": "permanent",
+   "subpart": "register copy",
+   "mode": "copy gives a wrong value",
+   "share": 0.8,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-123",
+   "block": "CSRB",
+   "type": "permanent",
+   "subpart": "compare",
+   "mode": "difference is not reported",
+   "share": 0.2,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "compare is blind",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-124",
+   "block": "CSRB",
+   "type": "transient",
+   "subpart": "register copy",
+   "mode": "copy gives a wrong value",
+   "share": 1,
+   "goals": [
+    "SG-01"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-18"
+    }
+   ],
+   "local_effect": "the compare reports it at once",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-125",
+   "block": "WDG",
+   "type": "permanent",
+   "subpart": "counter",
+   "mode": "timeout is not reported",
+   "share": 0.7,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "watchdog is dead",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-126",
+   "block": "WDG",
+   "type": "permanent",
+   "subpart": "counter",
+   "mode": "timeout too early",
+   "share": 0.3,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  },
+  {
+   "id": "FM-127",
+   "block": "WDG",
+   "type": "transient",
+   "subpart": "counter",
+   "mode": "timeout later",
+   "share": 0.5,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 0,
+   "f_safe_basis": "",
+   "sm_rf": [],
+   "sm_latent": [
+    {
+     "sm": "SM-10"
+    }
+   ],
+   "local_effect": "one timeout is late",
+   "goal_effect": "none alone; the protection is weaker"
+  },
+  {
+   "id": "FM-128",
+   "block": "WDG",
+   "type": "transient",
+   "subpart": "counter",
+   "mode": "timeout too early",
+   "share": 0.5,
+   "goals": [
+    "SG-02"
+   ],
+   "violation": "multiple",
+   "f_safe": 1,
+   "f_safe_basis": "raises the fault although there is none; the digest is blocked",
+   "sm_rf": [],
+   "sm_latent": [],
+   "local_effect": "no wrong digest",
+   "goal_effect": "none: false alarm or unused"
+  }
+ ],
+ "fault_injection": [
+  {
+   "id": "FI-01",
+   "target": "u_core256, u_core512",
+   "fault_model": "bit flip and stuck-at",
+   "sm": "SM-01",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-02",
+   "target": "u_seq",
+   "fault_model": "bit flip and stuck-at",
+   "sm": "SM-02",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-03",
+   "target": "cores, build without duplicate",
+   "fault_model": "one and two bit flips",
+   "sm": "SM-03",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-04",
+   "target": "u_seq buffers, build without duplicate",
+   "fault_model": "one and two bit flips",
+   "sm": "SM-04",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-05",
+   "target": "u_ctxmem",
+   "fault_model": "one to four bit flips, lost write",
+   "sm": "SM-19",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-06",
+   "target": "u_in_fifo, u_out_fifo storage and pointers",
+   "fault_model": "one to four bit flips, pointer upset",
+   "sm": "SM-19",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  },
+  {
+   "id": "FI-07",
+   "target": "u_fault, u_fault_b",
+   "fault_model": "stuck-at in the compares",
+   "sm": "SM-10",
+   "criterion": "fault event within the detection time and measured coverage not below the FMEDA value"
+  }
+ ],
+ "configs": [
+  {
+   "id": "CFG-0",
+   "name": "No mechanism",
+   "mechanisms": [],
+   "note": "reference point"
+  },
+  {
+   "id": "CFG-1",
+   "name": "PARA_ASIL_TARGET = 0, all options",
+   "mechanisms": [
+    "SM-01",
+    "SM-02",
+    "SM-03",
+    "SM-04",
+    "SM-08",
+    "SM-09",
+    "SM-10",
+    "SM-05",
+    "SM-06",
+    "SM-07",
+    "SM-11",
+    "SM-12",
+    "SM-13",
+    "SM-14"
+   ],
+   "note": "reference: the safety build before this change, recompute used"
+  },
+  {
+   "id": "CFG-2",
+   "name": "As built, PARA_ASIL_TARGET = 1",
+   "mechanisms": [
+    "SM-01",
+    "SM-02",
+    "SM-03",
+    "SM-04",
+    "SM-08",
+    "SM-09",
+    "SM-10",
+    "SM-19",
+    "SM-11",
+    "SM-12",
+    "SM-13",
+    "SM-14"
+   ],
+   "note": "recompute not used",
+   "as_built": true
+  },
+  {
+   "id": "CFG-3",
+   "name": "As built with recompute",
+   "mechanisms": [
+    "SM-01",
+    "SM-02",
+    "SM-03",
+    "SM-04",
+    "SM-08",
+    "SM-09",
+    "SM-10",
+    "SM-19",
+    "SM-07",
+    "SM-11",
+    "SM-12",
+    "SM-13",
+    "SM-14"
+   ],
+   "note": "also PARA_FAULT_REDO = 1 and sha_sec.fredo = 1"
+  },
+  {
+   "id": "CFG-4",
+   "name": "Further mechanisms",
+   "mechanisms": [
+    "SM-01",
+    "SM-02",
+    "SM-03",
+    "SM-04",
+    "SM-08",
+    "SM-09",
+    "SM-10",
+    "SM-19",
+    "SM-11",
+    "SM-12",
+    "SM-13",
+    "SM-14",
+    "SM-18",
+    "SM-20"
+   ],
+   "note": "register copy and watchdog, not in the RTL"
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "REC-01",
+   "priority": "could",
+   "finding": "The digest word selection exists once (m_vlsit_sha_outp.sv); parity is removed before it and added after it, so a wrong word gets a valid parity bit.",
+   "change": "Add a second output unit and compare word, context, push and done. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it.",
+   "mechanisms": [
+    "SM-15"
+   ],
+   "blocks": [
+    "OUTP"
+   ],
+   "alternative": "carry the lane parity of the context memory through the selection (byte-swapped words need byte parity)",
+   "verification": "fault injection in u_outp",
+   "status": "proposed"
+  },
+  {
+   "id": "REC-02",
+   "priority": "could",
+   "finding": "FIFO pointers and levels exist once and the parity does not contain the address; a lost or repeated word reaches both sequencers.",
+   "change": "Add compared copies of pointers, level and clear control of both FIFOs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it.",
+   "mechanisms": [
+    "SM-16"
+   ],
+   "blocks": [
+    "INC",
+    "OUTC"
+   ],
+   "alternative": "sequence bit stored with each word",
+   "verification": "fault injection in the FIFO control",
+   "status": "proposed"
+  },
+  {
+   "id": "REC-03",
+   "priority": "could",
+   "finding": "The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:435).",
+   "change": "Duplicate the subordinate and compare its outputs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it.",
+   "mechanisms": [
+    "SM-17"
+   ],
+   "blocks": [
+    "AXI"
+   ],
+   "alternative": "end-to-end code on WDATA and RDATA; needs new bus signals",
+   "verification": "fault injection in u_axi_sub",
+   "status": "proposed"
+  },
+  {
+   "id": "REC-04",
+   "priority": "should",
+   "finding": "Algorithm, tail length and mode are single flops read by both sequencers, so both agree on a wrong value.",
+   "change": "Add a compared copy of the safety-relevant fields.",
+   "mechanisms": [
+    "SM-18"
+   ],
+   "blocks": [
+    "CSR"
+   ],
+   "alternative": "software read-back only (SM-14)",
+   "verification": "fault injection in the registers",
+   "status": "proposed"
+  },
+  {
+   "id": "REC-05",
+   "priority": "should",
+   "finding": "(Implemented in this RTL.) One parity bit for each 32 bits misses every even number of wrong bits and a wrong address.",
+   "change": "Use an error detecting code with the address for ASIL D.",
+   "mechanisms": [
+    "SM-19"
+   ],
+   "blocks": [
+    "INM",
+    "OUTM",
+    "CTX"
+   ],
+   "alternative": "one parity bit for each byte",
+   "verification": "fault injection with one and two flips",
+   "status": "done"
+  },
+  {
+   "id": "REC-06",
+   "priority": "could",
+   "finding": "A digest that never comes raises no fault inside the IP.",
+   "change": "Add a watchdog on progress.",
+   "mechanisms": [
+    "SM-20"
+   ],
+   "blocks": [
+    "SEQ"
+   ],
+   "alternative": "software timeout only (SM-11)",
+   "verification": "simulation with a stopped state machine",
+   "status": "proposed"
+  },
+  {
+   "id": "REC-07",
+   "priority": "should",
+   "finding": "(Implemented in this RTL.) The soft reset acknowledge of the first sequencer alone cleared and masked both fault logics and the alarm flag, although the sequencers are compared.",
+   "change": "Connect the second fault logic to the soft reset acknowledge of the second sequencer, and clear the alarm flag only when both agree.",
+   "mechanisms": [
+    "SM-09"
+   ],
+   "blocks": [
+    "FLT",
+    "FLTB",
+    "IRQ"
+   ],
+   "alternative": "do not mask the sequencer compare with the soft reset",
+   "verification": "force o_ack_srst of u_seq to 1 and expect the alarm",
+   "status": "done"
+  },
+  {
+   "id": "REC-08",
+   "priority": "should",
+   "finding": "The self-test inverts one bit of each checker; the other bits of the wide compares are not tested.",
+   "change": "Add a position field to sha_ftst and step through the compare groups.",
+   "mechanisms": [
+    "SM-01",
+    "SM-02"
+   ],
+   "blocks": [
+    "FLT",
+    "FLTB"
+   ],
+   "alternative": "logic built-in self-test at power-up",
+   "verification": "one mutant for each compare group",
+   "status": "proposed",
+   "injection_for": [
+    "SM-01",
+    "SM-02"
+   ]
+  },
+  {
+   "id": "REC-09",
+   "priority": "should",
+   "finding": "The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:264).",
+   "change": "Duplicate the padding flag and the beat counter behind it and compare them.",
+   "mechanisms": [],
+   "blocks": [
+    "DMA"
+   ],
+   "alternative": "build without DMA (PARA_DMA = 0), or software compares the number of valid words with the digest length",
+   "verification": "fault injection in reg_pad and reg_left",
+   "status": "proposed"
+  }
+ ],
+ "rtl_candidates": {
+  "SC-001": "SM-19",
+  "SC-002": "SM-08",
+  "SC-003": "SM-02",
+  "SC-004": "none: status and enable fields of sha_sec",
+  "SC-005": "SM-10 through sha_ftst; sha_irq_inj only sets the interrupt bit and is no mechanism",
+  "SC-006": "none: DMA burst timer, no safety timeout",
+  "SC-007": "none: sigma functions of SHA-2",
+  "SC-008": "SM-03",
+  "SC-009": "none: sigma functions of SHA-2",
+  "SC-010": "SM-03",
+  "SC-011": "none: level check, built at level 2 only",
+  "SC-012": "SM-19",
+  "SC-013": "none: parity is built at level 0 only; SM-19 replaces it",
+  "SC-014": "SM-19",
+  "SC-015": "SM-19",
+  "SC-016": "none: parity is built at level 0 only; SM-19 replaces it",
+  "SC-017": "none: burst timer, no safety timeout",
+  "SC-018": "SM-19",
+  "SC-019": "SM-08",
+  "SC-020": "SM-06 to SM-03: parity flags are collected here",
+  "SC-021": "SM-08",
+  "SC-022": "SM-08",
+  "SC-023": "none: sets the interrupt bit only",
+  "SC-024": "SM-04",
+  "SC-025": "SM-04",
+  "SC-026": "SM-08",
+  "SC-027": "none: elaboration checks of the parameters",
+  "SC-028": "SM-01",
+  "SC-029": "SM-02",
+  "SC-030": "none: interrupt test bits; the detector test is SM-10",
+  "SC-031": "SM-01",
+  "SC-032": "SM-04",
+  "SC-033": "none: DMA burst timer",
+  "SC-034": "SM-08"
+ },
+ "rtl_findings": {
+  "RF-001": "SM-19",
+  "RF-002": "SM-19",
+  "RF-003": "none: parity is not used in the duplicate; the compare covers it",
+  "RF-004": "none: parity is not used in the duplicate; the compare covers it",
+  "RF-005": "none: parity is not used in the duplicate; the compare covers it",
+  "RF-006": "SM-19",
+  "RF-007": "SM-02: the vector is tested by sha_ftst bits 2 and 3 inside the fault logic"
+ },
+ "dfa": [
+  {
+   "id": "DFI-01",
+   "initiator": "Common clock",
+   "elements": "u_seq/u_seq_b, cores, u_fault/u_fault_b",
+   "coupling": "same clock, no delay between the copies",
+   "measure": "clock monitor outside (AOU-03)",
+   "residual": "a glitch hits both copies in the same way"
+  },
+  {
+   "id": "DFI-02",
+   "initiator": "Common reset",
+   "elements": "both copies",
+   "coupling": "one reset synchronizer (user decision, DEC-048)",
+   "measure": "reset monitor outside (AOU-03)",
+   "residual": "accepted by the user"
+  },
+  {
+   "id": "DFI-03",
+   "initiator": "Common soft reset",
+   "elements": "u_fault, u_fault_b, alarm flag",
+   "coupling": "each copy takes the acknowledge of its own sequencer; the alarm clears only when both agree",
+   "measure": "DEC-049, TEST-032",
+   "residual": "a wrong soft reset command from the register block hits both"
+  },
+  {
+   "id": "DFI-04",
+   "initiator": "Common input",
+   "elements": "u_seq, u_seq_b",
+   "coupling": "register fields, FIFO word, state word",
+   "measure": "SM-19 for the words; REC-04 for the registers",
+   "residual": "open for the registers"
+  },
+  {
+   "id": "DFI-05",
+   "initiator": "Merging and placement",
+   "elements": "all duplicates",
+   "coupling": "synthesis or layout",
+   "measure": "no merge, distance between the copies (AOU-06)",
+   "residual": "to be shown on the netlist"
+  }
+ ],
+ "fault_reaction": {
+  "collector": "u_fault, u_fault_b",
+  "reaction": "register the fault, lock, block the digest, set the alarm. SM-11 to SM-14 are collected by software or the system fault manager, not by this block",
+  "output": "o_alarm, sha_irq_raw.flt, SLVERR"
+ },
+ "open_issues": [
+  {
+   "id": "OI-01",
+   "text": "All failure rates are assumptions.",
+   "owner": "foundry contact",
+   "impact": "absolute failure rates are not usable for sign-off"
+  },
+  {
+   "id": "OI-02",
+   "text": "The scan covers SHA-2 with one context; Keccak, masking and several contexts are not analysed.",
+   "owner": "user",
+   "impact": "those builds need their own scan"
+  }
+ ],
+ "sections": {
+  "summary_vi": "**Mức mục tiêu ASIL B, RTL với `PARA_ASIL_TARGET` = 1. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng, độ bao phủ và kích thước khối là giả định.**\n\n- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 97.4 %, SPFM transient 99.0 %, LFM 95.7 %, PMHF 0.132 FIT.\n- Cơ chế mới đã có trong RTL: mã phát hiện lỗi (SM-19). REC-07 đã sửa: mỗi khối giám sát lỗi dùng tín hiệu soft reset của sequencer riêng.\n- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **ĐẠT**. SPFM permanent 94.1 %, SPFM transient 97.6 %, LFM 95.9 %, PMHF 0.297 FIT.\n- Để so sánh, bản an toàn trước thay đổi này (`PARA_ASIL_TARGET` = 0, bật mọi tùy chọn): **KHÔNG ĐẠT**. SPFM permanent 88.1 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.557 FIT.\n- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu chỉ đạt 90 %, kết quả là **ĐẠT** (SPFM permanent 93.4 %). Cần fault injection để xác nhận.\n- Chỉ phân tích bản SHA-2 với một context. Keccak/SHA-3 và masking chưa được phân tích.",
+  "scope": "The element is the hash accelerator with `PARA_ASIL_TARGET` = 1, all SHA-2 algorithms and one context. SHA-3, SHAKE, masking and more than one context are not built in this configuration and are not analysed (OI-02). Security properties are not part of this analysis.\n\nBlock sizes are estimates from the RTL text, not synthesis results of each block. Check of the total: the model has about 381 thousand gate equivalents including the FIFO storage, the FreePDK45 netlist of the same build has 328 thousand (cell area divided by the area of a NAND2 gate), so the model is about 16 % larger. The scan value of the sequencer compare vector (117046 gates) is replaced by a count of its bits (7434), because the scan multiplied the width of the whole vector by its number of terms.",
+  "assumptions": "An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: PASS (estimate), SPFM permanent 94.1 %, SPFM transient 97.6 %, LFM 95.9 %, PMHF 0.297 FIT.",
+  "malfunctions": "Found with the guide words on the hash function, the result transfer and the completion report.",
+  "safety_goals": "The goals are assumed goals of a Safety Element out of Context and were approved for this analysis on 2026-12-26. The target level can be selected with `PARA_ASIL_TARGET`: a second document set exists for ASIL D.",
+  "requirements": "Requirements for mechanisms with the state `absent` describe hardware that this build does not have.",
+  "mechanisms": "SM-05 and SM-06 (parity of the memories) exist in the RTL but are not built at this level; SM-19 replaces them. SM-15 to SM-17 exist only with `PARA_ASIL_TARGET` = 2. SM-18 and SM-20 are not in the RTL. SM-11 to SM-14 belong to software and SoC.\n\nA pointer error of a FIFO is found by the order number in the code (SM-19), not by a copy of the pointers. The simulation moves the read pointer by one word in both directions and finds the fault (TEST-033).\n\nParity counts as 60 % in general. Rows for a single upset of a stored bit use 90 %, because one changed bit is always detected; the rest is kept for upsets of neighbouring bits. Fault injection must confirm this.",
+  "dfa": "The duplicates share clock, reset, registers and the FIFO word. A layout separation of the duplicates is not proven.",
+  "fmeda": "The shares of failure modes follow the flop counts and the logic function of each block. Against version 0.1 three things changed, all because the RTL changed: the check bits are 7 of 39 stored bits instead of 1 of 33; the order counters of a FIFO are a row of their own; a lost or repeated FIFO word is credited to SM-19 as well as to SM-16. The rates and the coverage values are those of version 0.1.",
+  "configs": "As built (CFG-2): PASS (estimate), SPFM permanent 97.4 %, SPFM transient 99.0 %, LFM 95.7 %, PMHF 0.132 FIT. For the IP alone: PASS (estimate), SPFM permanent 94.1 %, SPFM transient 97.6 %, LFM 95.9 %, PMHF 0.297 FIT.\n\nWith recompute (CFG-3): PASS (estimate), SPFM permanent 97.4 %, SPFM transient 99.0 %, LFM 95.7 %, PMHF 0.132 FIT.\n\nReference, the build without a level and with all options (CFG-1): FAIL (estimate), SPFM permanent 88.1 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.557 FIT.\n\nSensitivity: with 90 % instead of 99 % coverage of every compare and of the code the as-built result is PASS (estimate), SPFM permanent 93.4 %, transient 93.7 %.",
+  "verification": "No fault injection campaign was run. The regression passes (85 of 85 suites, 23 of them for the safety levels), with directed faults for each new mechanism (TEST-032 to TEST-037), and 14 of 14 mutants without or with a wrong check are found. These simulations prove the function of the mechanisms in the RTL, not their coverage.",
+  "open_issues": "The foundry failure rates replace the assumed values before any use of the absolute numbers.",
+  "recommendations": "Recommendations with the state `done` are part of this RTL. The others are open; each needs a separate approval."
+ }
+}

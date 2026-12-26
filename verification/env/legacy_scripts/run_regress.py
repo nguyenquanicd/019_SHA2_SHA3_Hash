@@ -97,6 +97,30 @@ SUITES['mask_fault64'] = (suite_cfg(64, ALL, 2, MASK=1, FDUP=1, FPAR=1, FREDO=1,
 # the whole functional set on a PARA_MASK = 1 build (messages without masking use the same core with zero random bits)
 SUITES['main64_mask'] = (suite_cfg(64, ALL, MASK=1), MAIN64_FILES, CL_NO_DMA & ~0x0, [], False)
 
+# the path before the core, the digest words on the bus, detection that is always on, self-test of the checkers (gen_fault.py)
+_ON = dict(FDUP=1, FPAR=1, ALARM=1, FON=1)
+SUITES['fsafe_par64'] = (suite_cfg(64, ALL, FPAR=1, ALARM=1), vf('fsafe_par_dw64.vec'), 0x280, [], False)
+SUITES['fsafe_dup64'] = (suite_cfg(64, ALL, FDUP=1, ALARM=1), vf('fsafe_dup_dw64.vec'), 0x280, [], False)
+SUITES['fsafe_on64'] = (suite_cfg(64, ALL, FREDO=1, **_ON), vf('fsafe_on_dw64.vec'), 0x280, [], False)
+# no false fault: the functional suites on builds with the detection always on end with zero fault events
+SUITES['fsafe_main64'] = (suite_cfg(64, ALL, **_ON), MAIN64_FILES + vf('fsafe_noflt.vec'), CL_NO_DMA, [], False)
+SUITES['fsafe_dma64'] = (suite_cfg(64, ALL, DMA=1, **_ON), SUITES['dma64'][1] + vf('fsafe_noflt.vec'), CL_ALL_NO_OPEN, [], False)
+SUITES['fsafe_dma32'] = (suite_cfg(32, ALL, DMA=1, **_ON), SUITES['dma32'][1] + vf('fsafe_noflt.vec'), 0x20, [], False)
+SUITES['fsafe_ctx16'] = (suite_cfg(64, ALL, 16, **_ON), SUITES['dirctx16'][1] + vf('fsafe_noflt.vec'), CL_NO_DMA, [], False)
+SUITES['fsafe_mask64'] = (suite_cfg(64, ALL, 2, MASK=1, **_ON), SUITES['mask_reg64'][1] + vf('fsafe_noflt.vec'), CL_MASK, [], False)
+SUITES['fsafe_async64'] = (suite_cfg(64, ALL, ASYNC=1, APBH='17.5', **_ON), ASYNC_FILES + vf('fsafe_noflt.vec'), CL_NO_DMA, [], False)
+
+# safety levels (DEC-049 to DEC-054): faults of each level, then the functional suites on level 1 and 2 without a false fault
+SUITES['asil_rec07'] = (suite_cfg(64, ALL, FDUP=1, ALARM=1), vf('asil_rec07_dw64.vec'), 0x280, [], False)
+for _l, _n in ((1, 'b'), (2, 'd')):
+    SUITES['asil_%s64' % _n] = (suite_cfg(64, ALL, ASIL=_l, FREDO=1), vf('asil_%s_dw64.vec' % _n), 0x280, [], False)
+    SUITES['asil_%s32' % _n] = (suite_cfg(32, ALL, ASIL=_l, FREDO=1), vf('asil_%s_dw32.vec' % _n), 0x280, [], False)
+    SUITES['asil_%s_on64' % _n] = (suite_cfg(64, ALL, ASIL=_l, FREDO=1), vf('fsafe_on_dw64.vec', 'fsafe_dup_dw64.vec'), 0x280, [], False)
+    for _s, _f in (('main64', 'main64'), ('main32', 'main32'), ('main128', 'main128'), ('dma64', 'dma64'), ('dma32', 'dma32'),
+                   ('ctx16', 'dirctx16'), ('mask64', 'mask_reg64'), ('async64', 'async_r7_2_seed1')):
+        _c = dict(SUITES[_f][0], ASIL=str(_l))
+        SUITES['asil_%s_%s' % (_n, _s)] = (_c, SUITES[_f][1] + vf('fsafe_noflt.vec'), SUITES[_f][2], SUITES[_f][3], False)
+
 # bug tests of review/vlsit_impl_2026-12-23.md (gen_review.py), each test after its own reset; +FOCUSED: only failures count
 _RA = [1, 3, 9]
 _RVF = ['+FOCUSED']

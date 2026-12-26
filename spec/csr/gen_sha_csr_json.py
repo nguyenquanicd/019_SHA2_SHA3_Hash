@@ -44,6 +44,10 @@ regs.append(R('sha_cap0', '0x000', 'Capability register 0. Reports the algorithm
     F('axiw', '[25:24]', 'ro', '0x1', 'AXI data width code. Width of the AXI4 data bus of the message and digest windows, set by the elaboration parameter.',
       'Read by software to find how many bytes one window beat carries.',
       [('0x0', '32 bits'), ('0x1', '64 bits (reset value)'), ('0x2', '128 bits')], 'code', 'Constant after elaboration.'),
+    F('asil', '[27:26]', 'ro', '0x0', 'Safety level built in. Target Automotive Safety Integrity Level of the fault detection, set by the elaboration parameter.',
+      'Read by software to know which fault detections are built and always on, and which self-test bits have an effect.',
+      [('0x0', 'no level; the fault detections follow their own parameters (reset value)'), ('0x1', 'ASIL B set'), ('0x2', 'ASIL D set')], 'code',
+      'Constant after elaboration. The level is a design target, not a certificate.'),
     F('rev', '[31:28]', 'ro', '0x1', 'Register map revision. Version number of this register description.',
       'Read by software to select the driver for this register layout.', [('0x1', 'first revision (reset value)')], 'none', 'Incremented by each incompatible change of the map.'),
 ]))
@@ -72,6 +76,9 @@ regs.append(R('sha_cap1', '0x004', 'Capability register 1. Reports the round unr
     F('sdsrc', '[30]', 'ro', '0x0', 'Mask seed source. Selects where the random generator of the masked Keccak core gets its seed: the entropy input port or the seed registers.',
       'Read by software to know whether it has to write the seed registers and give the seed command.',
       [('0x0', 'entropy input port (reset value)'), ('0x1', 'seed registers written by software')], 'none', 'Meaningful only when masked Keccak is built.'),
+    F('fon', '[31]', 'ro', '0x0', 'Fault detection always on. Indicates that the built duplicate and parity detections and the gate, lock and alarm responses are active without the security register.',
+      'Read by software to know that the fault, fdup and fpar fields and the response bits 0, 1 and 3 of the security register cannot switch the detection off.',
+      [('0x0', 'selected by the security register (reset value)'), ('0x1', 'always on')], 'none', 'Constant after elaboration; the recompute detection is always selected by software.'),
 ]))
 
 regs.append(R('sha_ctrl', '0x008', 'Control register. Enables the IP and selects the algorithm and the context for the next commands.', [
@@ -141,6 +148,13 @@ regs.append(R('sha_sec', '0x018', 'Security register. Enables state clearing, th
     F('resp', '[19:16]', 'rw', '0x3', 'Fault response select. Bit 0 gates the digest and output words until soft reset; bit 1 locks the IP until soft reset; bit 2 clears all context state; bit 3 raises the alarm output.',
       'Program it while no message runs; the fault event and interrupt are always raised.',
       [('0x0 to 0xF', 'mask of the active responses (reset value 0x3)')], 'mask', 'Bit 3 has an effect only when the alarm output is built.'),
+]))
+regs.append(R('sha_ftst', '0x01C', 'Fault detection self-test register. Lets software prove that every checker of the fault detection still works.', [
+    F('sel', '[17:0]', 'rw', '0x00000', 'Checker select. A checker whose bit is 1 sees one inverted bit, so it reports a fault the next time it compares.',
+      'Set one bit, run a short message, read the fault event, then write zero and give the soft reset command. The soft reset does not change this field.',
+      [('0x00000', 'normal operation (reset value)'),
+       ('0x00001 to 0x3FFFF', 'bit mask: bit 0 core compare A, 1 core compare B, 2 sequencer compare A, 3 sequencer compare B, 4 recompute compare, 5 core parity, 6 context memory check, 7 input FIFO check, 8 output FIFO check, 9 context table parity, 10 assembly buffer parity, 11 prefetch slot parity, 12 digest selection compare A, 13 digest selection compare B, 14 AXI compare A, 15 AXI compare B, 16 input FIFO control, 17 output FIFO control')],
+      'mask', 'A bit has an effect only when its detection is built and selected. Keep zero while real messages are hashed.'),
 ]))
 regs.append(R('sha_seed', '0x020', 'Seed register. Write-only words of the seed of the random generator of the masked Keccak core.', [
     F('wd', '[31:0]', 'wo', '0x0', 'Seed word. One 32-bit word of the seed; reads return zero and the hardware clears the word after the seed command has copied it.',

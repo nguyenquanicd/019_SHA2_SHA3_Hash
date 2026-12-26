@@ -12,7 +12,8 @@
  *                raw value ORed with the new events (hardware set wins over a software clear).
  *                One-bit events are the vector bits 0 ovf, 1 udf, 2 axi, 3 cfg, 4 flt, 5 ent,
  *                6 tmo and 7 len; the context-done event has one bit per context.
- *                Decisions: DEC-014.
+ *                The alarm flag clears only when both sequencers take the soft reset command.
+ *                Decisions: DEC-014, DEC-049.
  */
 `timescale 1ns/1ps
 
@@ -35,6 +36,7 @@ module m_vlsit_sha_irq #(
   input  wire         i_reg_wr_en,
   input  wire  [15:0] i_reg_wr_addr,
   input  wire         i_srst,
+  input  wire         i_srst_b,
 
   // Raw, enable and injection fields of the CSR block
   input  wire  [7:0]  i_raw_one,
@@ -92,11 +94,12 @@ module m_vlsit_sha_irq #(
     o_sts_one   = i_raw_one & i_en_one;
     o_sts_cdone = i_raw_cdone & i_en_cdone;
     o_irq       = (|o_sts_one) | (|o_sts_cdone);
-    w_alarm_nxt = i_srst ? 1'b0 : (reg_alarm | i_alarm_set);
+    w_alarm_nxt = (i_srst & i_srst_b) ? 1'b0 : (reg_alarm | i_alarm_set);
   end
 
   // Injection edge detector and alarm flag: control state, reset to 0. The alarm stays on
-  // until the soft reset command (6.4).
+  // until the soft reset command (6.4), which both sequencers have to take (i_srst and i_srst_b),
+  // so that a stuck acknowledge of one of them does not hide a fault.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_irq
     if (!i_rst_n_core) begin
       reg_inj_one   <= '0;

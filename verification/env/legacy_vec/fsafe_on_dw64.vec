@@ -1,0 +1,1111 @@
+tag F_on_capability_bit
+chka 004 80000000 80000000
+tag F_on_reset_value_core
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+inj 0 10 5
+axiw 0 16 0374aab9afefd1a0 44a365a24e56d477 dae2c1950122de0b f98b9690706c9b97 c6f550f74d0d9b4d 061c2f0cf71e0f8d c5f1e6f7126c6bc6 5adb79f698c30570 7634bc06fbabc0d1 34aa45a9ea8351c1 7f04562faf8f1c59 b43a1cc106516476 b30da6dd80aacc68 3598cb51dcc743a8 06f2652c46b1326a 2bfe79c4214ca789
+axiw 0 9 01d47db4b3740855 cd758a2fd6aa2229 70bfec0594009ea0 9b98016bd478d2eb 8e94ac6de1ff9b73 d34a8bad10548819 5d5e78910a5adb5b fef6243a3af1241d c0c9795b48d8bfb5
+apbw 010 0
+apbw 00c 2
+wait 1500
+chkinj_inc
+tag F_on_reset_value_core_fault_event
+chka 0c0 00100000 00100000
+tag F_on_reset_value_core_locked
+chka 060 00000008 00000008
+chkalarm 1
+tag F_on_reset_value_core_no_digest_word_returned
+rwin 1
+rclr
+axir 0 4
+expr 2
+expz 4
+apbw 00c 8
+wait 30
+tag F_on_reset_value_core_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 16 0374aab9afefd1a0 44a365a24e56d477 dae2c1950122de0b f98b9690706c9b97 c6f550f74d0d9b4d 061c2f0cf71e0f8d c5f1e6f7126c6bc6 5adb79f698c30570 7634bc06fbabc0d1 34aa45a9ea8351c1 7f04562faf8f1c59 b43a1cc106516476 b30da6dd80aacc68 3598cb51dcc743a8 06f2652c46b1326a 2bfe79c4214ca789
+axiw 0 9 01d47db4b3740855 cd758a2fd6aa2229 70bfec0594009ea0 9b98016bd478d2eb 8e94ac6de1ff9b73 d34a8bad10548819 5d5e78910a5adb5b fef6243a3af1241d c0c9795b48d8bfb5
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_on_reset_value_core_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 f08c54620c2aab37 fc236683d5ac1930 123895e29103a018 9f2d3903150031c3
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_on_reset_value_core_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_on_reset_value_slot
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+inj 12 0 77
+axiw 0 16 50171c7e9ed65894 f40e6d81bd472c92 2822c12bd7b10281 200652743a650384 dbb906fba5a5a0fd 9fee2cd4a54c773b 296a2007e3a1073a d559ba71b19d8080 ab29bfbe7dc6a5b8 df148abb2b527aeb 4bfbe0275aa60cb9 03482b0ab0d39a9e 341845f4ebee594c bbb927b6437bb983 a863db4f11c98bbc 8137328e9d19a25d
+axiw 0 9 e3e2784b2476560e e6b8ebc132cb01d8 c50cf94d9aea4771 c74ad6d4a579e0eb 11b8ca9fe213e003 05e7716fbb34eb70 bcd0846d58e3b251 367a4896152c19cd 41bd715191f15431
+apbw 010 0
+apbw 00c 2
+wait 1500
+chkinj_inc
+tag F_on_reset_value_slot_fault_event
+chka 0c0 00100000 00100000
+tag F_on_reset_value_slot_locked
+chka 060 00000008 00000008
+chkalarm 1
+tag F_on_reset_value_slot_no_digest_word_returned
+rwin 1
+rclr
+axir 0 4
+expr 2
+expz 4
+apbw 00c 8
+wait 30
+tag F_on_reset_value_slot_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 16 50171c7e9ed65894 f40e6d81bd472c92 2822c12bd7b10281 200652743a650384 dbb906fba5a5a0fd 9fee2cd4a54c773b 296a2007e3a1073a d559ba71b19d8080 ab29bfbe7dc6a5b8 df148abb2b527aeb 4bfbe0275aa60cb9 03482b0ab0d39a9e 341845f4ebee594c bbb927b6437bb983 a863db4f11c98bbc 8137328e9d19a25d
+axiw 0 9 e3e2784b2476560e e6b8ebc132cb01d8 c50cf94d9aea4771 c74ad6d4a579e0eb 11b8ca9fe213e003 05e7716fbb34eb70 bcd0846d58e3b251 367a4896152c19cd 41bd715191f15431
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_on_reset_value_slot_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 d9be1f89a92eebb5 ce0dee611a4a4fa4 b31741bdd932ab4e cf7a21290178a577
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_on_reset_value_slot_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+apbw 018 00000000
+tag F_on_sec_zero_core
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+inj 0 10 5
+axiw 0 16 8ad3e18778e8ef33 9c272fa60c223c5e 61050355d34d0c3a e2c93893c790787e 3419d64caa4c15c4 850de9838f2ede41 67acae7b8287b164 4a36be9fae152714 e8fb80a35164888b e68a3aad7ff10bef 11fcd9a83c218291 23276ea0eb3ac96d 4f36253cd9a53ef0 5b90701c4546f735 b378399e12927741 7172a2d4af045ab0
+axiw 0 9 51e974cecea82f3f 52d4e1bb0a9aa420 ed75292c99ca59b4 90732a71b5d9090f d330aeb45d37805f 54b43441ce96ba44 e30193f42673dad7 616ad5d333a564e8 4bc6beb3cb070ada
+apbw 010 0
+apbw 00c 2
+wait 1500
+chkinj_inc
+tag F_on_sec_zero_core_fault_event
+chka 0c0 00100000 00100000
+tag F_on_sec_zero_core_locked
+chka 060 00000008 00000008
+chkalarm 1
+tag F_on_sec_zero_core_no_digest_word_returned
+rwin 1
+rclr
+axir 0 4
+expr 2
+expz 4
+apbw 00c 8
+wait 30
+tag F_on_sec_zero_core_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 16 8ad3e18778e8ef33 9c272fa60c223c5e 61050355d34d0c3a e2c93893c790787e 3419d64caa4c15c4 850de9838f2ede41 67acae7b8287b164 4a36be9fae152714 e8fb80a35164888b e68a3aad7ff10bef 11fcd9a83c218291 23276ea0eb3ac96d 4f36253cd9a53ef0 5b90701c4546f735 b378399e12927741 7172a2d4af045ab0
+axiw 0 9 51e974cecea82f3f 52d4e1bb0a9aa420 ed75292c99ca59b4 90732a71b5d9090f d330aeb45d37805f 54b43441ce96ba44 e30193f42673dad7 616ad5d333a564e8 4bc6beb3cb070ada
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_on_sec_zero_core_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 10b4d1b4079ed108 3aef0fb402fdab32 d001b1e4408ff470 3e8ccc0b4624965f
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_on_sec_zero_core_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+apbw 018 00000000
+tag F_on_sec_zero_slot
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+inj 12 0 77
+axiw 0 16 bdaad2a86b85ba14 cd35558071a598a3 70ade7ef5d884b12 2047984220a03008 c11712ee28ba04b2 7e9ff51e96a67e05 e13012c6ec723d6d 01a377e4bf6508b1 bbb42190332f1abc a6e643a441ce5d72 640fd8dac87309ef fac3680071b0e2df 632beafce8996dac 64dcd7fdedbf3672 00d430a85dc098f7 1a6e319831ef5f0e
+axiw 0 9 8b647935a54dda4e 8cbd8d400cb14fe9 1187b8f665ff627d 89f848ec9fc3ac44 a26d25cfd1572da8 4d07fe3d68c503d8 766885f0f7f6db03 7dcbe60ea6129bbd d42235b5809c8af7
+apbw 010 0
+apbw 00c 2
+wait 1500
+chkinj_inc
+tag F_on_sec_zero_slot_fault_event
+chka 0c0 00100000 00100000
+tag F_on_sec_zero_slot_locked
+chka 060 00000008 00000008
+chkalarm 1
+tag F_on_sec_zero_slot_no_digest_word_returned
+rwin 1
+rclr
+axir 0 4
+expr 2
+expz 4
+apbw 00c 8
+wait 30
+tag F_on_sec_zero_slot_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 16 bdaad2a86b85ba14 cd35558071a598a3 70ade7ef5d884b12 2047984220a03008 c11712ee28ba04b2 7e9ff51e96a67e05 e13012c6ec723d6d 01a377e4bf6508b1 bbb42190332f1abc a6e643a441ce5d72 640fd8dac87309ef fac3680071b0e2df 632beafce8996dac 64dcd7fdedbf3672 00d430a85dc098f7 1a6e319831ef5f0e
+axiw 0 9 8b647935a54dda4e 8cbd8d400cb14fe9 1187b8f665ff627d 89f848ec9fc3ac44 a26d25cfd1572da8 4d07fe3d68c503d8 766885f0f7f6db03 7dcbe60ea6129bbd d42235b5809c8af7
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_on_sec_zero_slot_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 a5a5d9b89f89dccf e501f55f38c77629 98179f056944f23b 8cbd2f78f7f7b7c9
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_on_sec_zero_slot_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_register_reset_value
+chka 01c ffffffff 00000000
+tag F_selftest_core_compare_a_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_a_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000001
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_a_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_a_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_a_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_a_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_a_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_compare_b_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_b_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000002
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_b_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_b_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_b_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_b_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_b_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_seq_compare_a_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_seq_compare_a_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000004
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_seq_compare_a_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_seq_compare_a_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_seq_compare_a_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_seq_compare_a_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_seq_compare_a_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_seq_compare_b_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_seq_compare_b_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000008
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_seq_compare_b_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_seq_compare_b_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_seq_compare_b_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_seq_compare_b_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_seq_compare_b_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_recompute_compare_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030401
+tag F_selftest_recompute_compare_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000010
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_recompute_compare_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_recompute_compare_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_recompute_compare_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_recompute_compare_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_recompute_compare_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000020
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_context_memory_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_context_memory_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000040
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_context_memory_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_context_memory_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_context_memory_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_context_memory_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_context_memory_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_input_fifo_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_input_fifo_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000080
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_input_fifo_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_input_fifo_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_input_fifo_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_input_fifo_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_input_fifo_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_output_fifo_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_output_fifo_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000100
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_output_fifo_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_output_fifo_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_output_fifo_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_output_fifo_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_output_fifo_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_context_table_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_context_table_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000200
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_context_table_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_context_table_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_context_table_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_context_table_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_context_table_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_assembly_buffer_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_assembly_buffer_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000400
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_assembly_buffer_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_assembly_buffer_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_assembly_buffer_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_assembly_buffer_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_assembly_buffer_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_prefetch_slot_parity_sha256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_prefetch_slot_parity_sha256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000800
+apbw 008 00000101
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_prefetch_slot_parity_sha256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_prefetch_slot_parity_sha256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_prefetch_slot_parity_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_prefetch_slot_parity_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 68551136ec4eaa5f 498c7c434bd7c212 d86300f110f9d3ad 3b5ecd757d1f4401
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_prefetch_slot_parity_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_compare_a_sha512
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_a_sha512_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000001
+apbw 008 00000301
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_a_sha512_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_a_sha512_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_a_sha512_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 3 other
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_a_sha512_digest_after_recovery
+waitlvl 8 400000
+axir 0 8
+expect 64 8 fd604011eb362f69 1d2525505538cd04 6f63a081f6dd85f9 52acfca6fe0e29bd 8c0ee1f373938526 0aeb473534b57ab0 7d52700d42183c54 52aa8d0f0490bd2b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_a_sha512_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_compare_b_sha512
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_b_sha512_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000002
+apbw 008 00000301
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_b_sha512_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_b_sha512_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_b_sha512_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 3 other
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_b_sha512_digest_after_recovery
+waitlvl 8 400000
+axir 0 8
+expect 64 8 fd604011eb362f69 1d2525505538cd04 6f63a081f6dd85f9 52acfca6fe0e29bd 8c0ee1f373938526 0aeb473534b57ab0 7d52700d42183c54 52aa8d0f0490bd2b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_b_sha512_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_parity_sha512
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_parity_sha512_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000020
+apbw 008 00000301
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_parity_sha512_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_parity_sha512_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_parity_sha512_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 3 other
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_parity_sha512_digest_after_recovery
+waitlvl 8 400000
+axir 0 8
+expect 64 8 fd604011eb362f69 1d2525505538cd04 6f63a081f6dd85f9 52acfca6fe0e29bd 8c0ee1f373938526 0aeb473534b57ab0 7d52700d42183c54 52aa8d0f0490bd2b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_parity_sha512_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_compare_a_sha3_256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_a_sha3_256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000001
+apbw 008 00000901
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_a_sha3_256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_a_sha3_256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_a_sha3_256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 9 other
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_a_sha3_256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 4785ac304d32ba02 6c6a354def9b5791 0541d2059972b7a0 f3b0746e725a8e8b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_a_sha3_256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_compare_b_sha3_256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_compare_b_sha3_256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000002
+apbw 008 00000901
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_compare_b_sha3_256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_compare_b_sha3_256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_compare_b_sha3_256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 9 other
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_compare_b_sha3_256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 4785ac304d32ba02 6c6a354def9b5791 0541d2059972b7a0 f3b0746e725a8e8b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_compare_b_sha3_256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+tag F_selftest_core_parity_sha3_256
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 00030001
+tag F_selftest_core_parity_sha3_256_no_event_before
+chka 0c0 00100000 00000000
+apbw 01c 00000020
+apbw 008 00000901
+apbw 00c 1
+wait 60
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 010 0
+apbw 00c 2
+wait 400
+tag F_selftest_core_parity_sha3_256_no_digest_word_returned
+rwin 1
+rclr
+axir 0 2
+expr 2
+expz 2
+tag F_selftest_core_parity_sha3_256_checker_reports
+chka 0c0 00100000 00100000
+chkalarm 1
+apbw 01c 0
+apbw 00c 8
+wait 30
+tag F_selftest_core_parity_sha3_256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 9 other
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 5 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_selftest_core_parity_sha3_256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 4785ac304d32ba02 6c6a354def9b5791 0541d2059972b7a0 f3b0746e725a8e8b
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_selftest_core_parity_sha3_256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+end

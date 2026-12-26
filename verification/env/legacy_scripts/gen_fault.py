@@ -203,6 +203,248 @@ def redo_file(dw, algs, mech, name):
     v.save(os.path.join(OUT, name))
 
 
+def start_fault(v, tag, resp, mech, code, tgt, dly, bit, msg, regs=True):
+    """Soft reset, detection by sha_sec (regs) or left at its reset value, one injected fault in a message."""
+    v.add('tag F_%s' % tag)
+    v.cmd(SRST)
+    v.add('wait 20')
+    v.add('apbw %03x %08x' % (RAW, 0xFFFFFFFF))
+    if regs:
+        v.add('apbw %03x %08x' % (SEC, sec(resp, *mech)))
+    v.sel(code, 0)
+    v.cmd(INIT)
+    v.add('poll 060 f00 100 2000')
+    v.add('inj %d %d %d' % (tgt, dly, bit))
+    v.feed(0, msg)
+    v.add('apbw %03x %x' % (LEN, len(msg) % v.wb))
+    v.cmd(FINAL)
+    v.add('wait 1500')
+    v.add('chkinj_inc')
+
+
+def blocked_read(v, tag, n):
+    """No word of a digest read may be returned as good data: every beat is SLVERR with data 0."""
+    v.add('tag F_%s_no_digest_word_returned' % tag)
+    v.add('rwin 1')
+    v.add('rclr')
+    v.add('axir 0 %d' % n)
+    v.add('expr 2')
+    v.add('expz %d' % n)
+
+
+def recover(v, tag, code, msg):
+    v.cmd(SRST)
+    v.add('wait 30')
+    v.chk(STS, 0x8, 0, 'F_%s_unlocked_by_soft_reset' % tag)
+    v.add('chkalarm 0')
+    v.add('apbw %03x %08x' % (RAW, 0xFFFFFFFF))
+    v.add('rclr')
+    v.hash(code, msg, 0, 25 if code >= 12 else 0, 'F_%s_digest_after_recovery' % tag)
+    v.chk(RAW, FLT, 0, 'F_%s_no_false_fault_after_recovery' % tag)
+
+
+# target, name, algorithm, delay, bit, length: faults between the input FIFO and the core and in the parts of the core
+# that had no parity before 2026-12-26
+PATH = [(11, 'assembly_buffer', 1, 0, 40, 200), (11, 'assembly_buffer_last_block', 1, 0, 9, 24), (12, 'prefetch_slot', 1, 0, 77, 200),
+        (12, 'prefetch_slot_length_field', 1, 0, 500, 24), (11, 'assembly_buffer_sha512', 3, 0, 900, 300),
+        (12, 'prefetch_slot_sha3', 9, 0, 1000, 300), (13, 'byte_counter', 1, 60, 3, 200), (13, 'byte_counter_high_bit', 1, 60, 40, 200),
+        (17, 'front_end_state', 1, 30, 0, 200), (18, 'early_digest_push', 1, 60, 0, 200)]
+CORE = [(14, 'chaining_value', 1, 20, 33, 200), (15, 'done_cycle', 1, 0, 12, 200)]
+
+
+def path_file(dw, mech, name):
+    """The path before the core and the digest words on the bus (DEC-044, DEC-045)."""
+    v = T(dw)
+    rng = random.Random(261)
+    dup, par, _ = mech
+    msg = lambda n: V.rnd_msg(rng, n)
+    todo = PATH + CORE + ([(16, 'duplicate_byte_counter', 1, 60, 3, 200), (3, 'duplicate_core', 1, 10, 5, 200)] if dup else [])
+    for tgt, nm, code, dly, bit, n in todo:
+        m = msg(n)
+        start_fault(v, 'path_' + nm, 11, mech, code, tgt, dly, bit, m)
+        v.chk(RAW, FLT, FLT, 'F_path_%s_fault_event' % nm)
+        v.chk(STS, 0x8, 0x8, 'F_path_%s_locked' % nm)
+        v.add('chkalarm 1')
+        v.add('tag F_path_%s_lock_rejects_write' % nm)
+        v.add('win 0')
+        v.add('axiw 0 1 %s' % v.hx(7))
+        v.add('expb 2')
+        blocked_read(v, 'path_' + nm, 32 // v.wb)
+        recover(v, 'path_' + nm, code, m)
+    if par:
+        # output FIFO: the corrupted word itself, first without and then with back pressure on the read channel
+        for hold in (0, 1):
+            t = 'bus_output_fifo_%s' % ('rready_low' if hold else 'plain')
+            m = msg(40)
+            v.add('tag F_' + t)
+            v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW)
+            v.add('apbw %03x %08x' % (SEC, sec(3, *mech)))
+            v.sel(1, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+            v.feed(0, m); v.add('apbw %03x %x' % (LEN, len(m) % v.wb)); v.cmd(FINAL)
+            v.add('poll 060 4 4 20000'); v.add('wait 30'); v.add('inj 10 0 2'); v.add('wait 10'); v.add('chkinj_inc')
+            v.add('tag F_%s_no_corrupted_word_as_good_data' % t)
+            v.add('rwin 1'); v.add('rclr')
+            if hold:
+                v.add('rhold 1'); v.add('axirbg 0 %d' % (32 // v.wb)); v.add('wait 20'); v.add('rhold 0'); v.add('waitbg')
+            else:
+                v.add('axir 0 %d' % (32 // v.wb))
+            v.add('expr 2'); v.add('expz %d' % (32 // v.wb)); v.add('chkunst')
+            v.chk(RAW, FLT, FLT, 'F_%s_fault_event' % t)
+            recover(v, t, 1, m)
+    v.add('end')
+    v.save(os.path.join(OUT, name))
+
+
+FTST = ['core_compare_a', 'core_compare_b', 'seq_compare_a', 'seq_compare_b', 'recompute_compare', 'core_parity', 'context_memory_parity',
+        'input_fifo_parity', 'output_fifo_parity', 'context_table_parity', 'assembly_buffer_parity', 'prefetch_slot_parity',
+        'digest_selection_compare_a', 'digest_selection_compare_b', 'axi_compare_a', 'axi_compare_b', 'input_fifo_control', 'output_fifo_control']
+
+
+def ftst_run(v, code, b, sv):
+    nm = 'selftest_%s_%s' % (FTST[b], V.ALGNAME[code])
+    m = bytes(range(40))
+    v.add('tag F_' + nm)
+    v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW); v.add('apbw %03x %08x' % (SEC, sv))
+    v.chk(RAW, FLT, 0, 'F_%s_no_event_before' % nm)
+    v.add('apbw 01c %08x' % (1 << b))
+    v.sel(code, 0); v.cmd(INIT); v.add('wait 60')
+    v.feed(0, m); v.add('apbw %03x %x' % (LEN, len(m) % v.wb)); v.cmd(FINAL); v.add('wait 400')
+    blocked_read(v, nm, 2)
+    v.chk(RAW, FLT, FLT, 'F_%s_checker_reports' % nm)
+    v.add('chkalarm 1')
+    v.add('apbw 01c 0')
+    recover(v, nm, code, m)
+
+
+def on_file(dw, mech, name):
+    """PARA_FAULT_ON = 1 (DEC-046) and the self-test of every checker (DEC-047). sha_sec keeps its reset value, then holds 0."""
+    v = T(dw)
+    rng = random.Random(262)
+    v.chk(0x004, 0x80000000, 0x80000000, 'F_on_capability_bit')
+    for nm, regs in (('reset_value', None), ('sec_zero', 0)):
+        for tgt, what, dly, bit in ((0, 'core', 10, 5), (12, 'slot', 0, 77)):
+            m = V.rnd_msg(rng, 200)
+            t = 'on_%s_%s' % (nm, what)
+            if regs is not None:
+                v.add('apbw %03x %08x' % (SEC, regs))
+            start_fault(v, t, 0, mech, 1, tgt, dly, bit, m, regs=False)
+            v.chk(RAW, FLT, FLT, 'F_%s_fault_event' % t)
+            v.chk(STS, 0x8, 0x8, 'F_%s_locked' % t)
+            v.add('chkalarm 1')
+            blocked_read(v, t, 32 // v.wb)
+            recover(v, t, 1, m)
+    v.chk(0x01C, 0xFFFFFFFF, 0, 'F_selftest_register_reset_value')
+    for b in range(12):
+        ftst_run(v, 1, b, 0x00030001 | (0x400 if b == 4 else 0))
+    for code in (3, 9):
+        for b in (0, 1, 5):
+            ftst_run(v, code, b, 0x00030001)
+    v.add('end')
+    v.save(os.path.join(OUT, name))
+
+
+def asil_file(dw, level, name):
+    """Safety levels (DEC-049 to DEC-054). level 0: REC-07 only; 1: error detecting code; 2: also the duplicates of the
+    digest selection and of the AXI subordinate and the FIFO control check. The build needs PARA_FAULT_REDO = 1 for level > 0."""
+    v = T(dw)
+    rng = random.Random(263 + level)
+    beats = 32 // v.wb
+    if level:
+        v.chk(0x000, 0x0C000000, level << 26, 'F_asil_capability_field')
+        v.chk(0x004, 0x83000000, 0x83000000, 'F_asil_forced_options')
+
+    def locked(t, alarm=1):
+        v.chk(RAW, FLT, FLT, 'F_%s_fault_event' % t)
+        v.chk(STS, 0x8, 0x8, 'F_%s_locked' % t)
+        v.add('chkalarm %d' % alarm)
+
+    # DEC-049: a stuck soft reset acknowledge of one sequencer is itself a fault and must not hide it
+    t, m = 'srst_ack_stuck', V.rnd_msg(rng, 200)
+    v.add('tag F_' + t)
+    v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW); v.add('apbw %03x %08x' % (SEC, sec(11, 1, 1 if level else 0, 0)))
+    v.add('inj 19 20 5'); v.add('wait 60'); v.add('chkinj_inc')
+    v.chk(RAW, FLT, FLT, 'F_%s_fault_event' % t)
+    v.add('chkalarm 1'); v.chk(STS, 0x8, 0x8, 'F_%s_locked' % t)
+    v.add('wait 600'); v.add('chkalarm 1')
+    v.feed(0, m[:v.wb * 2])                          # refused while the IP is locked
+    blocked_read(v, t, beats)
+    recover(v, t, 1, m)
+    if not level:
+        v.add('end'); v.save(os.path.join(OUT, name)); return
+
+    mech = (1, 1, 0)
+    # DEC-050: 1, 2 and 3 flipped bits, in the data and in the check bits
+    for msk, nb in ((1, 1), (3, 2), (7, 3), (0x49, 3)):
+        v.add('injm %x' % msk)
+        for bit, where in ((3, 'data'), (dw - 1, 'edge')):
+            case2(v, 'edc_input_fifo_%s_flip%d_%x' % (where, nb, msk), 1, 9, 11, V.rnd_msg(rng, 40), mech, dly=0, bit=bit, cst='any', late=True)
+            t = 'edc_output_fifo_%s_flip%d_%x' % (where, nb, msk)
+            m = V.rnd_msg(rng, 40)
+            v.add('tag F_' + t)
+            v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW); v.add('apbw %03x %08x' % (SEC, sec(11, *mech)))
+            v.sel(1, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+            v.feed(0, m); v.add('apbw %03x %x' % (LEN, len(m) % v.wb)); v.cmd(FINAL)
+            v.add('poll 060 4 4 20000'); v.add('wait 30'); v.add('inj 10 0 %d' % bit); v.add('wait 10'); v.add('chkinj_inc')
+            blocked_read(v, t, beats)
+            locked(t)
+            recover(v, t, 1, m)
+        case2(v, 'edc_context_memory_flip%d_%x' % (nb, msk), 1, 8, 11, V.rnd_msg(rng, 200), mech, dly=0, bit=35, cst='any')
+    v.add('injm 1')
+    # word order and lost write: every word itself is intact
+    for tgt, nm, dly, bit in ((20, 'input_fifo_word_lost', 1, 0), (20, 'input_fifo_word_repeated', 3, 1), (22, 'context_store_lost', 0, 0)):
+        m = V.rnd_msg(rng, 200)
+        start_fault(v, nm, 11, mech, 1, tgt, dly, bit, m)
+        locked(nm)
+        blocked_read(v, nm, beats)
+        recover(v, nm, 1, m)
+    for b in [x for x in range(18) if level == 2 or x < 12]:
+        ftst_run(v, 1, b, 0x00030001 | (0x400 if b == 4 else 0))
+    if level == 2:
+        # DEC-051: digest selection
+        for dly, bit, code in ((0, 0, 1), (1, 1, 1), (0, 1, 3), (2, 0, 9)):
+            nm = 'digest_offset_%s_%d_%d' % (V.ALGNAME[code], dly, bit)
+            m = V.rnd_msg(rng, 40)
+            start_fault(v, nm, 11, mech, code, 23, dly, bit, m)
+            locked(nm)
+            blocked_read(v, nm, beats)
+            recover(v, nm, code, m)
+        # DEC-052: FIFO control
+        for tgt, nm, dly, bit in ((24, 'output_level', 5, 0), (24, 'output_level_high_bit', 5, 3), (25, 'input_full_stuck', 3, 200),
+                                  (26, 'input_empty_stuck', 3, 200), (27, 'clear_state', 5, 40)):
+            m = V.rnd_msg(rng, 200)
+            v.add('tag F_' + nm)
+            v.cmd(SRST); v.add('wait 80'); v.add('apbw %03x ffffffff' % RAW); v.add('apbw %03x %08x' % (SEC, sec(11, *mech)))
+            v.sel(1, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+            v.add('inj %d %d %d' % (tgt, dly, bit))
+            v.feed(0, m[:v.wb * 4]); v.add('wait 400'); v.add('chkinj_inc')
+            locked(nm)
+            v.cmd(SRST); v.add('wait 400')                  # both copies of the clear control come to rest
+            recover(v, nm, 1, m)
+        # DEC-053: AXI subordinate
+        for tgt, nm, dly, bit, hold in ((28, 'axi_beat_counter', 0, 1, 0), (29, 'axi_held_word', 1, 7, 1), (30, 'axi_data_output', 0, 9, 1)):
+            m = V.rnd_msg(rng, 40)
+            v.add('tag F_' + nm)
+            v.cmd(SRST); v.add('wait 80'); v.add('apbw %03x ffffffff' % RAW); v.add('apbw %03x %08x' % (SEC, sec(11, *mech)))
+            v.sel(1, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+            v.feed(0, m); v.add('apbw %03x %x' % (LEN, len(m) % v.wb)); v.cmd(FINAL)
+            v.add('poll 060 4 4 20000'); v.add('wait 30'); v.add('rwin 1'); v.add('rclr')
+            v.add('inj %d %d %d' % (tgt, dly, bit))
+            v.add('rhold %d' % hold); v.add('axirbg 0 %d' % beats); v.add('wait 20'); v.add('rhold 0'); v.add('wait 40')
+            v.add('chkinj_inc'); v.add('chklat 3')
+            locked(nm)
+            v.add('rstc 4')                                  # the bus burst itself may be broken: hardware reset
+            v.add('wait 80'); v.add('apbw %03x ffffffff' % RAW); v.add('rclr')
+            v.hash(1, m, 0, 0, 'F_%s_digest_after_reset' % nm)
+            v.chk(RAW, FLT, 0, 'F_%s_no_false_fault_after_reset' % nm)
+        nm, m = 'axi_write_context', V.rnd_msg(rng, 200)
+        start_fault(v, nm, 11, mech, 1, 31, 0, 0, m)
+        v.add('chklat 3')
+        locked(nm)
+        recover(v, nm, 1, m)
+    v.add('end')
+    v.save(os.path.join(OUT, name))
+
+
 def dup_file(dw, algs, name):
     v, rng, msg = fault_file(dw, algs, (1, 0, 0), name)
     mech = (1, 0, 0)
@@ -224,4 +466,12 @@ if __name__ == '__main__':
     par_file(64, V.ALL_ALGS, (0, 1, 0), 'fault_par_dw64.vec')
     redo_file(64, V.ALL_ALGS, (0, 0, 1), 'fault_redo_dw64.vec')
     par_file(64, V.ALL_ALGS, (1, 1, 1), 'fault_all_dw64.vec')
+    path_file(64, (0, 1, 0), 'fsafe_par_dw64.vec')
+    path_file(64, (1, 0, 0), 'fsafe_dup_dw64.vec')
+    on_file(64, (1, 1, 0), 'fsafe_on_dw64.vec')
+    asil_file(64, 0, 'asil_rec07_dw64.vec')
+    for _dw in (32, 64):
+        for _l in (1, 2):
+            asil_file(_dw, _l, 'asil_%s_dw%d.vec' % ('_bd'[_l], _dw))
+    open(os.path.join(OUT, 'fsafe_noflt.vec'), 'w', newline='\n').write('tag F_no_false_fault_in_the_whole_suite\nchkflt 0\n')
     print('fault vectors written')

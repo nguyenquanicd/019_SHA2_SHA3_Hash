@@ -1,0 +1,49 @@
+tag F_srst_ack_stuck
+apbw 00c 8
+wait 20
+apbw 0c0 ffffffff
+apbw 018 000b0111
+inj 19 20 5
+wait 60
+chkinj_inc
+tag F_srst_ack_stuck_fault_event
+chka 0c0 00100000 00100000
+chkalarm 1
+tag F_srst_ack_stuck_locked
+chka 060 00000008 00000008
+wait 600
+chkalarm 1
+axiw 0 2 00e2ed4481c1adda 3742abd349a48003
+tag F_srst_ack_stuck_no_digest_word_returned
+rwin 1
+rclr
+axir 0 4
+expr 2
+expz 4
+apbw 00c 8
+wait 30
+tag F_srst_ack_stuck_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 16 00e2ed4481c1adda 3742abd349a48003 59635aaa62447c9d 7d2449c16fe81591 ac6b73161ac3ecd7 c86f131d6fc3d96e 7411d0a7658bacae 3beecb5176a7bb9e dba23b42d97f3fdd 585094857f83dcbd 4e9b83e4cd506989 49080e4831d1e648 0c60578473553db7 3483822a175bf8de 3888506ef0e2b048 906afcdeecd43a1b
+axiw 0 9 05d7381bde9f3751 840052200849d16f 930d607cff5dadca 7960308980121658 4239a5254b134725 9287edd52fcf4613 fe1664ac17785386 c1bf4bc2ba790505 d13c2e5c8600fedd
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+tag F_srst_ack_stuck_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 2e7d1032f6b6759f d0e7141920e215b2 479d693e0ee69516 02997238e15ec9b1
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_srst_ack_stuck_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+end

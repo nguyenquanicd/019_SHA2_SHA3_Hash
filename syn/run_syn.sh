@@ -1,9 +1,12 @@
 #!/bin/sh
 # Map m_vlsit_sha_top to a standard-cell library and measure register-to-register delay (TBD-005).
-# usage: sh run_syn.sh <base|boot|cdc> <output dir>
+# usage: sh run_syn.sh <base|boot|cdc|safe|asilb|asild> <output dir>
 #   base  CFG-BASE of section 8 of the specification (default parameters)
 #   boot  CFG-BOOT of section 8 of the specification
 #   cdc   CFG-BASE with PARA_CSR_ASYNC = 1, for the netlist check of the clock crossings
+#   safe  CFG-BOOT with the duplicate, parity, recompute and alarm options
+#   asilb CFG-BOOT with PARA_ASIL_TARGET = 1
+#   asild CFG-BOOT with PARA_ASIL_TARGET = 2
 # Environment: SHA_LIB     Liberty file (default: gscl45nm.lib of 023_USB20_Controller, read only)
 #              SHA_PERIOD  clock period in ps (default 2000, the 500 MHz of ASM-003)
 #              PYTHON      Python 3 (default python)
@@ -12,7 +15,7 @@
 # Exit: 0 every internal path meets the period, 1 some path does not, 2 the flow could not run.
 HERE=$(cd "$(dirname "$0")" && pwd); WS=$HERE/../..; RTL=$HERE/../rtl
 CFG=$1; OUT=$2
-[ -n "$OUT" ] || { echo "usage: sh run_syn.sh <base|boot|cdc> <output dir>"; exit 2; }
+[ -n "$OUT" ] || { echo "usage: sh run_syn.sh <base|boot|cdc|safe|asilb|asild> <output dir>"; exit 2; }
 if command -v cygpath > /dev/null 2>&1; then
   WS=$(cygpath -m "$WS"); RTL=$(cygpath -m "$RTL"); HERE=$(cygpath -m "$HERE")
 fi
@@ -20,6 +23,9 @@ LIB=${SHA_LIB:-$WS/023_USB20_Controller/syn/pdk_freepdk45/gscl45nm.lib}
 case "$CFG" in
   base) GP="" ;;
   boot) GP="-G PARA_EN_SHA224=1 -G PARA_EN_SHA256=1 -G PARA_EN_SHA384=1 -G PARA_EN_SHA512=1 -G PARA_S256_UNR=2 -G PARA_S512_UNR=2 -G PARA_DMA=1" ;;
+  safe) GP="-G PARA_EN_SHA224=1 -G PARA_EN_SHA256=1 -G PARA_EN_SHA384=1 -G PARA_EN_SHA512=1 -G PARA_S256_UNR=2 -G PARA_S512_UNR=2 -G PARA_DMA=1 -G PARA_FAULT_DUP=1 -G PARA_FAULT_PAR=1 -G PARA_FAULT_REDO=1 -G PARA_ALARM=1" ;;
+  asilb) GP="-G PARA_EN_SHA224=1 -G PARA_EN_SHA256=1 -G PARA_EN_SHA384=1 -G PARA_EN_SHA512=1 -G PARA_S256_UNR=2 -G PARA_S512_UNR=2 -G PARA_DMA=1 -G PARA_ASIL_TARGET=1" ;;
+  asild) GP="-G PARA_EN_SHA224=1 -G PARA_EN_SHA256=1 -G PARA_EN_SHA384=1 -G PARA_EN_SHA512=1 -G PARA_S256_UNR=2 -G PARA_S512_UNR=2 -G PARA_DMA=1 -G PARA_ASIL_TARGET=2" ;;
   cdc)  GP="-G PARA_CSR_ASYNC=1" ;;
   *) echo "unknown configuration $CFG"; exit 2 ;;
 esac

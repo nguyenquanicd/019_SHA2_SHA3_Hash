@@ -3,7 +3,7 @@ document_type: asic_ip_design_specification
 document_id: "SHA2-SHA3-HASH-SPEC"
 title: "SHA2 SHA3 Hash Design Specification"
 ip_name: "SHA2 SHA3 Hash"
-version: "0.3"
+version: "0.5"
 status: "Draft"
 language: "SystemVerilog IEEE 1800-2017"
 rtl_rules: "VLSIT_RTL_Design_Rule.md"
@@ -76,9 +76,10 @@ The IP computes cryptographic hash digests of byte streams with the SHA-2 family
 | FEAT-007 | IP-side padding of the last block | Required | Always present | REQ-FUNC-004, REQ-FUNC-005 |
 | FEAT-008 | External DMA 4-phase handshake | Optional | `PARA_DMA` | REQ-IF-004 |
 | FEAT-009 | First-order masking of the Keccak core (2 shares) | Optional | `PARA_MASK`, `PARA_SEED_SRC` | REQ-SEC-003 |
-| FEAT-010 | Fault detection: duplicate core, parity, recompute, with responses | Optional per mechanism | `PARA_FAULT_DUP`, `PARA_FAULT_PAR`, `PARA_FAULT_REDO` | REQ-SEC-002 |
+| FEAT-010 | Fault detection: duplicate sequencer and cores, parity, recompute, with responses; always on when built; self-test of every checker | Optional per mechanism | `PARA_FAULT_DUP`, `PARA_FAULT_PAR`, `PARA_FAULT_REDO`, `PARA_FAULT_ON` | REQ-SEC-002 |
 | FEAT-011 | Clearing of state, FIFOs and idle core registers | Optional | `PARA_ZERO` | REQ-SEC-001 |
 | FEAT-012 | APB4 register block, interrupts, alarm output, asynchronous register clock | Required | `PARA_CSR_ASYNC` | REQ-REG-001, REQ-INT-001, REQ-CLK-001 |
+| FEAT-013 | Target safety level of the fault detection: ASIL B or ASIL D set of mechanisms with one parameter | Optional | `PARA_ASIL_TARGET` | REQ-SEC-008 to REQ-SEC-012 |
 
 ### 1.4 Real-world applications of the features
 
@@ -165,6 +166,15 @@ The two applications below were named by the user on 2026-11-09 (the classes, "s
 | REQ-PERF-003 | The cycles per block of a core shall follow section 13 within the stated tolerance | Design | All configurations | Simulation cycle count |
 | REQ-SEC-001 | When `sha_sec.zero` = 1 the IP shall clear the context state and the core registers after the last digest word of a context is read or after abort, and hold the core registers at zero while idle; the FIFOs of the context are emptied. With `PARA_ZERO` = 1 the used entries of both FIFOs are overwritten with zero at every clear, for either value of `sha_sec.zero` (DEC-021) | User decision 2026-11-09 | `PARA_ZERO` = 1 | Simulation |
 | REQ-SEC-002 | When fault detection is enabled and a mismatch is found the IP shall raise the fault event and apply the responses of `sha_sec.resp` | User decision 2026-11-09 | Fault parameters | Fault injection simulation |
+| REQ-SEC-004 | While the gate response is active the IP shall return no digest word that comes from a detected fault as OKAY, including the word whose own parity check finds the fault | User decision 2026-12-26 | Fault parameters | Fault injection simulation |
+| REQ-SEC-005 | With `PARA_FAULT_DUP` or `PARA_FAULT_PAR` the IP shall detect a single bit flip of the assembly buffer, the prefetch slot and the context table | User decision 2026-12-26 | Fault parameters | Fault injection simulation |
+| REQ-SEC-006 | With `PARA_FAULT_ON` = 1 the built duplicate and parity detections and the gate, lock and alarm responses shall not depend on `sha_sec` | User decision 2026-12-26 | Fault parameters | Fault injection simulation |
+| REQ-SEC-007 | Software shall be able to make each fault checker report a fault without a real fault | User decision 2026-12-26 | Fault parameters | Directed simulation |
+| REQ-SEC-008 | With `PARA_FAULT_DUP` = 1 a soft reset acknowledge that is stuck in one sequencer shall not hide a fault: event, lock and alarm come | User decision 2026-12-26 | Fault parameters | Fault injection simulation |
+| REQ-SEC-009 | With `PARA_ASIL_TARGET` = 1 or 2 the IP shall detect every error of 1, 2 or 3 bits in one 32-bit lane of a FIFO word or state word with its check bits, a FIFO word that is lost, repeated or old, and a state word that was not written | User decision 2026-12-26 | `PARA_ASIL_TARGET` >= 1 | Enumeration of the code, fault injection simulation |
+| REQ-SEC-010 | With `PARA_ASIL_TARGET` = 2 a fault of one digest selection shall let no wrong digest word leave as OKAY | User decision 2026-12-26 | `PARA_ASIL_TARGET` = 2 | Fault injection simulation |
+| REQ-SEC-011 | With `PARA_ASIL_TARGET` = 2 a stuck full or empty flag, a wrong level and a wrong state of the clear control of a FIFO shall raise the fault event | User decision 2026-12-26 | `PARA_ASIL_TARGET` = 2 | Fault injection simulation |
+| REQ-SEC-012 | With `PARA_ASIL_TARGET` = 2 a difference between the two AXI4 subordinates shall raise the alarm within 3 cycles | User decision 2026-12-26 | `PARA_ASIL_TARGET` = 2 | Fault injection simulation |
 | REQ-SEC-003 | With `PARA_MASK` = 1 and `sha_ctrl.mask` = 1 the Keccak state shall be held as two shares and no single register shall hold an unmasked intermediate value | User decision 2026-11-09 | `PARA_MASK` = 1 | Inspection, simulation of share recombination |
 | REQ-RTL-001 | The RTL shall comply with REF-003 | REF-003 | All configurations | Rule check, lint |
 | REQ-VER-001 | Every requirement shall have a test in section 15 | Design | All configurations | Review |
@@ -203,7 +213,10 @@ The write path is: AXI4 subordinate window, per-context input FIFO, context sequ
 | `m_vlsit_sha_prng` | Random bit source for masking, seeded from the entropy port or the seed words | Seed, entropy | CLK-CORE | PRNG state |
 | `m_vlsit_sha_ctxmem` | State of the idle contexts, flip-flops or SRAM macro | Core state | CLK-CORE | `PARA_CTX_N` x state width |
 | `m_vlsit_sha_dma` | External DMA request and acknowledge handshake, burst timer | FIFO levels, `o_dma_*` | CLK-CORE | Handshake state, timer |
-| `m_vlsit_sha_fault` | Duplicate-core compare, parity check, recompute compare, responses | Core outputs | CLK-CORE | Fault flags |
+| `m_vlsit_sha_fault` | Duplicate compare of cores and sequencer, parity flags, recompute compare, responses; built twice with `PARA_FAULT_DUP` | Core and sequencer outputs | CLK-CORE | Fault flags |
+| `m_vlsit_sha_seq_sig` | Compare vector of one sequencer: its outputs, with an output that has no meaning in the cycle set to zero | Sequencer outputs | CLK-CORE | None |
+| `m_vlsit_sha_axi_sig`, `m_vlsit_sha_outp_sig` | Compare vectors of one AXI4 subordinate and of one digest selection; an output that is not valid is zero (`PARA_ASIL_TARGET` = 2) | Outputs of the block | CLK-CORE | None |
+| `m_vlsit_sha_edc` | Check bits of the error detecting code of FIFO words and state words (`PARA_ASIL_TARGET` >= 1, DEC-050) | Data, tag | CLK-CORE | None (combinational) |
 | `m_vlsit_sha_irq` | Event capture, `o_irq`, `o_alarm` | Events, CSR | CLK-CORE | None (registers are in the CSR) |
 | `m_vlsit_sha_sel` | Selected-context glue: level select, word events of the selected context, configuration event OR, entropy request low | Context select, events | CLK-CORE | None |
 | `m_vlsit_rst_sync` | Reset release synchronizer (library) | `i_rst_n_*` | Per domain | 2 flip-flops |
@@ -345,12 +358,12 @@ All events are bits of `sha_irq_raw` (sticky, write 1 to clear); `o_irq` = OR of
 | `sha_irq_raw.udf` | High | Read of an empty output FIFO | Software write 1 | `sha_irq_en.udf` | None | 0 |
 | `sha_irq_raw.axi` | High | AXI4 transaction rejected with SLVERR | Software write 1 | `sha_irq_en.axi` | None | 0 |
 | `sha_irq_raw.cfg` | High | Rejected command or illegal value | Software write 1 | `sha_irq_en.cfg` | None | 0 |
-| `sha_irq_raw.flt` | High | Fault detection mismatch | Software write 1 (the lock stays until soft reset) | `sha_irq_en.flt` | None | 0 |
+| `sha_irq_raw.flt` | High | Fault detection mismatch; set again in every cycle while the mismatch lasts (a sequencer mismatch lasts until the soft reset) | Software write 1 (the lock stays until soft reset) | `sha_irq_en.flt` | None | 0 |
 | `sha_irq_raw.ent` | High | Masked core needed random bits with no valid seed | Software write 1 | `sha_irq_en.ent` | None | 0 |
 | `sha_irq_raw.tmo` | High | DMA burst timeout padded a burst | Software write 1 | `sha_irq_en.tmo` | None | 0 |
 | `sha_irq_raw.len` | High | Message longer than 2^61 - 1 bytes | Software write 1 | `sha_irq_en.len` | None | 0 |
 | `o_irq` | High | OR of `sha_irq_sts` | Deasserts when all pending enabled events are cleared | Mask by `sha_irq_en` | To the interrupt controller (integrator synchronizes) | 0 |
-| `o_alarm` | High | Fault with response bit 3 of `sha_sec.resp` | Soft reset command | `sha_sec.resp` | Integrator | 0 |
+| `o_alarm` | High | Fault with response bit 3 of `sha_sec.resp`, or any fault when `PARA_FAULT_ON` = 1 | Soft reset command | `sha_sec.resp` | Integrator | 0 |
 
 
 ## 7. Clock, reset, and power
@@ -421,14 +434,16 @@ Parameters follow R-045 and the PAR-02 comment format of REF-003 in the RTL; thi
 | PARA_DMA | Build the external DMA handshake | 0 | 0, 1 | None | `sha_cap1.dma` |
 | PARA_CSR_ASYNC | APB clock differs from core clock | 0 | 0, 1 | When 0 the integrator ties the clocks | `PARA_ASYNCHRONOUS` of the CSR block |
 | PARA_ZERO | Build state clearing | 1 | 0, 1 | None | `sha_cap1.zero` |
-| PARA_FAULT_DUP | Build duplicate-core detection | 0 | 0, 1 | Doubles the core area | `sha_cap1.fdup` |
-| PARA_FAULT_PAR | Build parity detection | 0 | 0, 1 | One parity bit per 32 bits of state and of context memory | `sha_cap1.fpar` |
+| PARA_FAULT_DUP | Build the duplicate of the sequencer, the cores and the fault logic | 0 | 0, 1 | Doubles the area of these blocks | `sha_cap1.fdup` |
+| PARA_FAULT_PAR | Build parity detection | 0 | 0, 1 | One parity bit per 32 bits of core state, context memory, FIFOs, assembly buffer and prefetch slot; one bit per entry of the context table | `sha_cap1.fpar` |
 | PARA_FAULT_REDO | Build recompute detection | 0 | 0, 1 | Halves the throughput when selected | `sha_cap1.fredo` |
+| PARA_FAULT_ON | Built duplicate and parity detection and the gate, lock and alarm responses always on; recompute stays selected by `sha_sec.fredo` | 1 | 0 = selected by `sha_sec`, 1 = always on | No effect without `PARA_FAULT_DUP`, `PARA_FAULT_PAR` or `PARA_FAULT_REDO`; the alarm output still needs `PARA_ALARM` = 1 | `sha_cap1.fon` |
 | PARA_MASK | Build the masked Keccak core | 0 | 0, 1 | Needs a Keccak algorithm on; `PARA_KEC_UNR` = 1; doubles the Keccak state and context memory | `sha_cap1.mask` |
 | PARA_SEED_SRC | Seed source of the mask PRNG | 0 | 0 = entropy port, 1 = seed registers | Shall be 0 when `PARA_MASK` = 0 | `sha_cap1.sdsrc` |
 | PARA_ALARM | Drive the alarm output | 0 | 0, 1 | Needs at least one fault parameter | `o_alarm` |
+| PARA_ASIL_TARGET | Set of safety mechanisms for a target level (DEC-054) | 0 | 0 = none, 1 = ASIL B, 2 = ASIL D | 1 and 2 build `PARA_FAULT_DUP`, `PARA_FAULT_PAR`, `PARA_ALARM` and `PARA_FAULT_ON` whatever their values are; `PARA_FAULT_REDO` stays free. With `PARA_AXI_DW` = 32 both FIFO depths shall be 64 or less | `sha_cap0.asil`; `sha_cap1` shows the options that are really built |
 
-**Illegal combinations (REQ-PARAM-001).** All `PARA_EN_*` equal to 0; a `PARA_*_UNR` that does not divide the round count; `PARA_S256_PIPE` or `PARA_S512_PIPE` other than 1; `PARA_KEC_PIPE` other than 1 (other than 2 when `PARA_MASK` = 1, DEC-036); `PARA_CTX_N` outside 1 to 16; `PARA_AXI_DW` not 32, 64 or 128; `PARA_AXI_AW` below 16; a FIFO depth that breaks its size rule; `PARA_MASK` or `PARA_SEED_SRC` above 1; `PARA_MASK` = 1 with no Keccak algorithm or with `PARA_KEC_UNR` other than 1; `PARA_SEED_SRC` = 1 with `PARA_MASK` = 0; `PARA_ALARM` = 1 with no fault parameter; `PARA_CTX_MEM` = 1 (DEC-016); and `PARA_AXI_DW` = 128 with a block that is not a multiple of 16 bytes (DEC-019). Every other value is legal (DEC-018: both stages of the RTL are delivered). Each one stops elaboration with an error naming the cause (DEC-017): a `generate if` on the illegal condition instantiates a module whose name states it, `m_vlsit_sha_ERR_` followed by the cause, which does not exist, so elaboration fails with that name. **Example 1:** `PARA_CTX_N` = 17 makes elaboration stop with the unknown module `m_vlsit_sha_ERR_ctx_n_out_of_range`; `PARA_CTX_N` = 16 elaborates. **Example 2:** `PARA_CTX_MEM` = 1 stops with `m_vlsit_sha_ERR_ctx_mem_unsupported`.
+**Illegal combinations (REQ-PARAM-001).** All `PARA_EN_*` equal to 0; a `PARA_*_UNR` that does not divide the round count; `PARA_S256_PIPE` or `PARA_S512_PIPE` other than 1; `PARA_KEC_PIPE` other than 1 (other than 2 when `PARA_MASK` = 1, DEC-036); `PARA_CTX_N` outside 1 to 16; `PARA_AXI_DW` not 32, 64 or 128; `PARA_AXI_AW` below 16; a FIFO depth that breaks its size rule; `PARA_MASK` or `PARA_SEED_SRC` above 1; `PARA_MASK` = 1 with no Keccak algorithm or with `PARA_KEC_UNR` other than 1; `PARA_SEED_SRC` = 1 with `PARA_MASK` = 0; `PARA_ALARM` = 1 with no fault parameter and `PARA_ASIL_TARGET` = 0; a fault parameter, `PARA_ALARM` or `PARA_FAULT_ON` above 1; `PARA_ASIL_TARGET` above 2; `PARA_ASIL_TARGET` other than 0 with `PARA_AXI_DW` = 32 and a FIFO depth above 64 (DEC-050); `PARA_CTX_MEM` = 1 (DEC-016); and `PARA_AXI_DW` = 128 with a block that is not a multiple of 16 bytes (DEC-019). Every other value is legal (DEC-018: both stages of the RTL are delivered). Each one stops elaboration with an error naming the cause (DEC-017): a `generate if` on the illegal condition instantiates a module whose name states it, `m_vlsit_sha_ERR_` followed by the cause, which does not exist, so elaboration fails with that name. **Example 1:** `PARA_CTX_N` = 17 makes elaboration stop with the unknown module `m_vlsit_sha_ERR_ctx_n_out_of_range`; `PARA_CTX_N` = 16 elaborates. **Example 2:** `PARA_CTX_MEM` = 1 stops with `m_vlsit_sha_ERR_ctx_mem_unsupported`.
 
 | Configuration | Parameter overrides | Features/interfaces | Expected hierarchy | Elaboration/lint/synthesis target |
 |---|---|---|---|---|
@@ -436,6 +451,20 @@ Parameters follow R-045 and the PAR-02 comment format of REF-003 in the RTL; thi
 | CFG-BOOT | `PARA_EN_SHA224`, `_SHA256`, `_SHA384`, `_SHA512` = 1; `PARA_S256_UNR` = 2; `PARA_S512_UNR` = 2; `PARA_DMA` = 1 | Secure boot | CFG-BASE plus core512, dma | same |
 | CFG-STOR | `PARA_EN_SHA256`, `_SHA3_256`, `_SHAKE256` = 1; `PARA_S256_UNR` = 4; `PARA_KEC_UNR` = 2; `PARA_CTX_N` = 4; `PARA_AXI_DW` = 64 (DEC-019); `PARA_DMA` = 1; `PARA_FAULT_PAR` = 1; `PARA_FAULT_REDO` = 1 | Storage controller | core256, keccak, fault, dma | same |
 | CFG-FULL | All `PARA_EN_*` = 1; `PARA_CTX_N` = 16; `PARA_AXI_DW` = 64 (DEC-019); `PARA_DMA`, `PARA_MASK`, `PARA_FAULT_DUP`, `PARA_FAULT_PAR`, `PARA_FAULT_REDO`, `PARA_ALARM`, `PARA_CSR_ASYNC` = 1; `PARA_KEC_PIPE` = 2 | Corner coverage | All blocks including keccak_dom, prng | same |
+
+**What `PARA_ASIL_TARGET` builds:**
+
+| Mechanism | 0 | 1 (ASIL B) | 2 (ASIL D) |
+|---|---|---|---|
+| Duplicate of the sequencer, the cores and the fault logic | `PARA_FAULT_DUP` | yes | yes |
+| Parity in the cores and the sequencer | `PARA_FAULT_PAR` | yes | yes |
+| Check of FIFO words and state words | Parity, `PARA_FAULT_PAR` | Error detecting code | Error detecting code |
+| Detection always on; alarm output | `PARA_FAULT_ON`; `PARA_ALARM` | yes | yes |
+| Duplicate of the digest selection and of the AXI4 subordinate | no | no | yes |
+| Control check of the FIFOs | no | no | yes |
+| Recompute | `PARA_FAULT_REDO` | `PARA_FAULT_REDO` | `PARA_FAULT_REDO` |
+
+The parameter selects mechanisms; it is not a certificate. The safety analysis in `../safety/` states the assumptions and which mechanisms the system shall add.
 
 ## 9. Data representation and arithmetic
 
@@ -487,7 +516,7 @@ State of one context (read in `sha_sts.cstate` for the selected context).
 | OP-008 | Any state | `sha_cmd.clear`: zero the state memory, empty the FIFOs of the selected context and overwrite their used entries, keep the algorithm field | Context FREE | 3 cycles for the state (ASM-005); FIFO storage N + 9 cycles (10.4) |
 | OP-009 | `PARA_MASK` = 1, `PARA_SEED_SRC` = 1; eight `sha_seed` words written (or, with `PARA_SEED_SRC` = 0, eight words taken from the entropy port after every reset) | `sha_cmd.seed`: load the PRNG (with the entropy port the PRNG loads itself) | `sha_sts.seeded` = 1 | about 26 cycles after the last seed word is taken (measured at the entropy port, WF-013: one load cycle, 24 warm-up rounds, then the status bit; the seed command path loads the same way) |
 | OP-010 | `sha_ctrl.dmaen` = 1 | Request, acknowledge, burst moves words | Words in or out without the CPU | 4-phase handshake |
-| OP-011 | Fault enabled and mismatch | Apply `sha_sec.resp`: gate, lock, clear, alarm | `sha_irq_raw.flt`; `o_alarm` as selected | The response is active in the cycle after the mismatch is registered |
+| OP-011 | Fault enabled and mismatch | Apply `sha_sec.resp`: gate, lock, clear, alarm | `sha_irq_raw.flt`; `o_alarm` as selected | The lock is active in the cycle after the mismatch is registered; the gate in the cycle in which it is registered. A digest word whose own parity is wrong gets SLVERR and zero in the same beat (DEC-044). A soft reset command in the same cycle wins |
 
 ### 10.3 Cycle-level behavior
 
@@ -561,11 +590,23 @@ Cycle table of one SHA-256 block with `PARA_S256_UNR` = 1 and `PARA_S256_PIPE` =
 
 | Storage ID | Kind | Depth × width | Ports | Read latency | Write mask | Reset/init | ECC/parity | Implementation |
 |---|---|---|---|---|---|---|---|---|
-| MEM-001 | Input FIFO (per context) | `PARA_IN_DEPTH` x `PARA_AXI_DW` | 1 write, 1 read | 1 cycle (first-word fall-through) | None | Not reset; level reset | Parity when `PARA_FAULT_PAR` | Reuses the library synchronous FIFO (002_SyncFIFO), inferred |
-| MEM-002 | Output FIFO (per context) | `PARA_OUT_DEPTH` x `PARA_AXI_DW` | 1 write, 1 read | 1 cycle | None | Not reset; level reset | Parity when `PARA_FAULT_PAR` | same |
-| MEM-003 | Context memory | `PARA_CTX_N` x 256, 512 or 1600 bits plus 80 bits of control (width of the largest core built; twice the Keccak part when `PARA_MASK`) | 1 read, 1 write | 1 cycle (flip-flops) or macro latency | None | Not reset; context state reset | Parity when `PARA_FAULT_PAR` | Flip-flops or SRAM macro by `PARA_CTX_MEM` |
+| MEM-001 | Input FIFO (per context) | `PARA_IN_DEPTH` x `PARA_AXI_DW` | 1 write, 1 read | 1 cycle (first-word fall-through) | None | Not reset; level reset | Parity when `PARA_FAULT_PAR`; 7 check bits per 32 bits when `PARA_ASIL_TARGET` >= 1 | Reuses the library synchronous FIFO (002_SyncFIFO), inferred |
+| MEM-002 | Output FIFO (per context) | `PARA_OUT_DEPTH` x `PARA_AXI_DW` | 1 write, 1 read | 1 cycle | None | Not reset; level reset | Parity when `PARA_FAULT_PAR`; 7 check bits per 32 bits when `PARA_ASIL_TARGET` >= 1 | same |
+| MEM-003 | Context memory | `PARA_CTX_N` x 256, 512 or 1600 bits plus 80 bits of control (width of the largest core built; twice the Keccak part when `PARA_MASK`) | 1 read, 1 write | 1 cycle (flip-flops) or macro latency | None | Not reset; context state reset | Parity when `PARA_FAULT_PAR`; 7 check bits per 32 bits when `PARA_ASIL_TARGET` >= 1 | Flip-flops or SRAM macro by `PARA_CTX_MEM` |
 
 The context memory is read when a block starts and written when it ends; both ports are used by the sequencer only, but the two can address the same context in one cycle (the block of a context ends in the cycle in which it is aborted or cleared); the zero write of port B then wins and the result of the block is not written (DEC-026). A context in the FREE state is never read. With `PARA_CTX_MEM` = 1 the macro, wrapper and memory-compiler flow are chosen by the integrator (TBD-006).
+
+**Error detecting code (DEC-050).** With `PARA_ASIL_TARGET` >= 1 each 32-bit lane has 7 check bits. Check bit k is the XOR of the data bits of mask k and of bit k of a tag. The masks of k = 0 to 6 are `0000_1FFF`, `007F_E007`, `1F81_E078`, `E38E_2388`, `6CB2_4C91`, `B554_9522` and `DA69_1A44` (hexadecimal): each data bit is in exactly 3 check bits, and no two data bits have the same 3. The code only detects; it corrects nothing. The tag is not stored on its own:
+
+| Storage | Tag before inversion | Finds |
+|---|---|---|
+| FIFO word, 32-bit bus | 7-bit order number of the word in its context, XOR the context number in the upper 4 bits | Lost, repeated and old words |
+| FIFO word, 64-bit and 128-bit bus | The same with a 14-bit order number; the lanes hold its low and high half in turn | Same |
+| State word | {context number, number of the last write modulo 8} | Wrong context, lost write |
+
+All tags are inverted, so an all-zero entry is not a valid first word. Both counters of a FIFO start again at 0 after a clear. The writes of the context memory are counted from the requests of the duplicate sequencer. With a 32-bit bus the order number tells at most 128 words apart, so the depth is limited to 64.
+
+**Control check of the FIFOs (DEC-052).** With `PARA_ASIL_TARGET` = 2 a second clear control and a second level counter run beside those of each FIFO, and the full and empty flags of the library FIFO are predicted: empty follows a pop at once and a push one cycle later, full follows a push at once and a pop one cycle later. The flags are compared in every cycle outside a clear, the rest in every cycle.
 
 ## 11. Register and programming model
 
@@ -577,7 +618,7 @@ The CSR specification of this IP is defined only in the workbook REF-005. This d
 |---|---|
 | CSR workbook file | `csr/VLSIT_SHA2_SHA3_HASH_CSR.xlsx` in the folder of this specification, built from `csr/sha_regs.json` by `csr/gen_sha_csr_json.py` and `vlsit_csr_tool.py fill --auto-reserved` |
 | Sheet used for this IP | `ASYNC_CSR` |
-| Workbook revision / date | Revision 1 (`sha_cap0.rev` = 1), 2026-11-09 |
+| Workbook revision / date | Revision 1 (`sha_cap0.rev` = 1), 2026-12-26 (fields `sha_cap1.fon` and `sha_cap0.asil` and register `sha_ftst` added) |
 | CSR generator | APB-CSR-Generator, version 3.5, commit 7230ab2 (`https://github.com/nguyenquanicd/APB-CSR-Generator`) |
 | CSR module name | `m_vlsit_csr_sha` |
 | Register prefix | `sha` |
@@ -585,7 +626,7 @@ The CSR specification of this IP is defined only in the workbook REF-005. This d
 | APB clock and register clock | `i_clk_apb` is the APB clock (CLK-APB); `i_clk_reg` is connected to `i_clk_core` (CLK-CORE) |
 | Source of `i_protect_en` and `i_slverr_en` | IP input ports of the same names, constant after reset |
 
-Registers: capability (`sha_cap0`, `sha_cap1`), control (`sha_ctrl`), command (`sha_cmd`, type `rwi`), length (`sha_len`), DMA (`sha_dmac`), security (`sha_sec`), seed (`sha_seed`, eight write-only words, `PARAMETERIZED` repeat), status (`sha_sts`, `sha_lvl`, `sha_blk`, `sha_byte`, `sha_dvld`), error record (`sha_err`, `sha_erra`), interrupts (`sha_irq_raw`, `sha_irq_en`, `sha_irq_inj`, `sha_irq_sts`). The registers are global; the field `sha_ctrl.ctxsel` selects the context to which the commands, `sha_len` and the read-back registers refer (DEC-012). Software that serves several contexts from several threads shall serialize its accesses to `sha_ctrl.ctxsel` (ASM-010).
+Registers: capability (`sha_cap0`, `sha_cap1`), control (`sha_ctrl`), command (`sha_cmd`, type `rwi`), length (`sha_len`), DMA (`sha_dmac`), security (`sha_sec`), self-test of the fault checkers (`sha_ftst`), seed (`sha_seed`, eight write-only words, `PARAMETERIZED` repeat), status (`sha_sts`, `sha_lvl`, `sha_blk`, `sha_byte`, `sha_dvld`), error record (`sha_err`, `sha_erra`), interrupts (`sha_irq_raw`, `sha_irq_en`, `sha_irq_inj`, `sha_irq_sts`). The registers are global; the field `sha_ctrl.ctxsel` selects the context to which the commands, `sha_len` and the read-back registers refer (DEC-012). Software that serves several contexts from several threads shall serialize its accesses to `sha_ctrl.ctxsel` (ASM-010).
 
 ### 11.2 Software sequences
 
@@ -637,7 +678,7 @@ flowchart TD
 |---|---|---|---|---|---|
 | S01 | Read capability | M | APB4 read | Read `sha_cap0.alg`, `sha_cap0.ctxn`, `sha_cap0.axiw`, `sha_cap1.*` | Learn which algorithms, contexts, unrolling and options this instance has before programming |
 | S02 | Seed the mask generator | O (when `sha_cap1.mask` = 1 and `sha_cap1.sdsrc` = 1) | APB4 write and read | Write eight words to `sha_seed[0]` to `sha_seed[7]`.`wd`; write `sha_cmd.seed` = 1; poll `sha_sts.seeded` until 1 | Give the random generator its seed; with the entropy port this step is not needed |
-| S03 | Program security options | O (when a security option is wanted) | APB4 write | Write `sha_sec.zero`, `sha_sec.fault`, `sha_sec.fdup`, `sha_sec.fpar`, `sha_sec.fredo`, `sha_sec.resp` while `sha_sts.idle` = 1 | Select clearing, fault detection and fault responses; only options built in `sha_cap1` may be set |
+| S03 | Program security options | O (when a security option is wanted) | APB4 write | Write `sha_sec.zero`, `sha_sec.fault`, `sha_sec.fdup`, `sha_sec.fpar`, `sha_sec.fredo`, `sha_sec.resp` while `sha_sts.idle` = 1 | Select clearing, fault detection and fault responses; only options built in `sha_cap1` may be set. With `sha_cap1.fon` = 1 the fault, duplicate and parity fields and the response bits 0, 1 and 3 have no effect: they are always on |
 | S04 | Program the DMA burst | O (when an external DMA moves the data) | APB4 write | Write `sha_dmac.burst`, `sha_dmac.tmo`; write `sha_ctrl.dmaen` = 1 | Match the burst of the IP to the DMA controller |
 | S05 | Select algorithm and context, enable | M | APB4 write | Write `sha_ctrl.algo`, `sha_ctrl.ctxsel`, `sha_ctrl.mask` (if wanted), `sha_ctrl.en` = 1 | Choose the algorithm for the next message and the context it runs in |
 | S06 | Start the message | M | APB4 write and read | Write `sha_cmd.init` = 1; poll until the bit reads 0 | Load the initial value and clear the counters and the FIFOs of the context |
@@ -660,13 +701,15 @@ A software write to an `rwi` field wins over a hardware load of the same field i
 | `sha_cap0.alg` | status in | LPARA_ALG_MAP derived from the `PARA_EN_*` parameters | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap0.ctxn` | status in | `PARA_CTX_N` | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap0.axiw` | status in | code of `PARA_AXI_DW` | CLK-CORE (register clock) | Constant after elaboration |
+| `sha_cap0.asil` | status in | `PARA_ASIL_TARGET` | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap0.rev` | status in | constant 1 | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.s256unr` | status in | `PARA_S256_UNR` (0 when no SHA-224 or SHA-256) | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.s512unr` | status in | `PARA_S512_UNR` (0 when no SHA-512 type) | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.kecunr` | status in | `PARA_KEC_UNR` (0 when no SHA-3 type) | CLK-CORE (register clock) | Constant after elaboration |
-| `sha_cap1.fdup` | status in | `PARA_FAULT_DUP` | CLK-CORE (register clock) | Constant after elaboration |
-| `sha_cap1.fpar` | status in | `PARA_FAULT_PAR` | CLK-CORE (register clock) | Constant after elaboration |
+| `sha_cap1.fdup` | status in | 1 when the duplicate is built (`PARA_FAULT_DUP` or `PARA_ASIL_TARGET`) | CLK-CORE (register clock) | Constant after elaboration |
+| `sha_cap1.fpar` | status in | 1 when the parity detection is built (`PARA_FAULT_PAR` or `PARA_ASIL_TARGET`) | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.fredo` | status in | `PARA_FAULT_REDO` | CLK-CORE (register clock) | Constant after elaboration |
+| `sha_cap1.fon` | status in | `PARA_FAULT_ON`, 1 with `PARA_ASIL_TARGET` (0 when neither duplicate nor parity is built) | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.mask` | status in | `PARA_MASK` | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.zero` | status in | `PARA_ZERO` | CLK-CORE (register clock) | Constant after elaboration |
 | `sha_cap1.dma` | status in | `PARA_DMA` | CLK-CORE (register clock) | Constant after elaboration |
@@ -691,6 +734,7 @@ A software write to an `rwi` field wins over a hardware load of the same field i
 | `sha_sec.fpar` | control out | Select of the parity check | CLK-CORE (register clock) | Static while software does not write it |
 | `sha_sec.fredo` | control out | Select of the recompute compare | CLK-CORE (register clock) | Static while software does not write it |
 | `sha_sec.resp` | control out | Response mask of `m_vlsit_sha_fault` | CLK-CORE (register clock) | Static while software does not write it |
+| `sha_ftst.sel` | control out | Self-test inputs of the checkers (DEC-047); bits 12 to 17 have a load only with `PARA_ASIL_TARGET` = 2 | CLK-CORE (register clock) | Level; zero while real messages are hashed |
 | `sha_seed.wd` | control out (write-only, hardware clear) | Seed word n to `m_vlsit_sha_prng` | CLK-CORE (register clock) | Held one clock; the IP clears it after use |
 | `sha_sts.busy` | status in | Busy flag of `m_vlsit_sha_seq` | CLK-CORE (register clock) | Level of the core domain; value of the context chosen by `sha_ctrl.ctxsel` where it is per context |
 | `sha_sts.idle` | status in | Idle flag of `m_vlsit_sha_seq` | CLK-CORE (register clock) | Level of the core domain; value of the context chosen by `sha_ctrl.ctxsel` where it is per context |
@@ -770,7 +814,7 @@ Behavior of the generated module (APB-CSR-Generator 3.5, workbook with Asynchron
 | ERR-002 | Read of an empty output FIFO, except the padding of a short DMA burst (DEC-022) | `rdata` 0 and SLVERR for each beat without a word (DEC-043); `sha_err.kind` = 2; `sha_err.udf` counts | `sha_irq_raw.udf` | Write 1 | Cleared by reset |
 | ERR-003 | Wrong window direction, bad context number, WRAP or reserved burst code, narrow size, partial `wstrb` | SLVERR; `sha_err.kind` = 3 or 4; `sha_erra.addr` gives the address | `sha_irq_raw.axi` | Write 1 | Cleared by reset |
 | ERR-004 | Command or value rejected: algorithm not built, context busy or out of range, `sha_len.tail` too large, `sha_dmac.burst` illegal, or above `PARA_OUT_DEPTH` with `sha_dmac.tmo` = 0 while a digest waits for the output channel (DEC-040), an option selected that is not built (DEC-041), `final` while not absorbing, `seed` with `PARA_MASK` = 0 or with the entropy-port source (DEC-025) | No state change | `sha_irq_raw.cfg` | Write 1 | Cleared by reset |
-| ERR-005 | Fault detection mismatch (duplicate, parity, recompute) | Responses of `sha_sec.resp`; `sha_sts.locked` when locked; context state 0xF | `sha_irq_raw.flt` | Soft reset command | Lock cleared by soft reset |
+| ERR-005 | Fault detection mismatch (duplicate, parity, recompute) | Responses of `sha_sec.resp`; `sha_sts.locked` when locked; context state 0xF for a core or recompute mismatch, unchanged for a parity or sequencer mismatch | `sha_irq_raw.flt` | Soft reset command | Lock cleared by soft reset |
 | ERR-006 | Masked core needs random bits and the PRNG is not seeded or has no entropy | The masked context waits; no masked block runs; the other contexts go on | `sha_irq_raw.ent` | Seed or supply entropy; write 1 | Cleared by reset |
 | ERR-007 | DMA burst timer expired with a short digest | Burst padded with zeros; `sha_dvld.words` valid count | `sha_irq_raw.tmo` | Read `sha_dvld.words`; write 1 | Cleared by reset |
 | ERR-008 | Message longer than 2^61 - 1 bytes (a count of exactly 2^61 is judged at `final`, because a partial last word lowers it) | Digest discarded; `sha_err.kind` = 5, `sha_err.ctx` the context, `sha_erra.addr` = 0; context returns to FREE | `sha_irq_raw.len` | Write 1 | Cleared by reset |
@@ -804,8 +848,8 @@ Checks of the user's numbers: 4 MiB of SHA-256 is 65536 blocks plus one padding 
 
 | Metric ID | Metric | Target / limit | Conditions | Measurement method | Hard / goal |
 |---|---|---|---|---|---|
-| PPA-001 | Maximum frequency | At least 446 MHz for CFG-BOOT (derived above); other configurations not stated | Library, corner and voltage not chosen (TBD-005). Estimate with a free 45 nm library: 213 MHz, target not reached | STA with the SDC of section 17 | Goal until the library is chosen; at risk |
-| PPA-002 | Area | Not stated; estimate 0.194 mm2 (CFG-BASE) and 0.327 mm2 (CFG-BOOT) in a free 45 nm library | Library not chosen | Cell area from synthesis | TBD-005 |
+| PPA-001 | Maximum frequency | At least 446 MHz for CFG-BOOT (derived above); other configurations not stated | Library, corner and voltage not chosen (TBD-005). Estimate with a free 45 nm library: 217 MHz, target not reached | STA with the SDC of section 17 | Goal until the library is chosen; at risk |
+| PPA-002 | Area | Not stated; estimate 0.194 mm2 (CFG-BASE), 0.328 mm2 (CFG-BOOT) and 0.598 mm2 (CFG-BOOT with every fault detection) in a free 45 nm library | Library not chosen | Cell area from synthesis | TBD-005 |
 | PPA-003 | Dynamic and leakage power | Not stated | Activity and corner not chosen | Tool power report | TBD-005 |
 | PERF-001 | 4 MiB SHA-256 or SHA-384 hash time | At most 5 ms | CFG-BOOT, 500 MHz sizing | Cycle count in simulation, analysis above | Hard (user) |
 | PERF-002 | Sustained throughput | At least 8 Gbit/s | CFG-STOR, one SHA-256 or SHA3-256 stream | Cycle count in simulation | Hard (user) |
@@ -813,16 +857,23 @@ Checks of the user's numbers: 4 MiB of SHA-256 is 65536 blocks plus one padding 
 
 With `PARA_ZERO` = 1 a new message on the same context waits for the overwrite of the FIFOs (section 10.4). This matters for many short messages on one context: a 64-byte message on a 64-bit window uses 8 entries, so its first word can enter 26 cycles after the last digest read of the message before; with several contexts the overwrite of one context runs while another works.
 
-**Estimate of 2026-12-25 (`syn/run_syn.sh`, RTL with the change of DEC-021).** Yosys and ABC with the free 45 nm library FreePDK45 (`gscl45nm.lib`, typical corner, 1.1 V), before placement: cell delays with pin loads, no wires, no clock tree.
+**Estimate of 2026-12-26 (`syn/run_syn.sh`, RTL with the changes of DEC-044 to DEC-048).** Yosys and ABC with the free 45 nm library FreePDK45 (`gscl45nm.lib`, typical corner, 1.1 V), before placement: cell delays with pin loads, no wires, no clock tree.
 
 | Configuration | Slowest register path | Frequency | Cell area | Slowest paths |
 |---|---:|---:|---:|---|
-| CFG-BASE | 2.79 ns | 359 MHz | 0.194 mm2 | SHA-256 message schedule and round; byte counter of the message |
-| CFG-BOOT | 4.69 ns | 213 MHz | 0.327 mm2 | Double round of SHA-512 (4.69 ns) and SHA-256 (4.59 ns); byte counter of the message (4.26 ns) |
+| CFG-BASE | 2.72 ns | 368 MHz | 0.194 mm2 | SHA-256 message schedule and round; byte counter of the message |
+| CFG-BOOT | 4.60 ns | 217 MHz | 0.328 mm2 | Double round of SHA-512 (4.60 ns) and SHA-256 (4.47 ns); byte counter of the message (4.53 ns) |
+| CFG-BOOT with `PARA_FAULT_DUP`, `PARA_FAULT_PAR`, `PARA_FAULT_REDO` and `PARA_ALARM` = 1 (`run_syn.sh safe`) | 5.18 ns | 193 MHz | 0.598 mm2 | Double round of SHA-512 with its parity (5.18 ns); byte counter of the duplicate sequencer (5.05 ns); compare of the two sequencers (4.93 ns) |
+| CFG-BOOT with `PARA_ASIL_TARGET` = 1 (`run_syn.sh asilb`) | 5.28 ns | 189 MHz | 0.616 mm2 | Double round of SHA-512 with its parity (5.28 ns); compare of the two sequencers (5.12 ns) |
+| CFG-BOOT with `PARA_ASIL_TARGET` = 2 (`run_syn.sh asild`) | 5.21 ns | 192 MHz | 0.624 mm2 | Double round of SHA-512 with its parity (5.21 ns); byte counter of the duplicate sequencer (5.14 ns); compare of the two sequencers (4.93 ns) |
 
-The estimate moves by up to 10 % between two runs on slightly different RTL, because the mapping is heuristic. Before the change of DEC-021 it gave 395 MHz and 217 MHz; the FIFO clear control is on none of the slowest paths and adds 21 flip-flops to these builds.
+All fault detection together makes CFG-BOOT 1.8 times as large and about 12 % slower in this estimate. In its netlist the two copies share no flip-flop: 1195 flip-flops of the second sequencer, 1031 and 2055 of the second SHA-256 and SHA-512 core and 3 of the second fault logic exist beside the originals. Another synthesis tool can merge them (section 14.3).
 
-**The boot target has no support from this estimate.** CFG-BOOT needs 446 MHz (2.24 ns) for 4 MiB of SHA-256 in 5 ms; at 213 MHz the time is 10.5 ms, and 6.5 ms with SHA-384. A smaller technology and a synthesis tool that merges adders into carry-save form give shorter paths, but how much is not known. If the estimate stays above 2.24 ns with the real library, the round logic needs carry-save adders or a precomputed sum of the round constant and the message word, and the path from `sha_ctrl.ctxsel` and `i_axi_wstrb` through `o_axi_wready` to the byte counter needs a register. Timing closure is not claimed from this estimate.
+The first three rows are from the RTL before DEC-049 to DEC-054, the two `PARA_ASIL_TARGET` rows from the RTL with them. Level 1 is 3.0 % and level 2 is 4.3 % larger than the build with all single options, which also contains the recompute that the levels do not force. The new checks are on none of the slowest paths, and the frequencies are equal within the scatter of the estimate. In the level 2 netlist the second digest selection (13 flip-flops), the second AXI4 subordinate (149) and the second clear control and level of the input FIFO (22) and of the output FIFO (20) exist beside the originals.
+
+The estimate moves by up to 10 % between two runs on slightly different RTL, because the mapping is heuristic. On 2026-12-25 it gave 359 MHz and 213 MHz, and before the change of DEC-021 395 MHz and 217 MHz; the FIFO clear control is on none of the slowest paths and adds 21 flip-flops to these builds.
+
+**The boot target has no support from this estimate.** CFG-BOOT needs 446 MHz (2.24 ns) for 4 MiB of SHA-256 in 5 ms; at 217 MHz the time is 10.3 ms, and 6.3 ms with SHA-384. A smaller technology and a synthesis tool that merges adders into carry-save form give shorter paths, but how much is not known. If the estimate stays above 2.24 ns with the real library, the round logic needs carry-save adders or a precomputed sum of the round constant and the message word, and the path from `sha_ctrl.ctxsel` and `i_axi_wstrb` through `o_axi_wready` to the byte counter needs a register. Timing closure is not claimed from this estimate.
 
 
 ## 14. RTL implementation contract
@@ -849,7 +900,12 @@ The VLSIT RTL Design Rules v2 (REF-003) is the mandatory RTL coding authority. T
 | `m_vlsit_sha_prng` | Mask random generator | top / `u_prng` (generate) | CLK-CORE | Seed, entropy |
 | `m_vlsit_sha_ctxmem` | Context memory | top / `u_ctxmem` | CLK-CORE | Read, write |
 | `m_vlsit_sha_dma` | DMA handshake and burst timer | top / `u_dma` (generate) | CLK-CORE | Request, ack, levels |
-| `m_vlsit_sha_fault` | Fault detection and responses | top / `u_fault` (generate) | CLK-CORE | Core outputs, responses |
+| `m_vlsit_sha_seq_sig` | Compare vector of a sequencer | top / `gen_lane_b.u_sig`, `gen_lane_b.u_sig_b` (generate) | CLK-CORE | Sequencer outputs, vector |
+| Duplicates with `PARA_FAULT_DUP` = 1 | Second sequencer and second core of each kind; second fault logic | top / `gen_lane_b.u_seq_b`, `gen_lane_b.gen_*_b`, `gen_fault_b.u_fault_b` | CLK-CORE, same reset as the originals | As the originals |
+| Duplicates with `PARA_ASIL_TARGET` = 2 | Second digest selection, second AXI4 subordinate and their compare vectors; second clear control and level of each FIFO | top / `gen_lane_b.gen_outp_b.u_outp_b`, `gen_axi_b.u_axi_sub_b`; ctx_fifo / `gen_ctl` | CLK-CORE, same reset as the originals | As the originals |
+| `m_vlsit_sha_axi_sig`, `m_vlsit_sha_outp_sig` | Compare vectors of an AXI4 subordinate and of a digest selection | top / `gen_axi_b.u_axi_sig*`, `gen_outp_b.u_outp_sig*` | CLK-CORE | Outputs, vector |
+| `m_vlsit_sha_edc` | Check bits of the error detecting code | ctx_fifo / `gen_edc.u_edc_wr`, `u_edc_rd`; ctxmem / `gen_edc.u_edc_*` | CLK-CORE | Data, tag, check bits |
+| `m_vlsit_sha_fault` | Fault detection and responses | top / `u_fault` | CLK-CORE | Core outputs, responses |
 | `m_vlsit_sha_irq` | Events and outputs | top / `u_irq` | CLK-CORE | Events, `o_irq`, `o_alarm` |
 | `m_vlsit_sha_outp` | Digest word pusher: reads the stored state and writes digest words to the output FIFO | top / `u_outp` | CLK-CORE | Context memory read port, FIFO push |
 | `m_vlsit_sha_sel` | Selected-context glue (HIE-02: keeps the top free of logic) | top / `u_sel` | CLK-CORE | Events, selects |
@@ -865,6 +921,7 @@ Each context FIFO is an instance of `m_vlsit_sfifo_top` of `002_SyncFIFO` inside
 | Frontend version and options | Not chosen; the project flow (Yosys / Verilator, from the OSS CAD Suite) is used for lint and for the estimate of section 13 (`syn/run_syn.sh`) |
 | Parameters/configuration | CFG-BASE, CFG-BOOT, CFG-STOR, CFG-FULL of section 8 |
 | Libraries/corners | None chosen (TBD-005); the estimate uses FreePDK45, typical corner |
+| Duplicates | The two copies are logically identical, so a synthesis tool may merge them. Register merging, boundary optimization and ungrouping shall be off for `gen_lane_b`, `gen_fault_b`, `gen_axi_b` and `gen_ctl`, and the netlist shall be checked for the flip-flops of both copies (DEC-048) |
 | Memory flow | Flip-flops by default; SRAM macro by `PARA_CTX_MEM` = 1 (TBD-006) |
 | Lint rule configuration | The rule check and lint of the skill `vlsit-rtl-generator` |
 
@@ -900,11 +957,21 @@ Block-level simulation of the top with a testbench built from this specification
 | TEST-018 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003 | Count cycles of 4 MiB SHA-256 and SHA-384 on CFG-BOOT and of a long SHA-256 and SHA3-256 stream on CFG-STOR | Cycles within the formula tolerance and under the limits at the stated clock | Simulation | CFG-BOOT, CFG-STOR |
 | TEST-019 | REQ-SEC-001 | Read the last digest word, then probe the state memory, the FIFO levels, the assembly buffers and the core registers | State, buffers and core registers zero and the FIFOs empty within 3 cycles; the used entries of both FIFOs zero within the FIFO depth plus 24 cycles, also after abort, clear, soft reset and a reset followed by a soft reset; a message that starts during the overwrite gives the right digest (tests `DEC021_*`) | Directed | CFG-BASE with `PARA_ZERO` |
 | TEST-020 | REQ-SEC-002 | Force a bit flip in a core, in the state and in a recompute | Fault event and each response of `sha_sec.resp` | Fault injection | CFG-STOR, CFG-FULL |
+| TEST-028 | REQ-SEC-004, REQ-SEC-005 | Flip one bit of the assembly buffer, the prefetch slot, the byte counter, the push flag, the front end state, the chaining value and the result in the done cycle; with the duplicate also of the second sequencer and core; flip the words of the output FIFO before a read with and without back pressure | Fault event, lock and alarm; every beat of the digest read is SLVERR with data 0; the next message after a soft reset is right | Fault injection (`fsafe_par64`, `fsafe_dup64`) | CFG-FULL |
+| TEST-029 | REQ-SEC-006 | The same faults with `PARA_FAULT_ON` = 1, `sha_sec` at its reset value and at 0 | As TEST-028 | Fault injection (`fsafe_on64`) | CFG-FULL |
+| TEST-030 | REQ-SEC-007 | Set each bit of `sha_ftst.sel` alone and hash a short message | Fault event, gate and alarm for each checker; no event before and after | Directed (`fsafe_on64`); one mutant of the RTL for each disabled checker shall be found. In every suite with `PARA_FAULT_DUP` = 1 the testbench also compares the verdicts of the two copies of the fault logic in every cycle without a self-test bit; a mutant with one wrongly connected compare input shall be found by this check | CFG-FULL |
+| TEST-031 | REQ-SEC-006 | The functional suites with the detection always on | No fault event in any suite | Regression (`fsafe_main64`, `fsafe_dma64`, `fsafe_dma32`, `fsafe_ctx16`, `fsafe_mask64`, `fsafe_async64`) | CFG-FULL |
+| TEST-032 | REQ-SEC-008 | Force the soft reset acknowledge of the first sequencer to 1 | Fault event, lock and alarm; the alarm stays after the force ends. The test fails on the RTL before DEC-049 | Fault injection (`asil_rec07`) | `PARA_FAULT_DUP`, `PARA_ALARM` = 1 |
+| TEST-033 | REQ-SEC-009 | Flip 1, 2 and 3 bits of a word of the input FIFO, of the output FIFO and of the context memory; move the read pointer of the input FIFO by one word forward and backward; suppress one write of the context memory | Fault event, lock and alarm; every beat of the digest read is SLVERR with data 0; the next message after a soft reset is right | Fault injection (`asil_b64`, `asil_b32`, `asil_d64`, `asil_d32`); enumeration of the code | Level 1 and 2 |
+| TEST-034 | REQ-SEC-010 | Change the word offset of one digest selection at different words, for SHA-256, SHA-512 and SHA3-512 | As TEST-033 | Fault injection (`asil_d64`, `asil_d32`) | Level 2 |
+| TEST-035 | REQ-SEC-011 | Full stuck, empty stuck, two wrong bits of the level, wrong state of the clear control | Fault event, lock and alarm; the next message after a soft reset is right | Fault injection (`asil_d64`, `asil_d32`) | Level 2 |
+| TEST-036 | REQ-SEC-012 | Change the read beat counter, the held word, the data output and the write context of the first AXI4 subordinate | As TEST-035; the alarm comes within 3 cycles after the first difference | Fault injection (`asil_d64`, `asil_d32`) | Level 2 |
+| TEST-037 | REQ-SEC-007, REQ-SEC-006 | Each bit of `sha_ftst.sel` alone; the functional suites at both levels | A fault event for each bit; no fault event in the functional suites. For each new check one mutant of the RTL without it shall be found | Directed (`asil_b64`, `asil_d64`), regression (`asil_b_*`, `asil_d_*`) | Level 1 and 2 |
 | TEST-021 | REQ-SEC-003 | Masked digests of every SHA-3 and SHAKE algorithm equal the reference for several seeds; share 1 is not zero during a masked block and is zero for an unmasked one; Welch t-test of the Hamming weight of each share in every cycle of a block, fixed message against random messages, with a control run without masking | Digest equal; |t| below 4.5 for both shares in all 48 cycles; the control run exceeds 4.5 (the test can see a leak) | Directed, statistical (`mask_reg`, `mask_stat`, `mask_statctl`, `verification/env/legacy_scripts/mask_stat.py`), inspection | CFG-FULL |
 | TEST-022 | REQ-RTL-001 | `vlsit_rtl_check.py`, lint, `vlsit_csr_generate.py verify` | No error | Static | All |
 | TEST-023 | REQ-DFT-001 | Scan insertion trial and check for clock gates | No gating cell | Static (`verification/env/legacy_scripts/static_checks.py` checks the clock structure and the absence of gating cells; the scan insertion trial needs a DFT tool and is not done) | All |
 | TEST-024 | REQ-PD-001 | Load the SDC of section 17 | Constraints complete | Static (`static_checks.py` checks that every port and clock of the SDC exists in the top module and every clock port has a clock; the load into an STA tool is not done) | All |
-| TEST-025 | REQ-RESET-001 | Random power-up state instead of a four-state X check | Same output hash with zero and with random initial values (3 seeds); the control mutant differs | Directed (`verification/env/legacy_scripts/xcheck.py`) | CFG-FULL without masking |
+| TEST-025 | REQ-RESET-001 | Random power-up state instead of a four-state X check | Same output hash with zero and with random initial values (3 seeds); the control mutant differs | Directed (`verification/env/legacy_scripts/xcheck.py`) | CFG-FULL without masking, `PARA_ZERO` = 0 and 1; the control mutant with 0, because with 1 every FIFO entry is overwritten before its first use |
 
 ### 15.3 Assertions and coverage
 
@@ -1015,6 +1082,12 @@ The system integrator checks each point; the IP cannot check them itself.
 | Secret keys | SHA-2 is not masked. A system that must resist power analysis uses HMAC with SHA-3 for secret keys, with `sha_ctrl.mask` = 1 | ASM-012 |
 | Reset during a secret message | Software gives `sha_cmd.srst` after the reset to clear the core registers and the FIFO storage | 7.3, DEC-021, DEC-030 |
 | Clock target | The library, the corner and the core clock are chosen and CFG-BOOT is synthesized before REQ-PERF-001 is called reachable | TBD-005 |
+| Duplicate logic | With `PARA_FAULT_DUP` = 1 or `PARA_ASIL_TARGET` >= 1 synthesis and layout keep both copies (section 14.3) | DEC-048 |
+| Clock and reset monitor | Both copies of the duplicated logic use one clock and one reset, so a clock or reset fault hits both in the same way. A system with a safety goal monitors `i_clk_core` and `i_rst_n_core` outside the IP | DEC-048 |
+| Self-test of the fault checkers | Software decides when the test of section 18 runs (for example once after each reset) and what it does when a checker stays silent | DEC-047 |
+| Use of the digest at level 2 | Software uses a digest only after it has read `sha_irq_raw.flt` = 0 after the last beat of the digest. A fault in the last output stage of the AXI4 subordinate can let one wrong word pass as OKAY; the alarm follows within 3 cycles | DEC-053 |
+| Safety mechanisms of the system | The analysis in `../safety/` counts on a timeout for the digest, a clock monitor, a reset monitor and a read-back of the control registers. Without them level 2 does not reach the ASIL D metrics | DEC-054 |
+| Missing result | A digest that never comes raises no fault event. Software uses a timeout for the done event | Section 18 |
 
 ## 18. Security, safety, and reliability
 
@@ -1024,9 +1097,11 @@ The system integrator checks each point; the IP cannot check them itself.
 | Access control / privilege | Required for registers: `i_protect_en` rejects non-secure APB accesses. The AXI4 windows have no privilege check; the integrator restricts them in the interconnect | TEST-010 |
 | Secure clearing / zeroization | Required when `PARA_ZERO` = 1: the state memory word, the assembly buffers (DEC-039) and the idle core registers are zero 3 cycles after the last digest word is read or after abort. The used entries of both FIFOs are overwritten with zero after every clear of a context (N + 9 cycles for N entries, section 10.4, DEC-021). **Known limits:** a hardware reset alone overwrites nothing, so software gives `sha_cmd.srst` after a reset that broke off a secret message (7.3); with `PARA_ZERO` = 0 the FIFOs are only emptied. `sha_cmd.clear` clears one context on demand. Clearing is not a side-channel countermeasure | TEST-019 |
 | Information leakage / side channels | Optional masking: two shares, fresh random bits for every non-linear step of a Keccak round, an extra register stage; the PRNG is seeded from the entropy port or from software. Security order: first. No claim about the second order, glitch-extended probing models other than that of the domain-oriented masking, timing or cache channels | Inspection, TEST-012, TEST-021 |
-| ECC/parity and fault detection | Optional by three parameters: duplicate core with comparison, parity on state and context memory, recompute and compare each block. Responses selected in `sha_sec.resp`: gate the digest, lock until soft reset, clear all state, drive `o_alarm` | TEST-020 |
-| Safety goal / integrity level | N/A: no functional-safety integrity level is claimed | N/A (not applicable to this item) |
-| Diagnostics, fail-safe state, recovery | After a fault with lock, all work stops until the soft reset command; `sha_sts.locked`, `sha_irq_raw.flt` and `o_alarm` report it; the digest of a faulty block is never returned when the gate response is on | TEST-020 |
+| ECC/parity and fault detection | Optional by three parameters: duplicate of the sequencer, the cores and the fault logic with comparison; parity on the core registers, context memory, FIFOs, assembly buffer, prefetch slot and context table; recompute and compare each block. Responses in `sha_sec.resp`: gate the digest, lock until soft reset, clear all state, drive `o_alarm`. With `PARA_FAULT_ON` = 1 (default) duplicate, parity, gate, lock and alarm need no software. `PARA_ASIL_TARGET` = 1 replaces the parity of FIFOs and context memory by an error detecting code with the order of the words; 2 adds a duplicate of the digest selection and of the AXI4 subordinate and a check of the FIFO control (section 8) | TEST-020, TEST-028, TEST-029, TEST-032 to TEST-037 |
+| Self-test of the fault checkers | `sha_ftst.sel` inverts one bit at the input of one checker, so the real path from the checker to the event, lock, gate and alarm works. Sequence: soft reset; write one bit; hash a message of at least one block and read the digest; check `sha_irq_raw.flt`; write 0; soft reset. With `sha_ftst.sel` bit 4 also `sha_sec.fredo` = 1. **Limit:** one bit position of each checker is tested, not every bit; the bit is inverted inside the compare, so the self-test does not show that the compare inputs are connected to the right copy (checked in simulation, TEST-030) | TEST-030 |
+| Not covered by the detection | **At every level:** the DMA handshake; the values of the control registers; a result that never comes; a fault of the common clock or reset; the state machines of the interrupt output; with a 32-bit bus and several contexts, a part of the wrong context selections of a FIFO. **Also at level 1:** the word selection of `m_vlsit_sha_outp`; the held beat and the state machines of the AXI4 subordinate; a stuck flag of a FIFO that stops the transfer. **Also at level 0:** the address of the context memory (a wrong context is read or written; the duplicate sequencer finds a wrong address at its output, not in the decoder); the word selection of `m_vlsit_sha_outp`; the held beat and the state machines of the AXI4 subordinate; the DMA handshake; the control registers of the sequencer outside the context table when `PARA_FAULT_DUP` = 0, except the unused state codes; an even number of flips in one parity group; a result that never comes; a fault of the common clock or reset | Inspection |
+| Safety goal / integrity level | `PARA_ASIL_TARGET` builds the mechanisms of an analysis for ASIL B or ASIL D as a safety element out of context (`../safety/`). The result is an estimate: the failure rates and the coverage values are assumptions, no fault injection campaign has measured them, and no level is certified | Analysis in `../safety/` |
+| Diagnostics, fail-safe state, recovery | After a fault with lock, all work stops until the soft reset command; `sha_sts.locked`, `sha_irq_raw.flt` and `o_alarm` report it; a digest word that comes from a detected fault is never returned as OKAY when the gate response is on (DEC-044) | TEST-020, TEST-028 |
 
 ## 19. Requirement-to-verification traceability
 
@@ -1057,6 +1132,15 @@ The system integrator checks each point; the IP cannot check them itself.
 | REQ-PERF-003 | Cores | TEST-018 | Simulation | All |
 | REQ-SEC-001 | `m_vlsit_sha_seq`, `m_vlsit_sha_ctxmem`, `m_vlsit_sha_fifo_clr` | TEST-019, SVA-005 | Simulation | `PARA_ZERO` = 1 |
 | REQ-SEC-002 | `m_vlsit_sha_fault` | TEST-020 | Fault injection | CFG-STOR, CFG-FULL |
+| REQ-SEC-004 | `m_vlsit_sha_axi_sub`, `m_vlsit_sha_fault` | TEST-028 | Fault injection | CFG-FULL |
+| REQ-SEC-005 | `m_vlsit_sha_seq`, `m_vlsit_sha_seq_sig`, `m_vlsit_sha_fault` | TEST-028 | Fault injection | CFG-FULL |
+| REQ-SEC-006 | `m_vlsit_sha_fault` | TEST-029, TEST-031 | Fault injection, regression | CFG-FULL |
+| REQ-SEC-007 | `sha_ftst`, all checkers | TEST-030 | Directed | CFG-FULL |
+| REQ-SEC-008 | `m_vlsit_sha_top`, `m_vlsit_sha_irq` | TEST-032 | Fault injection | `PARA_FAULT_DUP` = 1 |
+| REQ-SEC-009 | `m_vlsit_sha_edc`, `m_vlsit_sha_ctx_fifo`, `m_vlsit_sha_ctxmem` | TEST-033 | Enumeration, fault injection | Level 1 and 2 |
+| REQ-SEC-010 | `gen_outp_b`, `m_vlsit_sha_outp_sig`, `m_vlsit_sha_fault` | TEST-034 | Fault injection | Level 2 |
+| REQ-SEC-011 | `m_vlsit_sha_ctx_fifo` (`gen_ctl`) | TEST-035 | Fault injection | Level 2 |
+| REQ-SEC-012 | `gen_axi_b`, `m_vlsit_sha_axi_sig`, `m_vlsit_sha_fault` | TEST-036 | Fault injection | Level 2 |
 | REQ-SEC-003 | `m_vlsit_sha_keccak_dom`, `m_vlsit_sha_prng` | TEST-021 | Inspection, simulation | CFG-FULL |
 | REQ-RTL-001 | All | TEST-022 | Rule check, lint | All |
 | REQ-VER-001 | N/A (document) | Section 15 | Review | All |
@@ -1111,6 +1195,17 @@ Decisions DEC-001 to DEC-008, DEC-010, DEC-013 and DEC-014 were answered by the 
 | DEC-041 | Decision | Selecting an option that is not built (`mask`, `dmaen`, `fdup`, `fpar`, `fredo`, resp bit 3) raises the configuration event once and has no other effect; `sha_cmd.clear` with `PARA_ZERO` = 0 is rejected with the same event. `sha_sec.zero` = 1 raises no event because 1 is its reset value | 4, 12; REQ-ERR-001 | Fix of review PB-12, 2026-12-23; confirmed by the designer 2026-12-25 |
 | DEC-042 | Decision | A hardware set of `sha_irq_raw.cdone` that meets a software write of `sha_irq_raw` is delayed by one cycle, so neither the set nor the clear of other contexts is lost. The generated register block gives the write event (workbook key Register Event Sideband = 1) | 6.4, 11; REQ-INT-001 | Fix of review PB-10, 2026-12-23; confirmed by the designer 2026-12-25 |
 | DEC-043 | Decision | A beat that reads an empty output FIFO gets SLVERR and zero data with the underflow event, except the zero padding of a short DMA burst (DEC-022), which stays OKAY. The done event is raised once for each message, when the whole digest or the first SHAKE block is in the output FIFO, or that FIFO is full. `sha_sts.ready` is 1 from then on while at least one word is in the FIFO. Asked 2026-12-24, options: A SLVERR and zero (chosen), B hold RVALID low, C zero with OKAY as before. Reason: a zero with OKAY looks like a digest, and a held read can block the bus without limit | 5.3, 6.3, 6.4, 10.1, 12; REQ-IF-001, REQ-ERR-001, REQ-INT-001 | Decided by user 2026-12-24 (PB-03 of the specification review) |
+| DEC-044 | Decision | A digest word with a parity error that leaves the output FIFO gets SLVERR and zero in its own beat when the gate response is selected; before, the word was returned as OKAY and the gate closed one cycle later. The gate also closes one cycle earlier for every other fault | 6.3, 18; REQ-SEC-004 | The designer asked for the fix on 2026-12-26; the details are an author choice, to be confirmed |
+| DEC-045 | Decision | The path before the core is protected in two ways. Duplicate: a second sequencer with the same inputs drives the duplicate cores, and the outputs of both sequencers are compared in every cycle; an output without a meaning in the cycle is set to zero before the compare, because it can come from a register without reset. Parity: one bit per 32 bits of the assembly buffer (checked when it is padded) and of the prefetch slot (checked when a core loads it), one bit per entry of the context table (checked in every cycle), and the unused state codes are errors. The parity of the SHA-2 cores now covers the chaining value, and all cores are checked in the done cycle too. This extends DEC-035 | 8, 18; REQ-SEC-005 | The designer asked for the fix on 2026-12-26; the details are an author choice, to be confirmed |
+| DEC-046 | Decision | `PARA_FAULT_ON` = 1 (default) makes the built duplicate and parity detections and the gate, lock and alarm responses independent of `sha_sec`, so neither missing software nor an upset of an enable bit switches them off. Recompute stays a software choice because it halves the throughput. Without a fault parameter nothing changes | 8, 11, 18; REQ-SEC-006 | The designer asked for the fix on 2026-12-26; the details are an author choice, to be confirmed |
+| DEC-047 | Decision | Register `sha_ftst`: one bit for each of the 12 checkers inverts one bit at the input of that checker. `sha_irq_inj` stays a test of the interrupt path only | 11, 18; REQ-SEC-007 | The designer asked for the fix on 2026-12-26; the details are an author choice, to be confirmed |
+| DEC-048 | Decision | With `PARA_FAULT_DUP` = 1 the fault logic exists twice; both see all compares and parity flags, and each alone gives the responses. The outputs of the second one are added inside the first one. The recompute compare exists once. Both copies of the duplicated logic use the same clock and the same synchronized reset: the duplicated logic stays in one clock domain with no synchronizer inside, so the two copies cannot differ by a cycle and raise a false alarm. A fault of the common clock or reset is therefore not detected and needs a monitor outside the IP | 14.3, 17.3, 18 | Single reset: decided by user 2026-12-26. Rest: the designer asked for the fix on 2026-12-26; the details are an author choice, to be confirmed |
+| DEC-049 | Decision | Each copy of the fault logic takes the soft reset acknowledge of its own sequencer, and the alarm flag clears only when both sequencers acknowledge. Before, a stuck acknowledge of the first sequencer cleared and masked both copies | 6.4, 18; REQ-SEC-008 | Change plan approved by the user 2026-12-26 |
+| DEC-050 | Decision | Error detecting code of 7 bits per 32 bits with the order number (FIFO) or the context and write number (context memory) instead of parity at level 1 and 2 (section 10.5). It detects and never corrects. With a 32-bit bus the FIFO depth is at most 64, because the 7-bit order number cannot tell the turns of a deeper FIFO apart | 8, 10.5, 18; REQ-SEC-009 | Change plan approved by the user 2026-12-26 |
+| DEC-051 | Decision | A second digest selection at level 2, driven by the duplicate sequencer. The registered compare closes the gate one cycle after the push, and a word can leave the output FIFO two cycles after its push at the earliest | 18; REQ-SEC-010 | Change plan approved by the user 2026-12-26 |
+| DEC-052 | Decision | A second clear control and level for each FIFO at level 2, and flags of the library FIFO compared with predicted flags in every cycle. The change plan asked only for a plausibility check over 3 cycles; the exact prediction finds more and needs no counter. The library FIFO is unchanged | 10.5, 18; REQ-SEC-011 | Change plan approved by the user 2026-12-26; exact prediction: author choice, to be confirmed |
+| DEC-053 | Decision | A second AXI4 subordinate at level 2 with a registered compare. One wrong word can pass before the alarm; software checks the fault event after the last beat (17.3). The other option, a register stage in the read channel, costs one cycle for each read burst | 17.3, 18; REQ-SEC-012 | Decided by user 2026-12-26 (D-1 of the change plan) |
+| DEC-054 | Decision | `PARA_ASIL_TARGET` forces the options that its level needs, so an incomplete safety build is not possible; `sha_cap1` shows what is built and `sha_cap0.asil` the level | 8, 11, 18 | Decided by user 2026-12-26 (D-2 of the change plan) |
 | DEC-014 | Decision | One interrupt output `o_irq` with the events of 6.4, external DMA handshake optional | 6.4 | Decided by user |
 | ASM-001 | Assumption | Target is an embedded security SoC | Section 1.2 | Confirmed by the designer 2026-12-25 |
 | ASM-002 | Assumption | No technology and library chosen | Section 13, 17 | Open until the flow is chosen |
@@ -1131,7 +1226,7 @@ Decisions DEC-001 to DEC-008, DEC-010, DEC-013 and DEC-014 were answered by the 
 | TBD-002 | Closed | Waveform plan confirmed 2026-11-09 (option C, 19 waveforms); block diagram inserted | Sections 5.2, 10.3 | Resolved |
 | TBD-003 | Closed | `PIPE` of each core is not readable in `sha_cap1` and needs no field: it is 1 for both SHA-2 cores, and for Keccak 2 when `sha_cap1.mask` = 1 and 1 otherwise | Section 13 | Closed without a new field by the designer 2026-12-25 |
 | TBD-004 | Partly closed | The behavior of the generated register block is simulated in the regression of the IP (`dir_apb_*`), and the constraints of its crossing are in `sdc/sha_top.sdc` (EXC-001). Not done: a run of `sdc/sha_top.sdc` in a timing tool and a run of a commercial CDC tool | 11.4, 17.1.3 | Run both tools at integration |
-| TBD-005 | Open | The target library and corner are not chosen. An estimate with a free 45 nm library gives 213 MHz for CFG-BOOT, below the 446 MHz that REQ-PERF-001 needs; power is not estimated | Section 13, 17 | Library required; then synthesize CFG-BOOT before the target is called reachable |
+| TBD-005 | Open | The target library and corner are not chosen. An estimate with a free 45 nm library gives 217 MHz for CFG-BOOT, and 193 MHz with every fault detection built, below the 446 MHz that REQ-PERF-001 needs; power is not estimated | Section 13, 17 | Library required; then synthesize CFG-BOOT before the target is called reachable |
 | TBD-006 | Open | The SRAM macro flow for `PARA_CTX_MEM` = 1 is not defined; the value is illegal (DEC-016) | 10.5 | Integrator, then revise DEC-016 |
 | TBD-007 | Closed | The elaboration error mechanism is chosen: DEC-017 | Section 8 | Resolved 2026-11-09 |
 | DEP-001 | Dependency | `common_rtl/002_SyncFIFO` for the FIFOs | 14.2 | Available (spec and RTL) |

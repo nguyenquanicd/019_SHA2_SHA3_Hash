@@ -21,6 +21,7 @@ Module m_vlsit_csr_sha (asynchronous); register clock i_clk_reg
 | i_sha_cap0_alg | input | 12 | sha_cap0.alg (status in) | i_clk_reg |
 | i_sha_cap0_ctxn | input | 5 | sha_cap0.ctxn (status in) | i_clk_reg |
 | i_sha_cap0_axiw | input | 2 | sha_cap0.axiw (status in) | i_clk_reg |
+| i_sha_cap0_asil | input | 2 | sha_cap0.asil (status in) | i_clk_reg |
 | i_sha_cap0_rev | input | 4 | sha_cap0.rev (status in) | i_clk_reg |
 | i_sha_cap1_s256unr | input | 7 | sha_cap1.s256unr (status in) | i_clk_reg |
 | i_sha_cap1_s512unr | input | 7 | sha_cap1.s512unr (status in) | i_clk_reg |
@@ -31,6 +32,7 @@ Module m_vlsit_csr_sha (asynchronous); register clock i_clk_reg
 | i_sha_cap1_mask | input | 1 | sha_cap1.mask (status in) | i_clk_reg |
 | i_sha_cap1_zero | input | 1 | sha_cap1.zero (status in) | i_clk_reg |
 | i_sha_cap1_dma | input | 1 | sha_cap1.dma (status in) | i_clk_reg |
+| i_sha_cap1_fon | input | 1 | sha_cap1.fon (status in) | i_clk_reg |
 | i_sha_cap1_sdsrc | input | 1 | sha_cap1.sdsrc (status in) | i_clk_reg |
 | o_sha_ctrl_en | output | 1 | sha_ctrl.en (control out) | i_clk_reg |
 | o_sha_ctrl_algo | output | 4 | sha_ctrl.algo (control out) | i_clk_reg |
@@ -59,6 +61,7 @@ Module m_vlsit_csr_sha (asynchronous); register clock i_clk_reg
 | o_sha_dmac_burst | output | 9 | sha_dmac.burst (control out) | i_clk_reg |
 | o_sha_dmac_tmo | output | 16 | sha_dmac.tmo (control out) | i_clk_reg |
 | o_sha_sec_zero | output | 1 | sha_sec.zero (control out) | i_clk_reg |
+| o_sha_ftst_sel | output | 18 | sha_ftst.sel (control out) | i_clk_reg |
 | o_sha_sec_fault | output | 1 | sha_sec.fault (control out) | i_clk_reg |
 | o_sha_sec_fdup | output | 1 | sha_sec.fdup (control out) | i_clk_reg |
 | o_sha_sec_fpar | output | 1 | sha_sec.fpar (control out) | i_clk_reg |

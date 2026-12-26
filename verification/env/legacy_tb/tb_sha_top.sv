@@ -31,8 +31,14 @@ module tb_sha_top;
   parameter integer FPAR  = 0;
   parameter integer FREDO = 0;
   parameter integer ALARM = 0;
+  parameter integer FON   = 0;      // PARA_FAULT_ON: 0 here so that the tests select the detection by sha_sec
+  parameter integer ASIL  = 0;      // PARA_ASIL_TARGET: 1 and 2 force the duplicate, parity, alarm and always-on options
   parameter integer MASK  = 0;
   parameter integer SEEDSRC = 1;
+  localparam integer EDUP = (FDUP != 0 || ASIL != 0) ? 1 : 0;   // options that are really built
+  localparam integer EPAR = (FPAR != 0 || ASIL != 0) ? 1 : 0;
+  localparam integer EON  = (FON != 0 || ASIL != 0) ? 1 : 0;
+  localparam integer CHKW = (ASIL != 0) ? 7 * DW / 32 : DW / 32;  // check bits stored with a FIFO word
   localparam integer WB   = DW / 8;
   localparam integer LWB  = $clog2(WB);
   localparam integer LPSTW = (ALG[11:6] != 0) ? ((MASK != 0) ? 3200 : 1600) : ((ALG[5:2] != 0) ? 512 : 256);
@@ -104,7 +110,8 @@ module tb_sha_top;
     .PARA_EN_SHA3_384(ALG[8]), .PARA_EN_SHA3_512(ALG[9]), .PARA_EN_SHAKE128(ALG[10]), .PARA_EN_SHAKE256(ALG[11]),
     .PARA_S256_UNR(U256), .PARA_S512_UNR(U512), .PARA_KEC_UNR(UKEC), .PARA_CTX_N(CTXN), .PARA_AXI_DW(DW),
     .PARA_IN_DEPTH(IND), .PARA_OUT_DEPTH(OUTD), .PARA_DMA(DMA), .PARA_CSR_ASYNC(ASYNC), .PARA_ZERO(ZERO),
-    .PARA_FAULT_DUP(FDUP), .PARA_FAULT_PAR(FPAR), .PARA_FAULT_REDO(FREDO), .PARA_ALARM(ALARM),
+    .PARA_FAULT_DUP(FDUP), .PARA_FAULT_PAR(FPAR), .PARA_FAULT_REDO(FREDO), .PARA_ALARM(ALARM), .PARA_FAULT_ON(FON),
+    .PARA_ASIL_TARGET(ASIL),
     .PARA_MASK(MASK), .PARA_SEED_SRC(MASK != 0 ? SEEDSRC : 0), .PARA_KEC_PIPE(MASK != 0 ? 2 : 1)
   ) dut (
     .i_clk_core(clk), .i_rst_n_core(rst_core_n), .i_clk_apb(clkapb), .i_rst_n_apb(rst_apb_n),
@@ -212,10 +219,14 @@ module tb_sha_top;
 
   // ---------------------------------------------------------------------------------------------
   // Fault injection by force (TEST-020): a bit flip of a core register some cycles after the core starts.
-  // Targets: 0 SHA-256 core, 1 SHA-512 core, 2 Keccak core, 3 to 5 the duplicates of 0 to 2,
-  // 6 SHA-256 message window register, 7 SHA-512 window, 8 context memory word of context 0.
+  // Targets: 0 SHA-256 core, 1 SHA-512 core, 2 Keccak core, 3 the duplicate SHA-256 core,
+  // 6 SHA-256 message window register, 7 SHA-512 window, 8 context memory word of context 0,
+  // 11 assembly buffer, 12 prefetch slot, 13 byte counter of context 0, 14 chaining value of the SHA-256 core,
+  // 15 result of the SHA-256 core in its done cycle, 16 byte counter in the duplicate sequencer, 17 unused code of
+  // the front end state machine, 18 push flag of context 0 (starts a digest push). 11 to 13, 17 and 18 are in u_seq.
   integer inj_tgt = 0, inj_dly = 0, inj_bit = 0, inj_req = 0;
   integer n_inj = 0, inj_snap = 0;
+  reg [7:0] inj_msk = 8'd1;               // command injm: flipped bits of the memory targets 8 to 10, before the shift by inj_bit
   reg [255:0]  inj_v256;
   reg [511:0]  inj_v512;
   reg [1599:0] inj_v1600;
@@ -273,25 +284,197 @@ module tb_sha_top;
     end
   endgenerate
 
+  logic [CTXN*64-1:0] inj_ct;
+  logic [CTXN-1:0]    inj_cp;
+  reg [1343:0]        inj_blk;
+  always @(inj_req) begin
+    if (inj_req != 0 && inj_tgt == 11) begin
+      @(posedge clk); #1; while (dut.u_seq.reg_fsm_fe_current_state != 2'd2) begin @(posedge clk); #1; end
+      inj_blk = 1344'(dut.u_seq.reg_fe_blk) ^ (1344'd1 << inj_bit);
+      force dut.u_seq.reg_fe_blk = inj_blk[$bits(dut.u_seq.reg_fe_blk)-1:0]; @(posedge clk); #1; release dut.u_seq.reg_fe_blk;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 12) begin
+      @(posedge clk); #1; while (!dut.u_seq.reg_pf_valid) begin @(posedge clk); #1; end
+      inj_blk = 1344'(dut.u_seq.reg_pf_blk) ^ (1344'd1 << inj_bit);
+      force dut.u_seq.reg_pf_blk = inj_blk[$bits(dut.u_seq.reg_pf_blk)-1:0]; @(posedge clk); #1; release dut.u_seq.reg_pf_blk;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 13) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      inj_ct = dut.u_seq.reg_ctot; inj_ct[inj_bit] = ~inj_ct[inj_bit];
+      force dut.u_seq.reg_ctot = inj_ct; @(posedge clk); #1; release dut.u_seq.reg_ctot;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 17) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      // the forced value is the unused code on purpose, so the enum check of the tool does not apply to this line
+      /* verilator lint_off ENUMVALUE */
+      force dut.u_seq.reg_fsm_fe_current_state = 2'd3;
+      /* verilator lint_on ENUMVALUE */
+      @(posedge clk); #1; release dut.u_seq.reg_fsm_fe_current_state;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 18) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      inj_cp = dut.u_seq.reg_cpush; inj_cp[0] = ~inj_cp[0];
+      force dut.u_seq.reg_cpush = inj_cp; @(posedge clk); #1; release dut.u_seq.reg_cpush;
+      n_inj = n_inj + 1;
+    end
+  end
+  generate
+    if (ALG[1:0] != 2'b00) begin : g_inj_s0
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 14) begin
+          @(posedge dut.gen_c256.u_core256.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          inj_v256 = dut.gen_c256.u_core256.reg_s0 ^ (256'd1 << inj_bit);
+          force dut.gen_c256.u_core256.reg_s0 = inj_v256; @(posedge clk); #1; release dut.gen_c256.u_core256.reg_s0;
+          n_inj = n_inj + 1;
+        end
+        if (inj_req != 0 && inj_tgt == 15) begin
+          @(posedge dut.gen_c256.u_core256.reg_done); #1;
+          inj_v256 = dut.gen_c256.u_core256.reg_v ^ (256'd1 << inj_bit);
+          force dut.gen_c256.u_core256.reg_v = inj_v256; @(posedge clk); #1; release dut.gen_c256.u_core256.reg_v;
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+    if (EDUP != 0 && ALG[1:0] != 2'b00) begin : g_inj_b
+      logic [CTXN*64-1:0] ct_b;
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 3) begin
+          @(posedge dut.gen_lane_b.gen_c256_b.u_core256_b.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          inj_v256 = dut.gen_lane_b.gen_c256_b.u_core256_b.reg_v ^ (256'd1 << inj_bit);
+          force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_v = inj_v256; @(posedge clk); #1;
+          release dut.gen_lane_b.gen_c256_b.u_core256_b.reg_v;
+          n_inj = n_inj + 1;
+        end
+        if (inj_req != 0 && inj_tgt == 16) begin
+          repeat (inj_dly) @(posedge clk); #1;
+          ct_b = dut.gen_lane_b.u_seq_b.reg_ctot; ct_b[inj_bit] = ~ct_b[inj_bit];
+          force dut.gen_lane_b.u_seq_b.reg_ctot = ct_b; @(posedge clk); #1; release dut.gen_lane_b.u_seq_b.reg_ctot;
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+  endgenerate
+
+  // fault events since the start of the simulation
+  integer n_flt = 0;
+  always @(posedge clk) if (rst_core_n && dut.w_ev_flt) n_flt = n_flt + 1;
+
+  // Targets of the safety levels (DEC-049 to DEC-053): 19 soft reset acknowledge of the sequencer stuck at 1 for
+  // inj_bit * 100 cycles; 20 read pointer of the input FIFO of context 0, inj_bit 0 = one word lost, 1 = one word read
+  // again; 22 a store of the state of context 0 that does not reach the memory; 23 word offset of the digest selection;
+  // 24 level of the output FIFO; 25 full flag and 26 empty flag of the input FIFO stuck; 27 clear control in a wrong
+  // state; 28 beat counter, 29 held word, 30 data output and 31 context of the AXI subordinate.
+  integer cyc = 0;
+  integer c_diff = -1, c_alm = -1;      // cycle of the first difference of the AXI copies and of the alarm after an injection
+  reg inj_wait = 0;
+  always @(negedge clk) begin
+    if ((c_diff < 0) && (dut.w_axi_sig !== dut.w_axi_sig_b)) c_diff = cyc;
+    if ((c_alm < 0) && alarm) c_alm = cyc;
+  end
+  reg [LPSTW-1:0]     old_mem;
+  reg [31:0]          inj_ptr;
+  reg [CTXN-1:0][7:0] inj_off;
+  reg [CTXN-1:0]      inj_flg;
+  reg [DW-1:0]        inj_dat;
+  reg [7:0]           inj_c8;
+  reg [CTXN-1:0][$clog2(OUTD+1)-1:0] inj_lvl;
+  always @(inj_req) begin
+    if (inj_req != 0 && inj_tgt == 19) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      force dut.w_ack_srst = 1'b1; n_inj = n_inj + 1; repeat (inj_bit * 100) @(posedge clk); #1; release dut.w_ack_srst;
+    end
+    if (inj_req != 0 && inj_tgt == 20) begin
+      @(posedge clk); #1; while (dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd.reg_rptr < inj_dly) begin @(posedge clk); #1; end
+      inj_ptr = 32'(dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd.reg_rptr) + ((inj_bit == 0) ? 32'd1 : 32'hFFFF_FFFF);
+      force dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd.reg_rptr = inj_ptr[$clog2(IND):0]; @(posedge clk); #1;
+      release dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd.reg_rptr;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 23) begin
+      @(posedge clk); #1; while (!dut.w_out_push_en) begin @(posedge clk); #1; end
+      repeat (inj_dly) @(posedge clk); #1;
+      inj_off = dut.u_outp.reg_off; inj_off[0][inj_bit] = ~inj_off[0][inj_bit];
+      force dut.u_outp.reg_off = inj_off; @(posedge clk); #1; release dut.u_outp.reg_off;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 24) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      inj_lvl = dut.u_out_fifo.reg_lvl; inj_lvl[0][inj_bit] = ~inj_lvl[0][inj_bit];
+      force dut.u_out_fifo.reg_lvl = inj_lvl; @(posedge clk); #1; release dut.u_out_fifo.reg_lvl;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 25) begin
+      repeat (inj_dly) @(posedge clk); #1; inj_flg = '1;
+      force dut.u_in_fifo.w_lib_full = inj_flg; repeat (inj_bit) @(posedge clk); #1; release dut.u_in_fifo.w_lib_full;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 26) begin
+      repeat (inj_dly) @(posedge clk); #1; inj_flg = '1;
+      force dut.u_in_fifo.w_lib_empty = inj_flg; repeat (inj_bit) @(posedge clk); #1; release dut.u_in_fifo.w_lib_empty;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 27) begin
+      repeat (inj_dly) @(posedge clk); #1;
+      /* verilator lint_off ENUMVALUE */
+      force dut.u_out_fifo.gen_fifo[0].u_clr.reg_fsm_clr_current_state = 2'd1;
+      /* verilator lint_on ENUMVALUE */
+      repeat (inj_bit) @(posedge clk); #1; release dut.u_out_fifo.gen_fifo[0].u_clr.reg_fsm_clr_current_state;
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && (inj_tgt == 28 || inj_tgt == 29 || inj_tgt == 30)) begin
+      @(posedge clk); #1; while (!(rvalid && ((inj_tgt != 29) || dut.u_axi_sub.reg_r_hold))) begin @(posedge clk); #1; end
+      repeat (inj_dly) @(posedge clk); #1; c_diff = -1; c_alm = -1;
+      if (inj_tgt == 28) begin
+        inj_c8 = dut.u_axi_sub.reg_r_cnt ^ (8'd1 << inj_bit);
+        force dut.u_axi_sub.reg_r_cnt = inj_c8; @(posedge clk); #1; release dut.u_axi_sub.reg_r_cnt;
+      end else if (inj_tgt == 29) begin
+        inj_dat = dut.u_axi_sub.reg_r_h_data ^ (DW'(1) << inj_bit);
+        force dut.u_axi_sub.reg_r_h_data = inj_dat; @(posedge clk); #1; release dut.u_axi_sub.reg_r_h_data;
+      end else begin
+        inj_dat = dut.o_axi_rdata ^ (DW'(1) << inj_bit);
+        force dut.o_axi_rdata = inj_dat; @(posedge clk); #1; release dut.o_axi_rdata;
+      end
+      n_inj = n_inj + 1;
+    end
+    if (inj_req != 0 && inj_tgt == 31) begin
+      @(posedge clk); #1; while (!(wvalid && wready)) begin @(posedge clk); #1; end
+      c_diff = -1; c_alm = -1; inj_c8 = 8'(dut.u_axi_sub.reg_w_ctx) ^ 8'd1;
+      force dut.u_axi_sub.reg_w_ctx = inj_c8[$bits(dut.u_axi_sub.reg_w_ctx)-1:0]; @(posedge clk); #1; release dut.u_axi_sub.reg_w_ctx;
+      n_inj = n_inj + 1;
+    end
+  end
+
   // Memory targets: 8 context memory word of context 0, 9 all entries of the input FIFO of context 0,
   // 10 all entries of the output FIFO of context 0. The flip is applied inj_dly cycles after the request.
   reg [3359:0] inj_mem;
   generate
-    if (FPAR != 0) begin : g_inj_mem
+    if (EPAR != 0) begin : g_inj_mem
+      reg [$bits(dut.u_ctxmem.reg_par[0])-1:0] old_chk;
       always @(inj_req) begin
         if (inj_req != 0 && inj_tgt == 8) begin
           repeat (inj_dly) @(posedge clk); #1;
-          inj_mem = {{(3360-LPSTW){1'b0}}, dut.u_ctxmem.reg_mem[0]} ^ (3360'd1 << inj_bit);
+          inj_mem = {{(3360-LPSTW){1'b0}}, dut.u_ctxmem.reg_mem[0]} ^ (3360'(inj_msk) << inj_bit);
           force dut.u_ctxmem.reg_mem[0] = inj_mem[LPSTW-1:0]; @(posedge clk); #1; release dut.u_ctxmem.reg_mem[0];
+          n_inj = n_inj + 1;
+        end
+        if (inj_req != 0 && inj_tgt == 22) begin
+          @(negedge clk); while (!(dut.w_wra_en && (dut.w_wra_ctx == 0))) @(negedge clk);
+          old_mem = dut.u_ctxmem.reg_mem[0]; old_chk = dut.u_ctxmem.reg_par[0]; @(posedge clk); #1;
+          force dut.u_ctxmem.reg_mem[0] = old_mem; force dut.u_ctxmem.reg_par[0] = old_chk; @(posedge clk); #1;
+          release dut.u_ctxmem.reg_mem[0]; release dut.u_ctxmem.reg_par[0];
           n_inj = n_inj + 1;
         end
       end
       for (genvar gi = 0; gi < IND; gi++) begin : g_in
-        reg [DW+DW/32-1:0] w;
+        reg [DW+CHKW-1:0] w;
         always @(inj_req) begin
           if (inj_req != 0 && inj_tgt == 9) begin
             repeat (inj_dly) @(posedge clk); #1;
-            w = dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[gi] ^ ({{(DW+DW/32-1){1'b0}}, 1'b1} << inj_bit);
+            w = dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[gi] ^ ((DW+CHKW)'(inj_msk) << inj_bit);
             force dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[gi] = w; @(posedge clk); #1;
             release dut.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[gi];
             if (gi == 0) n_inj = n_inj + 1;
@@ -299,11 +482,11 @@ module tb_sha_top;
         end
       end
       for (genvar go = 0; go < OUTD; go++) begin : g_out
-        reg [DW+DW/32-1:0] w;
+        reg [DW+CHKW-1:0] w;
         always @(inj_req) begin
           if (inj_req != 0 && inj_tgt == 10) begin
             repeat (inj_dly) @(posedge clk); #1;
-            w = dut.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[go] ^ ({{(DW+DW/32-1){1'b0}}, 1'b1} << inj_bit);
+            w = dut.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[go] ^ ((DW+CHKW)'(inj_msk) << inj_bit);
             force dut.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[go] = w; @(posedge clk); #1;
             release dut.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem.gen_array.reg_mem[go];
             if (go == 0) n_inj = n_inj + 1;
@@ -362,7 +545,7 @@ module tb_sha_top;
     .i_dma_in_req(dma_in_req), .i_dma_in_ack(dma_in_ack), .i_dma_out_req(dma_out_req), .i_dma_out_ack(dma_out_ack),
     .i_zero_en(ZERO != 0), .i_fifo_clr(dut.w_clr_ctx), .i_fifo_push({dut.u_out_fifo.w_push_ok, dut.u_in_fifo.w_push_ok}), .i_fifo_zero({obs_fz_out, obs_fz_in}),
     .i_ctx_mem_zero(obs_memz), .i_core_zero(obs_core_zero), .i_core_idle(obs_core_idle), .i_inflight(obs_inflight),
-    .i_lock(dut.w_lock), .i_gate(dut.w_gate), .i_ev_flt(dut.w_ev_flt), .i_sec_resp(dut.w_sec_resp), .i_srst_ack(dut.w_ack_srst),
+    .i_lock(dut.w_lock), .i_gate(dut.w_gate), .i_ev_flt(dut.w_ev_flt), .i_sec_resp(dut.w_sec_resp | (((EON != 0) && ((EDUP != 0) || (EPAR != 0) || (FREDO != 0))) ? 4'hB : 4'h0)), .i_srst_ack(dut.w_ack_srst),
     .i_mk_run(mk_run), .i_mk_s1nz(mk_s1nz), .i_mk_plain_run(mk_plain_run), .i_mk_s1z(mk_s1z), .i_rnd_chg(rnd_chg),
     .i_mk_start(mk_start), .i_seeded(dut.w_seeded), .i_ev_ent(dut.w_ev_ent), .i_ent_req(ent_req)
   );
@@ -373,7 +556,6 @@ module tb_sha_top;
   integer dma_man = 0;                 // 1: the DMA controller model acknowledges only when the script asks (waitin, waitout)
   reg go_in = 0, go_out = 0;
   integer n_in_req = 0, n_out_req = 0;
-  integer cyc = 0;
   integer bp = 0;
   // review tests (gen_review.py): RREADY held low by rhold, one background burst, RDATA changes of a waiting beat
   integer rhold = 0, bg_busy = 0, n_unst = 0;
@@ -407,6 +589,28 @@ module tb_sha_top;
     if (ok) sb_pass = sb_pass + 1;
     else begin sb_fail = sb_fail + 1; $display("SB FAIL [%0s] %0s @%0t", cur_tag, what, $time); end
   endtask
+
+  // Both copies of the fault logic reach the same verdict in every cycle (DEC-048). The outputs of the
+  // copies are added, so a copy that is connected wrongly is hidden by the other one everywhere else.
+  // Not compared: the recompute compare (exists once) and the cycles with a self-test bit set.
+  generate
+    if (EDUP != 0) begin : g_flt_copies
+      logic [17:0] sel_q;              // self-test bits at the last clock edge: the registered sequencer compare depends on them
+      logic srst_df = 1'b0;            // the two soft reset acknowledges differed at the last clock edge (target 19)
+      always @(posedge clk) begin sel_q <= dut.w_ftst_sel; srst_df <= (dut.w_ack_srst !== dut.w_ack_srst_b); end
+      always @(negedge clk) if (rst_core_n && (dut.w_ftst_sel == 18'd0) && (dut.w_ack_srst === dut.w_ack_srst_b) && !srst_df) begin
+        if (dut.u_fault.w_mm_dup   !== dut.gen_fault_b.u_fault_b.w_mm_dup)   sb(1'b0, "fault_copies_differ_core_compare");
+        if ((sel_q == 18'd0) && (dut.u_fault.reg_mm_seq !== dut.gen_fault_b.u_fault_b.reg_mm_seq)) sb(1'b0, "fault_copies_differ_sequencer_compare");
+        if (dut.u_fault.w_par_hit  !== dut.gen_fault_b.u_fault_b.w_par_hit)  sb(1'b0, "fault_copies_differ_parity");
+      end
+      if (ASIL == 2) begin : g_dup2
+        always @(negedge clk) if (rst_core_n && (dut.w_ftst_sel == 18'd0) && (sel_q == 18'd0) && !srst_df && (dut.w_ack_srst === dut.w_ack_srst_b)) begin
+          if (dut.u_fault.gen_dup2.reg_mm_outp !== dut.gen_fault_b.u_fault_b.gen_dup2.reg_mm_outp) sb(1'b0, "fault_copies_differ_digest_selection");
+          if (dut.u_fault.gen_dup2.reg_mm_axi  !== dut.gen_fault_b.u_fault_b.gen_dup2.reg_mm_axi)  sb(1'b0, "fault_copies_differ_axi");
+        end
+      end
+    end
+  endgenerate
 
   // ---------------------------------------------------------------------------------------------
   // Bus models
@@ -476,11 +680,15 @@ module tb_sha_top;
       @(posedge clk); while (!arready) @(posedge clk);
       #1 arvalid = 0;
       rresp_acc = 0;
+      // A hardware reset ends the burst, so that a background read (axirbg) does not count beats of a later read.
       for (i = 0; i < n; i = i + 1) begin
-        @(posedge clk); while (!(rvalid && rready)) @(posedge clk);
-        if (rn < 2048) rbuf[rn] = rdata;
-        rn = rn + 1;
-        rresp_acc = rresp_acc | rresp;
+        @(posedge clk); while (!(rvalid && rready) && rst_core_n) @(posedge clk);
+        if (!rst_core_n) i = n;
+        else begin
+          if (rn < 2048) rbuf[rn] = rdata;
+          rn = rn + 1;
+          rresp_acc = rresp_acc | rresp;
+        end
       end
       @(posedge clk);
       mask_axi_stim = 0;
@@ -612,6 +820,8 @@ module tb_sha_top;
           "chka": begin
             r = $fscanf(fdl, "%h %h %h", a32, m32, d32);
             apbr(a32[15:0], v32);
+            // The vectors are shared by all levels: they hold sha_cap0 of level 0, the field asil follows the parameter of the build.
+            if (a32 == 32'd0) d32 = d32 | ((32'(ASIL) << 26) & m32);
             sb((v32 & m32) === d32, $sformatf("APB read %h = %h, expected %h under mask %h", a32, v32, d32, m32));
           end
           "chkaif": begin   // register read whose expected value depends on PARA_CSR_ASYNC (value if async, value if tied)
@@ -758,7 +968,10 @@ module tb_sha_top;
             inj_snap = n_inj;
             inj_req = inj_req + 1;
           end
+          "injm": begin r = $fscanf(fdl, "%h", a32); inj_msk = a32[7:0]; end
+          "chklat": begin r = $fscanf(fdl, "%d", nw); sb(c_diff >= 0 && c_alm >= c_diff && (c_alm - c_diff) <= nw, $sformatf("alarm latency: first difference at cycle %0d, alarm at cycle %0d, limit %0d", c_diff, c_alm, nw)); end
           "chkinj_inc": begin sb(n_inj == inj_snap + 1, $sformatf("injection did not happen: n_inj = %0d, snapshot %0d", n_inj, inj_snap)); end
+          "chkflt": begin r = $fscanf(fdl, "%d", ctxn); sb(n_flt == ctxn, $sformatf("fault events = %0d, expected %0d", n_flt, ctxn)); end
           "chkinj": begin r = $fscanf(fdl, "%d", ctxn); sb(n_inj == ctxn, $sformatf("injections done = %0d, expected %0d", n_inj, ctxn)); end
           "ctot": begin
             // TEST-008: presets the byte counter of a context near the limit 2^61 - 1 (the limit itself cannot be shortened)

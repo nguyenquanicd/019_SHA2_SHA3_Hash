@@ -44,6 +44,9 @@ module m_vlsit_sha_keccak_dom #(
   input  wire  [1599:0] i_rnd,
   input  wire           i_mask_en,
   output logic [3199:0] o_result,
+
+  // Self-test of the parity check: inverts one computed parity bit
+  input  wire           i_tst,
   output logic          o_par_err
 );
 
@@ -344,8 +347,9 @@ module m_vlsit_sha_keccak_dom #(
   end
 
   always_comb begin : p_com_par
-    o_par_err = (PARA_PAR != 32'd0) & reg_run
-             & ((f_pars(reg_s0) != reg_p0) | (f_pars(reg_s1) != reg_p1)
+    // The shares are checked in every running cycle and while the result is offered.
+    o_par_err = (PARA_PAR != 32'd0) & (reg_run | reg_done)
+             & (((f_pars(reg_s0) ^ 50'(i_tst)) != reg_p0) | (f_pars(reg_s1) != reg_p1)
               | (reg_ph & ((f_pars(reg_x0) != reg_px0) | (f_pars(reg_x1) != reg_px1))));
   end
 

@@ -558,7 +558,8 @@ module sha_checkers #(
       if (i_arvalid && i_arready) f_arl = i_lock || i_gate;
       chk(95, i_bvalid && i_bready && f_awl, i_bresp == 2'b10);
       chk(96, i_rvalid && i_rready && f_arl, (i_rresp == 2'b10) && (i_rdata == '0));
-      chk(97, f_ev_d, (!f_resp_d[1] || i_lock) && (!f_resp_d[0] || i_gate));
+      // the soft reset command releases lock and gate also when a fault event is reported in the same cycle
+      chk(97, f_ev_d && !f_srst_d, (!f_resp_d[1] || i_lock) && (!f_resp_d[0] || i_gate));
       chk(98, f_lock_d && !f_srst_d, i_lock);
       chk(98, f_gate_d && !f_srst_d, i_gate);
       if (i_ev_flt && f_resp_d[3]) f_alarm_win = 3; else if (f_alarm_win > 0) f_alarm_win = f_alarm_win - 1;

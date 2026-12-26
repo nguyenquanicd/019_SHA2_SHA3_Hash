@@ -39,6 +39,9 @@ module m_vlsit_sha_core512 #(
   input  wire  [1023:0] i_block,
   input  wire  [511:0]  i_state,
   output logic [511:0]  o_result,
+
+  // Self-test of the parity check: inverts one computed parity bit
+  input  wire           i_tst,
   output logic          o_par_err
 );
 
@@ -294,6 +297,7 @@ module m_vlsit_sha_core512 #(
   // generated from the next value and checked while the core runs (REQ-SEC-002, DEC-035). The
   // parity bits are resetless like the data registers.
   logic [15:0] reg_pv;
+  logic [15:0] reg_ps;
   logic [31:0] reg_pw;
 
   function automatic logic [15:0] f_parv(input logic [511:0] i_d);
@@ -320,10 +324,12 @@ module m_vlsit_sha_core512 #(
     casez ({i_start, i_clr, reg_run})
       3'b1??: begin
         reg_pv <= f_parv(i_state);
+        reg_ps <= f_parv(i_state);
         reg_pw <= f_parw(w_blk_sw);
       end
       3'b01?: begin
         reg_pv <= '0;
+        reg_ps <= '0;
         reg_pw <= '0;
       end
       3'b001: begin
@@ -337,7 +343,10 @@ module m_vlsit_sha_core512 #(
   end
 
   always_comb begin : p_com_par
-    o_par_err = (PARA_PAR != 32'd0) & reg_run & ((f_parv(reg_v) != reg_pv) | (f_parw(reg_w) != reg_pw));
+    // The registers are checked in every running cycle and while the result is offered.
+    o_par_err = (PARA_PAR != 32'd0) & (reg_run | reg_done)
+             & (((f_parv(reg_v) ^ 16'(i_tst)) != reg_pv) | (f_parv(reg_s0) != reg_ps)
+              | (f_parw(reg_w) != reg_pw));
   end
 
 endmodule

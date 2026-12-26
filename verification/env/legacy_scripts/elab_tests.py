@@ -56,7 +56,11 @@ ILLEGAL = [
     ('PARA_KEC_PIPE = 2 without masking', dict(PARA_EN_SHA3_256=1, PARA_KEC_PIPE=2), 'pipe_stage_unsupported'),
     ('PARA_FAULT_DUP = 2 (legal values 0 and 1)', dict(PARA_FAULT_DUP=2), 'fault_value'),
     ('PARA_ALARM = 2 (legal values 0 and 1)', dict(PARA_ALARM=2, PARA_FAULT_PAR=1), 'fault_value'),
+    ('PARA_FAULT_ON = 2 (legal values 0 and 1)', dict(PARA_FAULT_ON=2, PARA_FAULT_PAR=1), 'fault_value'),
     ('PARA_ALARM = 1 without a fault parameter', dict(PARA_ALARM=1), 'alarm_needs_fault'),
+    ('PARA_ASIL_TARGET = 3 (legal values 0 to 2)', dict(PARA_ASIL_TARGET=3), 'fault_value'),
+    ('PARA_ASIL_TARGET = 1, 32-bit bus, PARA_IN_DEPTH = 128', dict(PARA_ASIL_TARGET=1, PARA_AXI_DW=32, PARA_IN_DEPTH=128), 'asil_depth_above_64'),
+    ('PARA_ASIL_TARGET = 2, 32-bit bus, PARA_OUT_DEPTH = 128', dict(PARA_ASIL_TARGET=2, PARA_AXI_DW=32, PARA_OUT_DEPTH=128), 'asil_depth_above_64'),
 ]
 
 
@@ -100,6 +104,11 @@ def main():
                     ('stage 2a: all fault detections and the alarm, one algorithm', dict(PARA_FAULT_DUP=1, PARA_FAULT_PAR=1, PARA_FAULT_REDO=1, PARA_ALARM=1)),
                     ('stage 2a: all fault detections, alarm, all algorithms, 4 contexts', {('PARA_EN_' + x): 1 for x in ALGS} | dict(PARA_CTX_N=4, PARA_FAULT_DUP=1, PARA_FAULT_PAR=1, PARA_FAULT_REDO=1, PARA_ALARM=1)),
                     ('stage 2a: parity only, 128-bit', dict(PARA_AXI_DW=128, PARA_FAULT_PAR=1)),
+                    ('level 1 (ASIL B), defaults', dict(PARA_ASIL_TARGET=1)),
+                    ('level 2 (ASIL D), defaults', dict(PARA_ASIL_TARGET=2)),
+                    ('level 2, 32-bit bus, FIFO depth 64', dict(PARA_ASIL_TARGET=2, PARA_AXI_DW=32, PARA_IN_DEPTH=64, PARA_OUT_DEPTH=64)),
+                    ('level 2, 64-bit bus, FIFO depth 128', dict(PARA_ASIL_TARGET=2, PARA_IN_DEPTH=128, PARA_OUT_DEPTH=128)),
+                    ('level 2, all algorithms, 16 contexts, DMA', {('PARA_EN_' + x): 1 for x in ALGS} | dict(PARA_CTX_N=16, PARA_DMA=1, PARA_ASIL_TARGET=2)),
                     ('stage 2b: masked Keccak, seed registers', dict(PARA_EN_SHA3_256=1, PARA_MASK=1, PARA_KEC_PIPE=2, PARA_SEED_SRC=1)),
                     ('stage 2b: masked Keccak, entropy port, all faults', dict(PARA_EN_SHA3_256=1, PARA_MASK=1, PARA_KEC_PIPE=2, PARA_FAULT_DUP=1, PARA_FAULT_PAR=1, PARA_FAULT_REDO=1)),
                     ('stage 2b: all algorithms, 16 contexts, masked, seed registers', {('PARA_EN_' + x): 1 for x in ALGS} | dict(PARA_CTX_N=16, PARA_MASK=1, PARA_KEC_PIPE=2, PARA_SEED_SRC=1))):

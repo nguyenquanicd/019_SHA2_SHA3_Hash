@@ -60,9 +60,15 @@ module m_vlsit_sha_seq #(
   // Parameter values: 64 to 168; default is 64.
   // Parameter unit: byte
   parameter logic [31:0] PARA_MAXB = 64,
+  // Parameter Description: parity bits on the assembly buffer, the slot and the context table.
+  // Parameter values: 0 or 1; default is 0.
+  // Parameter unit: flag
+  parameter logic [31:0] PARA_PAR = 0,
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1,
   localparam logic [31:0] LPARA_WB = PARA_AXI_DW / 8,
   localparam logic [31:0] LPARA_BLK_W = 8 * PARA_MAXB,
+  localparam logic [31:0] LPARA_NPW = PARA_AXI_DW / 32,
+  localparam logic [31:0] LPARA_NPB = PARA_MAXB / 4,
   localparam logic [31:0] LPARA_CNT_W = $clog2(PARA_MAXB / (PARA_AXI_DW / 8) + 1),
   // Context states, the encoding of the status field cstate of the register block.
   localparam logic [31:0] LPARA_ST_FREE = 32'd0,
@@ -187,7 +193,12 @@ module m_vlsit_sha_seq #(
   // the core
   output logic                       o_seed_load,
   output logic                       o_ev_ent,
-  output logic                       o_mask_en
+  output logic                       o_mask_en,
+
+  // Parity of the buffers and of the context table: self-test (bit 0 context table, bit 1 assembly
+  // buffer, bit 2 prefetch slot) and the error (level)
+  input  wire  [2:0]                 i_tst,
+  output logic                       o_par_err
 );
 
   // FSM states of the front end: IDLE selects a context, POP reads the words of the block from
@@ -354,6 +365,16 @@ module m_vlsit_sha_seq #(
   logic [LPARA_CTX_W-1:0]      w_be_cx;
   logic [3199:0]               w_result;
   logic                        w_busy;
+  logic [LPARA_NPW-1:0]        w_pop_par;
+  logic [LPARA_NPB-1:0]        w_put_par;
+  logic [LPARA_NPB-1:0]        reg_fe_par;
+  logic [LPARA_NPB-1:0]        reg_pf_par;
+  logic [PARA_CTX_N-1:0]       w_cpar_nxt;
+  logic [PARA_CTX_N-1:0]       reg_cpar;
+  logic                        w_err_ctx;
+  logic                        w_err_fe;
+  logic                        w_err_pf;
+  logic                        w_err_fsm;
   logic                        reg_swp_act;
   logic [LPARA_CTX_W-1:0]      reg_swp_ctx;
 
@@ -945,7 +966,8 @@ module m_vlsit_sha_seq #(
   end
 
   // Front end registers: the item taken in IDLE, the word counter, the sweep of the zeroing and
-  // the round-robin pointer. They are control state and reset.
+  // the round-robin pointer. They are control state and reset. The soft reset also returns the
+  // pointer to 0, so that the sequencer and its duplicate agree again after a fault (DEC-045).
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_fe
     if (!i_rst_n_core) begin
       reg_fe_ptr  <= '0;
@@ -957,8 +979,11 @@ module m_vlsit_sha_seq #(
       reg_swp_act <= 1'b0;
       reg_swp_ctx <= '0;
     end else begin
+      if (w_do_srst)
+        reg_fe_ptr <= '0;
+      else if ((reg_fsm_fe_current_state == ENUM_ST_IDLE) && w_fe_hit && !reg_pf_valid && i_ctrl_en)
+        reg_fe_ptr <= w_fe_sel;
       if ((reg_fsm_fe_current_state == ENUM_ST_IDLE) && w_fe_hit && !reg_pf_valid && i_ctrl_en) begin
-        reg_fe_ptr  <= w_fe_sel;
         reg_fe_ctx  <= w_fe_sel;
         reg_fe_kind <= w_k_kind;
         reg_fe_nw   <= w_k_nw;
@@ -1001,6 +1026,71 @@ module m_vlsit_sha_seq #(
       reg_pf_blk <= w_put_blk;
     else if (w_pf_zero)
       reg_pf_blk <= '0;
+  end
+
+  // Parity (PARA_PAR = 1, DEC-045): one even-parity bit for each 32 bits of the assembly buffer and
+  // of the prefetch slot, written with the data, and one bit for each entry of the context table.
+  always_comb begin : p_com_par_gen
+    w_pop_par  = '0;
+    w_put_par  = '0;
+    w_cpar_nxt = '0;
+    for (int idx = 0; idx < LPARA_NPW; idx++)
+      w_pop_par[idx] = ^i_in_pop_data[32*idx +: 32];
+    for (int idx = 0; idx < LPARA_NPB; idx++)
+      w_put_par[idx] = ^w_put_blk[32*idx +: 32];
+    for (int idx = 0; idx < PARA_CTX_N; idx++)
+      w_cpar_nxt[idx] = ^{w_cst_nxt[idx], w_calg_nxt[idx], w_ccw_nxt[idx], w_ctot_nxt[idx],
+                          w_ctail_nxt[idx], w_cblk_nxt[idx], w_cflast_nxt[idx], w_c2nd_nxt[idx],
+                          w_cperm_nxt[idx], w_cpush_nxt[idx], w_crdy_nxt[idx], w_cpdone_nxt[idx],
+                          reg_cpdone[idx] & w_cpdone_nxt[idx], w_cmask_nxt[idx]};
+  end
+
+  // Parity bits of the two block buffers: resetless and written like their data.
+  always_ff @(posedge i_clk_core) begin : p_ff_fe_par
+    if (w_fe_zero)
+      reg_fe_par <= '0;
+    else if (w_fe_pop)
+      reg_fe_par[LPARA_NPW*reg_fe_cnt +: LPARA_NPW] <= w_pop_par;
+  end
+
+  always_ff @(posedge i_clk_core) begin : p_ff_pf_par
+    if (w_fe_put && !w_clr_v[reg_fe_ctx])
+      reg_pf_par <= w_put_par;
+    else if (w_pf_zero)
+      reg_pf_par <= '0;
+  end
+
+  // Parity bits of the context table: reset with the table, whose reset value has even parity.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_cpar
+    if (!i_rst_n_core)
+      reg_cpar <= '0;
+    else
+      reg_cpar <= w_cpar_nxt;
+  end
+
+  // Parity checks: the context table in every cycle, the words of the item in the assembly buffer
+  // when they are padded, the slot when a core loads it. The unused code of the two state
+  // machines is an error as well. The self-test inputs invert one computed parity bit.
+  always_comb begin : p_com_par_chk
+    w_err_ctx = 1'b0;
+    w_err_fe  = 1'b0;
+    w_err_pf  = 1'b0;
+    for (int idx = 0; idx < PARA_CTX_N; idx++) begin
+      if (((^{reg_cst[idx], reg_calg[idx], reg_ccw[idx], reg_ctot[idx], reg_ctail[idx], reg_cblk[idx],
+              reg_cflast[idx], reg_c2nd[idx], reg_cperm[idx], reg_cpush[idx], reg_crdy[idx],
+              reg_cpdone[idx], reg_cpdone_d[idx], reg_cmask[idx]}) ^ (i_tst[0] & (idx == 0))) != reg_cpar[idx])
+        w_err_ctx = 1'b1;
+    end
+    for (int idx = 0; idx < LPARA_NPB; idx++) begin
+      if ((32'(idx) < (32'(reg_fe_nw) * LPARA_NPW))
+          && (((^reg_fe_blk[32*idx +: 32]) ^ (i_tst[1] & (idx == 0))) != reg_fe_par[idx]))
+        w_err_fe = 1'b1;
+      if (((^reg_pf_blk[32*idx +: 32]) ^ (i_tst[2] & (idx == 0))) != reg_pf_par[idx])
+        w_err_pf = 1'b1;
+    end
+    w_err_fsm = (reg_fsm_fe_current_state == 2'b11) | (reg_fsm_be_current_state == 2'b11);
+    o_par_err = (PARA_PAR != 32'd0)
+             & (w_err_ctx | (w_fe_put & w_err_fe) | (w_bld & w_err_pf) | w_err_fsm);
   end
 
   // Slot valid flag, next value: cleared by a soft reset, by the clear of the item context and

@@ -42,7 +42,7 @@ ALIAS = {
     'i_sha_sts_cstate': ['w_sts_cstate'],
     'i_sha_dvld_words': ['i_sha_dvld_words'],
     'w_core_a_out': ['gen_c256.u_core256.o_result'],
-    'w_core_b_out': ['gen_c256_b.u_core256_b.o_result'],
+    'w_core_b_out': ['gen_lane_b.gen_c256_b.u_core256_b.o_result'],
     'w_mismatch': ['w_mismatch'],
     'r_mismatch': ['u_fault.reg_flt'],
     'w_digest_gate': ['w_gate'],

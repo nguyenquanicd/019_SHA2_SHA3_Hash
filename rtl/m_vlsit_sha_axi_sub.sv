@@ -104,9 +104,11 @@ module m_vlsit_sha_axi_sub #(
   input  wire                     i_pad_ok,
   output logic                    o_out_beat,
 
-  // Fault responses (DEC-034): lock rejects every window access, gate rejects digest reads
+  // Fault responses (DEC-034): lock rejects every window access, gate rejects digest reads. The
+  // word popped in this cycle has a parity error and the gate response is selected (DEC-044)
   input  wire                     i_lock,
   input  wire                     i_gate,
+  input  wire                     i_pop_bad,
 
   // Message length error of the sequencer, for the error record (ERR-008)
   input  wire                     i_ev_len,
@@ -173,6 +175,7 @@ module m_vlsit_sha_axi_sub #(
   logic [3:0]              w_ev_rkind;
   logic                    w_r_new;
   logic                    w_r_udf;
+  logic                    w_r_bad;
   logic [PARA_AXI_DW-1:0]  w_r_data;
   logic                    reg_r_hold;
   logic                    reg_r_h_bad;
@@ -259,12 +262,11 @@ module m_vlsit_sha_axi_sub #(
     w_r_new       = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & ~reg_r_hold;
     w_r_beat      = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & i_axi_rready;
     w_r_udf       = w_r_ok & w_r_empty & ~i_pad_ok;
-    w_r_data      = (w_r_ok && !w_r_empty) ? i_out_pop_data : '0;
     o_axi_rvalid  = (reg_fsm_rd_current_state == ENUM_ST_RDATA);
     o_axi_rid     = reg_r_id;
     o_axi_rlast   = (reg_r_cnt == 8'd0);
     o_axi_rdata   = reg_r_hold ? reg_r_h_data : w_r_data;
-    o_axi_rresp   = (reg_r_hold ? reg_r_h_bad : (~w_r_ok | w_r_udf)) ? LPARA_RESP_SLVERR[1:0] : LPARA_RESP_OKAY[1:0];
+    o_axi_rresp   = (reg_r_hold ? reg_r_h_bad : w_r_bad) ? LPARA_RESP_SLVERR[1:0] : LPARA_RESP_OKAY[1:0];
     o_out_pop_en  = w_r_new & w_r_ok & ~w_r_empty;
     o_out_pop_ctx = reg_r_ctx;
     o_out_beat    = w_r_beat;
@@ -273,6 +275,13 @@ module m_vlsit_sha_axi_sub #(
       w_r_ev_kind = LPARA_KIND_UDF[3:0];
     else if (w_r_beat && (reg_r_hold ? reg_r_h_late : w_r_late))
       w_r_ev_kind = LPARA_KIND_BAD[3:0];
+  end
+
+  // Data and response of a new beat. The gate flag is set one cycle after a parity error of the
+  // popped word, too late for that word, so the word itself is replaced by zero with SLVERR.
+  always_comb begin : p_com_rdata
+    w_r_bad  = ~w_r_ok | w_r_udf | i_pop_bad;
+    w_r_data = (w_r_ok && !w_r_empty && !i_pop_bad) ? i_out_pop_data : '0;
   end
 
   // Write channel FSM, next state: IDLE to DATA on an accepted address, DATA to RESP on the last
@@ -420,7 +429,7 @@ module m_vlsit_sha_axi_sub #(
       reg_r_h_data <= '0;
     end else if (w_r_new) begin
       reg_r_hold   <= 1'b1;
-      reg_r_h_bad  <= ~w_r_ok | w_r_udf;
+      reg_r_h_bad  <= w_r_bad;
       reg_r_h_late <= w_r_late;
       reg_r_h_udf  <= w_r_udf;
       reg_r_h_data <= w_r_data;
