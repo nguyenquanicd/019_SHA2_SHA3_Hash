@@ -102,6 +102,7 @@ module m_vlsit_sha_axi_sub #(
   input  wire  [PARA_AXI_DW-1:0]  i_out_pop_data,
   input  wire  [PARA_CTX_N-1:0]   i_out_empty,
   input  wire                     i_pad_ok,
+  input  wire  [LPARA_CTX_W-1:0]  i_pad_ctx,
   output logic                    o_out_beat,
 
   // Fault responses (DEC-034): lock rejects every window access, gate rejects digest reads. The
@@ -261,7 +262,7 @@ module m_vlsit_sha_axi_sub #(
     end
     w_r_new       = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & ~reg_r_hold;
     w_r_beat      = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & i_axi_rready;
-    w_r_udf       = w_r_ok & w_r_empty & ~i_pad_ok;
+    w_r_udf       = w_r_ok & w_r_empty & ~(i_pad_ok & (reg_r_ctx == i_pad_ctx));
     o_axi_rvalid  = (reg_fsm_rd_current_state == ENUM_ST_RDATA);
     o_axi_rid     = reg_r_id;
     o_axi_rlast   = (reg_r_cnt == 8'd0);

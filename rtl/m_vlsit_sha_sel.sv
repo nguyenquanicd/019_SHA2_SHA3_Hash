@@ -5,8 +5,8 @@
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-11-09
  * Description  : Selected-context glue of the SHA2 and SHA3 hash IP. It reduces the per-context
- *                signals to those of the context chosen by sha_ctrl.ctxsel (level select, push,
- *                pop and beat events and the acceptance flag for the DMA handshake), ORs the two
+ *                signals to those of the context chosen by sha_ctrl.ctxsel (level select, push
+ *                event and the acceptance flag for the DMA handshake), ORs the two
  *                configuration events, and drives the constant 0 of the entropy request
  *                that a build without the entropy input uses. It keeps the structural top free of
  *                logic (HIE-02). Decisions: DEC-012, DEC-014, DEC-018.
@@ -32,13 +32,8 @@ module m_vlsit_sha_sel #(
   // Word events and context acceptance
   input  wire                    i_in_push_en,
   input  wire  [LPARA_CTX_W-1:0] i_in_push_ctx,
-  input  wire                    i_out_pop_en,
-  input  wire  [LPARA_CTX_W-1:0] i_out_pop_ctx,
-  input  wire                    i_out_beat,
   input  wire  [PARA_CTX_N-1:0]  i_ctx_abs,
   output logic                   o_in_push_sel,
-  output logic                   o_out_pop_sel,
-  output logic                   o_out_beat_sel,
   output logic                   o_in_abs_sel,
 
   // Options selected by software, in the bit order of PARA_OPT, and those of them not built
@@ -56,8 +51,6 @@ module m_vlsit_sha_sel #(
   always_comb begin : p_com_sel
     o_lvl_ctx      = i_ctxsel[LPARA_CTX_W-1:0];
     o_in_push_sel  = i_in_push_en & (i_in_push_ctx == i_ctxsel[LPARA_CTX_W-1:0]);
-    o_out_pop_sel  = i_out_pop_en & (i_out_pop_ctx == i_ctxsel[LPARA_CTX_W-1:0]);
-    o_out_beat_sel = i_out_beat & (i_out_pop_ctx == i_ctxsel[LPARA_CTX_W-1:0]);
     o_in_abs_sel   = 1'b0;
     for (int idx = 0; idx < PARA_CTX_N; idx++) begin
       if (i_ctxsel == 5'(idx))

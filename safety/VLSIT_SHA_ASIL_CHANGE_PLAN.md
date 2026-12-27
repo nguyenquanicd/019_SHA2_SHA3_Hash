@@ -163,4 +163,6 @@ Not changed: both cores, Keccak, sequencer, padding, digest selection, AXI subor
 | ASIL B, level 1 (estimate) | SPFM 95.9 / 98.5 %, LFM 95.5 % | SPFM 97.4 / 98.9 %, LFM 95.7 %, PMHF 0.13 FIT: pass, also for the IP alone |
 | ASIL D, level 2 (estimate) | SPFM 99.2 / 99.3 %, LFM 95.5 % | SPFM 99.2 / 99.2 %, LFM 95.7 %, PMHF 0.09 FIT: pass; the IP alone fails and needs SM-11 to SM-14 from the system |
 
-Not done: an analysis of SHA-3, masking or more than one context, a fault injection campaign, foundry failure rates, layout timing, a commercial clock crossing tool.
+Added on 2026-12-27: the analysis of all twelve algorithms with 1 and with 16 contexts, in `all_algorithms/`. It found REC-10, a missing context check of the DMA padding flag, which was fixed on the same day (DEC-055).
+
+Not done: an analysis of masking, a fault injection campaign, foundry failure rates, layout timing, a commercial clock crossing tool.

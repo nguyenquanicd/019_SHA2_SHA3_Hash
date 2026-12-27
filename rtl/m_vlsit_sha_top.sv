@@ -328,6 +328,7 @@ module m_vlsit_sha_top #(
   logic        w_dma_act;
   logic [8:0]  w_dma_dvld;
   logic        w_dma_pad_ok;
+  logic [LPARA_CTX_W-1:0] w_dma_pad_ctx;
   logic [4:0]  w_err_ctx;
   logic [3:0]  w_err_kind;
   logic [7:0]  w_err_ovf;
@@ -393,8 +394,6 @@ module m_vlsit_sha_top #(
   logic [LPARA_CTX_W-1:0]  w_perm_ctx;
   logic [LPARA_CTX_W-1:0]  w_lvl_ctx;
   logic                    w_in_push_sel;
-  logic                    w_out_pop_sel;
-  logic                    w_out_beat_sel;
   logic                    w_in_abs_sel;
 
   // Interconnect declarations: context memory and cores
@@ -747,6 +746,7 @@ module m_vlsit_sha_top #(
     .i_out_pop_data (w_out_pop_data),
     .i_out_empty    (w_out_empty),
     .i_pad_ok       (w_dma_pad_ok),
+    .i_pad_ctx      (w_dma_pad_ctx),
     .i_lock         (w_lock),
     .i_gate         (w_gate),
     .i_pop_bad      (w_pop_bad),
@@ -838,6 +838,7 @@ module m_vlsit_sha_top #(
       .i_out_pop_data (w_out_pop_data),
       .i_out_empty    (w_out_empty),
       .i_pad_ok       (w_dma_pad_ok),
+      .i_pad_ctx      (w_dma_pad_ctx),
       .i_lock         (w_lock),
       .i_gate         (w_gate),
       .i_pop_bad      (w_pop_bad),
@@ -1815,7 +1816,8 @@ module m_vlsit_sha_top #(
   if (PARA_DMA != 32'd0) begin : gen_dma
     m_vlsit_sha_dma #(
       .PARA_IN_DEPTH  (PARA_IN_DEPTH),
-      .PARA_OUT_DEPTH (PARA_OUT_DEPTH)
+      .PARA_OUT_DEPTH (PARA_OUT_DEPTH),
+      .PARA_CTX_N     (PARA_CTX_N)
     ) u_dma (
       .i_clk_core    (i_clk_core),
       .i_rst_n_core  (w_rst_n_core),
@@ -1828,8 +1830,10 @@ module m_vlsit_sha_top #(
       .i_in_push_ev  (w_in_push_sel),
       .i_out_act     (w_out_act),
       .i_out_lvl     (w_out_lvl),
-      .i_out_pop_ev  (w_out_pop_sel),
-      .i_out_beat_ev (w_out_beat_sel),
+      .i_ctx         (w_lvl_ctx),
+      .i_out_pop_en  (w_out_pop_en),
+      .i_out_beat    (w_out_beat),
+      .i_out_pop_ctx (w_out_pop_ctx),
       .o_in_req      (o_dma_in_req),
       .i_in_ack      (i_dma_in_ack),
       .o_out_req     (o_dma_out_req),
@@ -1837,16 +1841,21 @@ module m_vlsit_sha_top #(
       .o_act         (w_dma_act),
       .o_dvld        (w_dma_dvld),
       .o_pad_ok      (w_dma_pad_ok),
+      .o_pad_ctx     (w_dma_pad_ctx),
       .o_ev_tmo      (w_ev_tmo),
       .o_ev_cfg      (w_ev_cfg_dma)
     );
   end else begin : gen_no_dma
-    // Absent option: DMA requests and status tied low without DMA.
+    logic w_unused_beat;
+
+    // Absent option: DMA requests and status tied low without DMA; the beat event has no load.
+    assign w_unused_beat = w_out_beat;
     assign o_dma_in_req  = 1'b0;
     assign o_dma_out_req = 1'b0;
     assign w_dma_act     = 1'b0;
     assign w_dma_dvld    = 9'd0;
     assign w_dma_pad_ok  = 1'b0;
+    assign w_dma_pad_ctx = '0;
     assign w_ev_tmo      = 1'b0;
     assign w_ev_cfg_dma  = 1'b0;
   end
@@ -1863,13 +1872,8 @@ module m_vlsit_sha_top #(
     .o_lvl_ctx      (w_lvl_ctx),
     .i_in_push_en   (w_in_push_en),
     .i_in_push_ctx  (w_in_push_ctx),
-    .i_out_pop_en   (w_out_pop_en),
-    .i_out_pop_ctx  (w_out_pop_ctx),
-    .i_out_beat     (w_out_beat),
     .i_ctx_abs      (w_ctx_abs),
     .o_in_push_sel  (w_in_push_sel),
-    .o_out_pop_sel  (w_out_pop_sel),
-    .o_out_beat_sel (w_out_beat_sel),
     .o_in_abs_sel   (w_in_abs_sel),
     .i_ev_cfg       (w_ev_cfg),
     .i_ev_cfg_dma   (w_ev_cfg_dma),

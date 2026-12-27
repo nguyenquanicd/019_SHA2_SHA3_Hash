@@ -1,10 +1,10 @@
 {
  "meta": {
   "ip": "VLSIT_SHA2_SHA3_HASH",
-  "version": "0.2",
-  "date": "2026-12-26",
+  "version": "0.3",
+  "date": "2026-12-27",
   "asil": "D",
-  "source_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.5",
+  "source_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.6",
   "selected_config": "CFG-2",
   "source_rtl": {
    "top": "m_vlsit_sha_top",
@@ -550,7 +550,7 @@
     "m_vlsit_sha_top",
     "m_vlsit_sha_top.u_sel"
    ],
-   "gates": 94,
+   "gates": 57,
    "flops": 0,
    "mem_bits": 0,
    "size_basis": "RTL scan, text estimate",
@@ -593,7 +593,7 @@
    "rtl": [
     "m_vlsit_sha_top.u_axi_sub"
    ],
-   "gates": 2892,
+   "gates": 2905,
    "flops": 219,
    "mem_bits": 0,
    "size_basis": "RTL scan, text estimate",
@@ -753,8 +753,8 @@
    "rtl": [
     "m_vlsit_sha_top.gen_dma.u_dma"
    ],
-   "gates": 3397,
-   "flops": 144,
+   "gates": 3421,
+   "flops": 145,
    "mem_bits": 0,
    "size_basis": "RTL scan, text estimate",
    "size_confidence": "assumed"
@@ -891,7 +891,7 @@
     "m_vlsit_sha_top.gen_axi_b.u_axi_sig",
     "m_vlsit_sha_top.gen_axi_b.u_axi_sig_b"
    ],
-   "gates": 5848,
+   "gates": 5861,
    "flops": 219,
    "mem_bits": 0,
    "size_basis": "RTL scan, text estimate",
@@ -1296,13 +1296,13 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_top.sv:1727",
      "m_vlsit_sha_fault.sv:189",
      "m_vlsit_sha_fault.sv:192"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1337",
+    "m_vlsit_sha_top.sv:1338",
     "m_vlsit_sha_fault.sv:188",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1331,12 +1331,12 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_top.sv:1727",
      "m_vlsit_sha_fault.sv:207"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1140",
+    "m_vlsit_sha_top.sv:1141",
     "m_vlsit_sha_fault.sv:207",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1371,7 +1371,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_core256.sv:300",
     "m_vlsit_sha_core256.sv:321",
-    "m_vlsit_sha_top.sv:1811"
+    "m_vlsit_sha_top.sv:1812"
    ]
   },
   {
@@ -1406,7 +1406,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_seq.sv:1033",
     "m_vlsit_sha_seq.sv:1074",
-    "m_vlsit_sha_top.sv:1811"
+    "m_vlsit_sha_top.sv:1812"
    ]
   },
   {
@@ -1557,14 +1557,14 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1790"
+     "m_vlsit_sha_top.sv:1791"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1756",
-    "m_vlsit_sha_top.sv:1727"
+    "m_vlsit_sha_top.sv:1757",
+    "m_vlsit_sha_top.sv:1728"
    ],
-   "rtl_note": "each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1695, m_vlsit_sha_top.sv:1759)"
+   "rtl_note": "each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1696, m_vlsit_sha_top.sv:1760)"
   },
   {
    "id": "SM-10",
@@ -1586,8 +1586,8 @@
    },
    "rtl_evidence": [
     "m_vlsit_csr_sha.sv:144",
-    "m_vlsit_sha_top.sv:1726",
-    "m_vlsit_sha_top.sv:1790"
+    "m_vlsit_sha_top.sv:1727",
+    "m_vlsit_sha_top.sv:1791"
    ]
   },
   {
@@ -1682,12 +1682,12 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_top.sv:1727",
      "m_vlsit_sha_fault.sv:223"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1430",
+    "m_vlsit_sha_top.sv:1431",
     "m_vlsit_sha_fault.sv:223",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1722,7 +1722,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_ctx_fifo.sv:379",
     "m_vlsit_sha_ctx_fifo.sv:367",
-    "m_vlsit_sha_top.sv:1812"
+    "m_vlsit_sha_top.sv:1813"
    ]
   },
   {
@@ -1749,7 +1749,7 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1726",
+     "m_vlsit_sha_top.sv:1727",
      "m_vlsit_sha_fault.sv:224"
     ]
    },
@@ -1815,7 +1815,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_ctx_fifo.sv:192",
     "m_vlsit_sha_ctxmem.sv:227",
-    "m_vlsit_sha_top.sv:1811"
+    "m_vlsit_sha_top.sv:1812"
    ]
   },
   {
@@ -5513,7 +5513,7 @@
   {
    "id": "REC-03",
    "priority": "should",
-   "finding": "(Implemented in this RTL.) The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:435).",
+   "finding": "(Implemented in this RTL.) The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:436).",
    "change": "Duplicate the subordinate and compare its outputs.",
    "mechanisms": [
     "SM-17"
@@ -5616,7 +5616,7 @@
   {
    "id": "REC-09",
    "priority": "should",
-   "finding": "The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:264).",
+   "finding": "The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:265).",
    "change": "Duplicate the padding flag and the beat counter behind it and compare them.",
    "mechanisms": [],
    "blocks": [
@@ -5732,14 +5732,14 @@
   },
   {
    "id": "OI-02",
-   "text": "The scan covers SHA-2 with one context; Keccak, masking and several contexts are not analysed.",
+   "text": "The scan covers SHA-2 with one context; All algorithms with 1 and with 16 contexts are analysed in `safety/all_algorithms/`; masking is not analysed.",
    "owner": "user",
-   "impact": "those builds need their own scan"
+   "impact": "a build with masking needs its own scan"
   }
  ],
  "sections": {
-  "summary_vi": "**Mức mục tiêu ASIL D, RTL với `PARA_ASIL_TARGET` = 2. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng, độ bao phủ và kích thước khối là giả định.**\n\n- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 99.2 %, SPFM transient 99.2 %, LFM 95.7 %, PMHF 0.088 FIT.\n- Cơ chế mới đã có trong RTL: mã phát hiện lỗi (SM-19), bản sao khối chọn digest (SM-15), kiểm tra điều khiển FIFO (SM-16), bản sao khối AXI (SM-17). REC-07 đã sửa: mỗi khối giám sát lỗi dùng tín hiệu soft reset của sequencer riêng.\n- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **KHÔNG ĐẠT**. SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT. Vì vậy AOU-02, AOU-03 và AOU-04 là điều kiện bắt buộc cho bên tích hợp.\n- Để so sánh, bản an toàn trước thay đổi này (`PARA_ASIL_TARGET` = 0, bật mọi tùy chọn): **KHÔNG ĐẠT**. SPFM permanent 87.9 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.564 FIT.\n- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu chỉ đạt 90 %, kết quả là **KHÔNG ĐẠT** (SPFM permanent 95.1 %). Cần fault injection để xác nhận.\n- Chỉ phân tích bản SHA-2 với một context. Keccak/SHA-3 và masking chưa được phân tích.",
-  "scope": "The element is the hash accelerator with `PARA_ASIL_TARGET` = 2, all SHA-2 algorithms and one context. SHA-3, SHAKE, masking and more than one context are not built in this configuration and are not analysed (OI-02). Security properties are not part of this analysis.\n\nBlock sizes are estimates from the RTL text, not synthesis results of each block. Check of the total: the model has about 393 thousand gate equivalents including the FIFO storage, the FreePDK45 netlist of the same build has 332 thousand (cell area divided by the area of a NAND2 gate), so the model is about 18 % larger. The scan value of the sequencer compare vector (117046 gates) is replaced by a count of its bits (7434), because the scan multiplied the width of the whole vector by its number of terms.",
+  "summary_vi": "**Mức mục tiêu ASIL D, RTL với `PARA_ASIL_TARGET` = 2. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng, độ bao phủ và kích thước khối là giả định.**\n\n- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 99.2 %, SPFM transient 99.2 %, LFM 95.7 %, PMHF 0.088 FIT.\n- Cơ chế mới đã có trong RTL: mã phát hiện lỗi (SM-19), bản sao khối chọn digest (SM-15), kiểm tra điều khiển FIFO (SM-16), bản sao khối AXI (SM-17). REC-07 đã sửa: mỗi khối giám sát lỗi dùng tín hiệu soft reset của sequencer riêng.\n- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **KHÔNG ĐẠT**. SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT. Vì vậy AOU-02, AOU-03 và AOU-04 là điều kiện bắt buộc cho bên tích hợp.\n- Để so sánh, bản an toàn trước thay đổi này (`PARA_ASIL_TARGET` = 0, bật mọi tùy chọn): **KHÔNG ĐẠT**. SPFM permanent 87.9 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.564 FIT.\n- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu chỉ đạt 90 %, kết quả là **KHÔNG ĐẠT** (SPFM permanent 95.1 %). Cần fault injection để xác nhận.\n- Chỉ phân tích bản SHA-2 với một context. Bản đủ 12 thuật toán với 1 và 16 context có tài liệu riêng trong `safety/all_algorithms/`. Masking chưa được phân tích.",
+  "scope": "The element is the hash accelerator with `PARA_ASIL_TARGET` = 2, all SHA-2 algorithms and one context. SHA-3, SHAKE, masking and more than one context are not built in this configuration. All twelve algorithms with 1 and with 16 contexts have their own documents in `safety/all_algorithms/`; masking is not analysed (OI-02). Security properties are not part of this analysis.\n\nBlock sizes are estimates from the RTL text, not synthesis results of each block. Check of the total: the model has about 393 thousand gate equivalents including the FIFO storage, the FreePDK45 netlist of the same build has 332 thousand (cell area divided by the area of a NAND2 gate), so the model is about 18 % larger. The scan value of the sequencer compare vector (117046 gates) is replaced by a count of its bits (7434), because the scan multiplied the width of the whole vector by its number of terms.",
   "assumptions": "An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: FAIL (estimate), SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT.",
   "malfunctions": "Found with the guide words on the hash function, the result transfer and the completion report.",
   "safety_goals": "The goals are assumed goals of a Safety Element out of Context and were approved for this analysis on 2026-12-26. The target level can be selected with `PARA_ASIL_TARGET`: a second document set exists for ASIL B.",

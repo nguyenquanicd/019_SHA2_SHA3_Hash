@@ -221,4 +221,77 @@ chka 064 ffff0000 00000000
 apbw 0c0 ffffffff
 apbw 00c 4
 poll 060 3 2 20000
+rwin 1
+tag DMA_padding_other_context
+apbw 008 02000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 10 64d4e10690d0dd79 001893a368a5c22b 06acc9625ac5d747 efe9fc89e3b1b4de 3358577974150e8f 4cebf7fcc2ca88ad 667202564a45111d c6cb162732d69394 2a75bf784ea645b0 000000570e3ce02e
+apbw 010 5
+apbw 00c 2
+poll 060 4 4 20000
+waitout
+apbw 0c0 ffffffff
+tag DMA_padding_other_context_empty_window_of_context_1
+rclr
+axir 1 2
+expr 2
+expz 2
+tag DMA_padding_other_context_underflow_event
+chka 0c0 00020000 00020000
+apbw 0c0 ffffffff
+tag DMA_padding_other_context_burst_of_context_0
+rclr
+axir 0 8
+expr 0
+expect 64 8 fddb035f238ec314 29eaece00480bfd0 bf72a3d29ac5bbb0 7b7179dae7d13d1c 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+tag DMA_padding_other_context_no_underflow_event
+chka 0c0 00020000 00000000
+tag DMA_padding_other_context_ended
+wait 20
+rclr
+axir 0 1
+expr 2
+expz 1
+apbw 008 02000101
+apbw 0c0 ffffffff
+apbw 00c 4
+poll 060 3 2 20000
+tag DMA_padding_ctxsel_changed
+apbw 008 02000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 10 64d4e10690d0dd79 001893a368a5c22b 06acc9625ac5d747 efe9fc89e3b1b4de 3358577974150e8f 4cebf7fcc2ca88ad 667202564a45111d c6cb162732d69394 2a75bf784ea645b0 000000570e3ce02e
+apbw 010 5
+apbw 00c 2
+poll 060 4 4 20000
+waitout
+apbw 0c0 ffffffff
+apbw 008 02010101
+wait 20
+tag DMA_padding_ctxsel_changed_empty_window_of_context_1
+rclr
+axir 1 2
+expr 2
+expz 2
+tag DMA_padding_ctxsel_changed_underflow_event
+chka 0c0 00020000 00020000
+apbw 0c0 ffffffff
+tag DMA_padding_ctxsel_changed_burst_of_context_0
+rclr
+axir 0 8
+expr 0
+expect 64 8 fddb035f238ec314 29eaece00480bfd0 bf72a3d29ac5bbb0 7b7179dae7d13d1c 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+tag DMA_padding_ctxsel_changed_no_underflow_event
+chka 0c0 00020000 00000000
+tag DMA_padding_ctxsel_changed_ended
+wait 20
+rclr
+axir 0 1
+expr 2
+expz 1
+apbw 008 02000101
+apbw 0c0 ffffffff
+apbw 00c 4
+poll 060 3 2 20000
 end
