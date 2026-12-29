@@ -102,6 +102,7 @@ module m_vlsit_sha_axi_sub #(
   input  wire  [PARA_AXI_DW-1:0]  i_out_pop_data,
   input  wire  [PARA_CTX_N-1:0]   i_out_empty,
   input  wire                     i_pad_ok,
+  input  wire                     i_pad_end,
   input  wire  [LPARA_CTX_W-1:0]  i_pad_ctx,
   output logic                    o_out_beat,
 
@@ -248,17 +249,18 @@ module m_vlsit_sha_axi_sub #(
 
   // Read beat decode: data of the digest FIFO when the burst is legal and the FIFO has a word;
   // zero with SLVERR for an empty FIFO (DEC-043), except the zero padding of a short DMA burst,
-  // which is OKAY (DEC-022); zero with SLVERR for an illegal burst, and from the next beat on
-  // when a gate or lock comes during the burst (DEC-034). The beat is decided and its
-  // word is popped in the first cycle; when the manager is not ready the beat is held in
-  // registers, so it does not change while RVALID waits (AXI4 A3.2.1).
+  // which is OKAY (DEC-022) and takes no word that came to the FIFO later (DEC-059); zero with
+  // SLVERR for an illegal burst, and from the next beat on when a gate or lock comes during the
+  // burst (DEC-034). The beat is decided and its word is popped in the first cycle; when the
+  // manager is not ready the beat is held in registers, so it does not change while RVALID waits
+  // (AXI4 A3.2.1).
   always_comb begin : p_com_rbeat
     w_r_late  = (reg_r_kind == 4'd0) & (i_lock | i_gate);
     w_r_ok    = (reg_r_kind == 4'd0) & ~w_r_late;
     w_r_empty = 1'b1;
     for (int idx = 0; idx < PARA_CTX_N; idx++) begin
       if (reg_r_ctx == LPARA_CTX_W'(idx))
-        w_r_empty = i_out_empty[idx];
+        w_r_empty = i_out_empty[idx] | (i_pad_end & (reg_r_ctx == i_pad_ctx));
     end
     w_r_new       = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & ~reg_r_hold;
     w_r_beat      = (reg_fsm_rd_current_state == ENUM_ST_RDATA) & i_axi_rready;

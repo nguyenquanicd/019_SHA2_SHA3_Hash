@@ -157,3 +157,11 @@ WaveJSON and SVG are next to it. WF-012 and WF-013 are NOT-SIMULATED (stage 2). 
 | TEST-008 length limit | Done without an RTL change: the testbench command `ctot` presets the byte counter of context 0 two words below 2^61 (force of the next-state signal for one clock; Verilator does not allow force on the register itself). Suite `limit64` (SHA-256, SHA-512, SHA3-256, SHAKE128): no event two words below the limit, the event, the freed context and no digest word above it, and a correct digest afterwards. Mutant L01 (limit never raised) is caught. The limit value 2^61 - 1 is not shortened, so the test relies on the counter width being the only decision point. |
 | X policy (15.3) | A four-state check is not possible: Verilator is two-state and iverilog cannot compile the RTL (packed multi-dimensional indexing) without changing the design for the simulator. Substitute `scripts/xcheck.py` (TEST-025): the same vectors with zero power-up values and with random power-up values (three seeds) give the same output hash and scoreboard; the control mutant (SLVERR read data from the resetless FIFO memory) makes the hash differ, so the check sees such a dependence. It does not find X pessimism or optimism, covers the unmasked configuration only, and leaves out random back pressure and the entropy model because they follow the random seed. |
 | Test-side detail | The first cycle before the first reset edge is not hashed (outputs are defined from the reset on, 7.3); `irq` and the ready outputs can differ there. |
+
+## 8. Gate tests that read an empty FIFO (2026-12-29)
+
+| Item | Content |
+|---|---|
+| Finding | The gate tests of `fault_dup64`, `fault_par64` and `fault_all64` read the output FIFO when it is empty. This read is rejected with SLVERR and zero without the gate, so the tests passed with the gate removed |
+| Type | Weak test, not an RTL bug |
+| Action | Suite `fault_gate64` (TEST-054). It passes on the RTL and fails without the second gate test and without both. See the campaign of 2026-12-29 in the mutation report |

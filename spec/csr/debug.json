@@ -950,7 +950,7 @@ Values:
 0x2 padding and last blocks;
 0x3 digest ready;
 0x4 squeezing output (SHAKE);
-0xF locked by a fault.
+0xF fault: a block of this context failed the duplicate or recompute compare (the lock of the IP is reported by the field locked).
 
 Unit: none
 

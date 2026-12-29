@@ -39,7 +39,7 @@ python gen_review.py         # writes the vectors of the review_* suites
 python wf_tool.py WF-001     # one waveform scenario
 python elab_tests.py         # TEST-002 and TEST-015
 python cov_report.py         # merge the coverage data
-python mutate.py             # inject 10 bugs one at a time into a copy of the RTL and run a quick regression
+python mutate.py             # inject 29 bugs one at a time into a copy of the RTL and run a quick regression
 ```
 
 From the repository layout run `python verification/env/run_regress_ws.py [--work DIR] review_dma64 ...` (or `make verify SUITES=...`): it copies
@@ -68,6 +68,12 @@ Debug helpers (not part of the regression): `scripts/smoke.py` (build once, run 
 | `perf_u1`, `perf_u2`, `perf_u4`, `perf_redo`, `boot` | unroll 1, 2, 4; recompute on; CFG-BOOT | Cycles per block, the halving by recompute, 4 MiB SHA-256 and SHA-384 | TEST-018 |
 | `elab_tests.py` | verilator `--lint-only` | each algorithm alone; every illegal combination of section 8 | TEST-002, TEST-015 |
 | `review_dma64`, `review_dma32`, `review_redo64`, `review_min64`, `review_mask64`, `review_nozero64` | 16 or 2 contexts; DMA, fault, recompute, masking or a build without options, see `run_regress.SUITES` | The 45 tests of the bugs PB-01 to PB-17 of `review/vlsit_impl_2026-12-23.md`, written by `scripts/gen_review.py`: 22 bug tests (fail on the RTL of commit 28d9ed3, pass after the fix) and 23 control and neighbour tests. Each test starts with a reset, and its name starts every tag, so a failure line names the test. The suites run with `+FOCUSED` | DEC-033, DEC-034, DEC-038 to DEC-042 |
+| `inter_dma64`, `inter_dma32`, `inter_dma16c`, `asil_d_inter_dma` | `PARA_DMA` = 1; 4, 2, 16 and 4 contexts; the last one with `PARA_ASIL_TARGET` = 2 | Every operation in every state of a DMA burst, for the same and for another context; checks DMA-01 to DMA-05 | TEST-039..041, TEST-043..045 |
+| `inter_seed64`, `inter_seed32`, `asil_d_inter_seed` | `PARA_MASK` = 1; the last one with `PARA_ASIL_TARGET` = 2 | New seed before, during and after a masked block | TEST-042 |
+| `inter_blk64`, `inter_blkm32`, `inter_csr_async` | 4 contexts plain, 3 contexts masked, 2 contexts with an asynchronous register clock | Operations against the states of the other blocks (`sha_inter_cov.sv`), progress limits, random sequences | TEST-046..050 and the matrices of `interaction.json` |
+| `fault_skew64`, `fault_skew_redo64`, `fault_skew_mask64`, `asil_d_skew64` | duplicate cores; plus recompute, masking or `PARA_ASIL_TARGET` = 2 | The core and its duplicate report done in different cycles; another context goes on, abort frees the context | TEST-051 |
+| `fault_gate64` | duplicate cores | Gate and lock with a digest that waits in the output FIFO, before and during the read burst | TEST-054 |
+| `formal_if64` | `PARA_DMA` = 1 | Byte strobes, limit of `tail`, DMA request withdrawal, late acknowledge, stalled read beat | TEST-052, TEST-053 |
 | `strict4ph_dma64` | not in the default regression | A DMA request withdrawn by abort (allowed by DEC-031); the strict 4-phase assertions STRICT-4PH-a to d report it | informational |
 | `wf_tool.py` | 19 scenarios | One simulation per waveform of section 10.3 | R-033 |
 

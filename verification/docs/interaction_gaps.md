@@ -1,0 +1,96 @@
+## What was not verified
+
+- Mutant `F03_gate_ignored_by_reads` of block `axi_sub` survived in suite `fault_dup64`.
+- Mutant `K06_no_random_bits_in_chi` of block `keccak_dom` survived in suite `mask_stat64`.
+- Mutant `M11_clear_not_for_input` of block `dma` survived in suite `inter_dma32`.
+- Toggle coverage of block `dma` is 36.3 % against 90.0 %.
+- Toggle coverage of block `seq` is 49.6 % against 90.0 %.
+- Toggle coverage of block `axi_sub` is 78.4 % against 90.0 %.
+- Toggle coverage of block `outp` is 71.4 % against 90.0 %.
+- Toggle coverage of block `csr` is 70.4 % against 90.0 %.
+- Toggle coverage of block `prng` is 89.3 % against 90.0 %.
+- Toggle coverage of block `ctxmem` is 85.3 % against 90.0 %.
+- Toggle coverage of block `pad` is 35.7 % against 90.0 %.
+- Toggle coverage of block `irq` is 80.9 % against 90.0 %.
+- Toggle coverage of block `fault` is 50.8 % against 90.0 %.
+- Excluded in block `dma` (operation init, state in request, relation own, variant any): a context that takes a message is not free.
+- Excluded in block `dma` (operation init, state in open, relation own, variant any): a context that takes a message is not free.
+- Excluded in block `dma` (operation init, state out request, relation own, variant hash): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out request, relation own, variant shake): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out full, relation own, variant hash): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out full, relation own, variant shake): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out padded, relation own, variant hash): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out padded, relation own, variant shake): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out two, relation own, variant hash): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation init, state out two, relation own, variant shake): init needs a free context whose burst has been read.
+- Excluded in block `dma` (operation push, state out request, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out request, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out full, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out full, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out padded, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out padded, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out two, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation push, state out two, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out request, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out request, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out full, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out full, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out padded, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out padded, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out two, relation own, variant hash): a context with a digest takes no message.
+- Excluded in block `dma` (operation final, state out two, relation own, variant shake): a context with a digest takes no message.
+- Excluded in block `dma` (operation abort, state in request, relation other, variant any): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation abort, state out request, relation other, variant hash): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation abort, state out request, relation other, variant shake): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation clear, state in request, relation other, variant any): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation clear, state out request, relation other, variant hash): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation clear, state out request, relation other, variant shake): a request and a command both belong to the selected context.
+- Excluded in block `dma` (operation read, state in request, relation own, variant any): a context that takes a message has no digest.
+- Excluded in block `dma` (operation read, state in open, relation own, variant any): a context that takes a message has no digest.
+- Excluded in block `dma` (operation read, state out idle, relation none, variant any): no open burst to read.
+- Excluded in block `dma` (operation read, state out request, relation own, variant hash): no open burst to read.
+- Excluded in block `dma` (operation read, state out request, relation own, variant shake): no open burst to read.
+- Excluded in block `dma` (operation read, state out request, relation other, variant hash): no open burst to read.
+- Excluded in block `dma` (operation read, state out request, relation other, variant shake): no open burst to read.
+- Excluded in block `dma` (operation read, state out full, relation other, variant hash): only one context has open output bursts (DEC-057).
+- Excluded in block `dma` (operation read, state out full, relation other, variant shake): only one context has open output bursts (DEC-057).
+- Excluded in block `dma` (operation read, state out padded, relation other, variant hash): only one context has open output bursts (DEC-057).
+- Excluded in block `dma` (operation read, state out padded, relation other, variant shake): only one context has open output bursts (DEC-057).
+- Excluded in block `dma` (operation read, state out two, relation other, variant hash): only one context has open output bursts (DEC-057).
+- Excluded in block `dma` (operation read, state out two, relation other, variant shake): only one context has open output bursts (DEC-057).
+- Excluded in block `seq` (operation pop, state assemble, relation own, variant sha256): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `seq` (operation pop, state assemble, relation own, variant sha512): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `seq` (operation pop, state queued, relation own, variant sha256): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `seq` (operation pop, state queued, relation own, variant sha512): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `seq` (operation pop, state run, relation own, variant sha256): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `seq` (operation pop, state run, relation own, variant sha512): the digest of a hash exists only after the last block of its message (10.1), so no block of this context is left.
+- Excluded in block `axi_sub` (operation pop, state write_open, relation own, variant stalled): words for a context that gives output are dropped at once with SLVERR (ERR-001); they never wait.
+- Excluded in block `ctx_fifo` (operation push, state in full, relation own, variant any): a full FIFO takes no word (10.4).
+- Excluded in block `ctx_fifo` (operation push, state in clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `ctx_fifo` (operation pop, state in empty, relation own, variant any): an empty FIFO gives no word (10.4).
+- Excluded in block `ctx_fifo` (operation pop, state in clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `ctx_fifo` (operation push_pop, state in empty, relation own, variant any): an empty FIFO gives no word (10.4).
+- Excluded in block `ctx_fifo` (operation push_pop, state in full, relation own, variant any): a full FIFO takes no word (10.4).
+- Excluded in block `ctx_fifo` (operation push_pop, state in clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `ctx_fifo` (operation push, state out full, relation own, variant any): a full FIFO takes no word (10.4).
+- Excluded in block `ctx_fifo` (operation push, state out clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `ctx_fifo` (operation pop, state out empty, relation own, variant any): an empty FIFO gives no word (10.4).
+- Excluded in block `ctx_fifo` (operation pop, state out clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `ctx_fifo` (operation push_pop, state out empty, relation own, variant any): an empty FIFO gives no word (10.4).
+- Excluded in block `ctx_fifo` (operation push_pop, state out full, relation own, variant any): a full FIFO takes no word (10.4).
+- Excluded in block `ctx_fifo` (operation push_pop, state out clearing, relation own, variant any): the FIFO is full and empty for its users while it is cleared (10.4, DEC-021).
+- Excluded in block `outp` (operation init, state blocked, relation own, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation init, state blocked, relation other, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation final, state blocked, relation own, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation final, state blocked, relation other, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation abort, state blocked, relation own, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation abort, state blocked, relation other, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation clear, state blocked, relation own, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation clear, state blocked, relation other, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation pop, state pushing, relation own, variant hash): the digest is read after sha_sts.ready, when all its words are in the FIFO (11.2 S09).
+- Excluded in block `outp` (operation pop, state blocked, relation own, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation pop, state blocked, relation other, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `outp` (operation digest, state pushing, relation own, variant shake): the next SHAKE block is squeezed after all words of the block before are in the FIFO (OP-005, WF-009).
+- Excluded in block `outp` (operation digest, state blocked, relation own, variant shake): the next SHAKE block is squeezed after all words of the block before are in the FIFO (OP-005, WF-009).
+- Excluded in block `outp` (operation digest, state pushing, relation other, variant hash): the digest is pushed before the next block can end (10.4): beside one read of SHAKE output it needs at most 16 cycles with 64-bit words and 32 with 32-bit words, and the next block needs 26, or 50 in the masked core.
+- Excluded in block `outp` (operation soft_reset, state blocked, relation all, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).

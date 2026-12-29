@@ -41,3 +41,32 @@ Bins: length classes of TEST-001 (0, 1, rate-1, rate, rate+1, 2 x rate bytes, ot
 
 Uncovered points are listed in `coverage/uncovered_line.txt`, `uncovered_branch.txt` and `uncovered_toggle.txt`.
 
+## Toggle coverage of the present RTL (2026-12-29)
+
+The tables above belong to an earlier RTL. The table below was measured on the RTL of version 0.7 with 14 suites that switch on every block (`main64`, `dma64`, `dma32`, `dma128`, `inter_dma64`, `inter_dma32`, `mask_reg64`, `mask_reg32`, `mask_ent64`, `fault_all64`, `limit64`, `inter_blk64`, `inter_blkm32`, `inter_csr_async`); all 14 pass. The other 86 suites are not counted. Line and branch coverage were not measured again.
+
+| Module | Toggle covered / total |
+|---|---|
+| m_vlsit_csr_sha | 3864 / 5490 (70.4 %) |
+| m_vlsit_csr_sync | 8 / 8 (100.0 %) |
+| m_vlsit_sha_axi_sub | 1918 / 2446 (78.4 %) |
+| m_vlsit_sha_core256 | 5493 / 5500 (99.9 %) |
+| m_vlsit_sha_core512 | 629 / 636 (98.9 %) |
+| m_vlsit_sha_ctx_fifo | 3558 / 3620 (98.3 %) |
+| m_vlsit_sha_ctxmem | 1574 / 1846 (85.3 %) |
+| m_vlsit_sha_dma | 440 / 1212 (36.3 %) |
+| m_vlsit_sha_fault | 2234 / 4396 (50.8 %) |
+| m_vlsit_sha_fifo_clr | 82 / 82 (100.0 %) |
+| m_vlsit_sha_irq | 440 / 544 (80.9 %) |
+| m_vlsit_sha_keccak | 293 / 300 (97.7 %) |
+| m_vlsit_sha_keccak_dom | 430 / 434 (99.1 %) |
+| m_vlsit_sha_outp | 514 / 720 (71.4 %) |
+| m_vlsit_sha_pad | 403 / 1128 (35.7 %) |
+| m_vlsit_sha_prng | 1490 / 1668 (89.3 %) |
+| m_vlsit_sha_sel | 54 / 56 (96.4 %) |
+| m_vlsit_sha_seq | 4209 / 8478 (49.6 %) |
+| m_vlsit_sha_seq_sig | 112 / 314 (35.7 %) |
+| m_vlsit_sha_top | 4487 / 6182 (72.6 %) |
+| all | 32232 / 45060 (71.5 %) |
+
+12 of 20 modules are below 90 %. The open points were not analysed one by one, so this is not coverage closure. No threshold is agreed yet.

@@ -132,6 +132,32 @@ SUITES['review_mask64'] = (suite_cfg(64, [1, 7], 2, MASK=1), vf('review_mask64_d
 # run-time zeroing is off in this test, so the zeroing assertions (class 6) are off
 SUITES['review_nozero64'] = (suite_cfg(64, _RA, 16, DMA=1, FDUP=1, ALARM=1), vf('review_nozero64_dw64.vec'), 0x2BF, _RVF, False)
 
+# interaction tests (gen_interact.py): commands and context changes with an open DMA burst or a running masked block
+_IA = [1, 3, 9, 12]
+SUITES['inter_dma64'] = (suite_cfg(64, _IA, 4, DMA=1), vf('inter_dir_dw64.vec', 'inter_rnd_dw64_s1.vec', 'inter_rnd_dw64_s2.vec'), 0x20, [], False)
+SUITES['inter_dma32'] = (suite_cfg(32, _IA, 2, DMA=1), vf('inter_dir_dw32.vec', 'inter_rnd_dw32_s3.vec'), 0x20, [], False)
+SUITES['inter_dma16c'] = (suite_cfg(64, _IA, 16, DMA=1), vf('inter_rnd_dw64_s4.vec'), 0x20, [], False)
+SUITES['inter_seed64'] = (suite_cfg(64, [9], 2, MASK=1), vf('inter_seed_dw64.vec'), 0x400, ['+FOCUSED'], False)
+SUITES['inter_seed32'] = (suite_cfg(32, [9], 2, MASK=1), vf('inter_seed_dw32.vec'), 0x400, ['+FOCUSED'], False)
+SUITES['asil_d_inter_dma'] = (suite_cfg(64, _IA, 4, DMA=1, ASIL=2), SUITES['inter_dma64'][1] + vf('fsafe_noflt.vec'), 0x20, [], False)
+SUITES['asil_d_inter_seed'] = (suite_cfg(64, [9], 2, MASK=1, ASIL=2, FREDO=1), vf('inter_seed_dw64.vec', 'fsafe_noflt.vec'), 0x400, ['+FOCUSED'], False)
+
+# interaction tests of the other blocks (gen_blocks.py): the bins are measured by sha_inter_cov.sv
+_BLK = lambda dw: vf('blk_dir_dw%d.vec' % dw, 'blk_evt_dw%d.vec' % dw, 'blk_rnd_dw%d_s1.vec' % dw, 'blk_rnd_dw%d_s2.vec' % dw)
+_CSR = vf('blk_csr_s1.vec', 'blk_csr_s2.vec', 'blk_csr_s3.vec')
+SUITES['inter_blk64'] = (suite_cfg(64, _IA, 4), _BLK(64) + _CSR, 0x2FF & ~0x220, ['+FOCUSED'], False)
+SUITES['inter_blkm32'] = (suite_cfg(32, _IA, 3, MASK=1), _BLK(32), 0x4DF, ['+FOCUSED'], False)
+SUITES['inter_csr_async'] = (suite_cfg(64, [1, 9], 2, ASYNC=1, APBH='17.5'), _CSR, 0x0DF, ['+FOCUSED'], False)
+
+# formal findings of 2026-12: done of the core and its duplicate in different cycles, byte strobes and tail limit, late acknowledge
+SUITES['fault_skew64'] = (suite_cfg(64, [1, 3, 9], 2, FDUP=1, ALARM=1), vf('fault_skew_dw64.vec'), 0x280, ['+FOCUSED'], False)
+SUITES['fault_skew_redo64'] = (suite_cfg(64, [1, 3, 9], 2, FDUP=1, FREDO=1, ALARM=1, ZERO=0), vf('fault_skew_dw64.vec'), 0x280, ['+FOCUSED'], False)
+SUITES['fault_skew_mask64'] = (suite_cfg(64, [1, 3, 9], 2, FDUP=1, MASK=1, ALARM=1), vf('fault_skew_dw64.vec'), 0x280, ['+FOCUSED'], False)
+SUITES['asil_d_skew64'] = (suite_cfg(64, [1, 3, 9], 2, ASIL=2, FREDO=1), vf('fault_skewd_dw64.vec'), 0x280, ['+FOCUSED'], False)
+# gate and lock with a digest that waits in the output FIFO: a read of an empty FIFO would be rejected without them
+SUITES['fault_gate64'] = (suite_cfg(64, [1, 3, 9], 2, FDUP=1, ALARM=1), vf('fault_gate_dw64.vec'), 0x280, ['+FOCUSED'], False)
+SUITES['formal_if64'] = (suite_cfg(64, [1], 2, DMA=1), vf('blk_strb.vec', 'blk_lateack.vec'), 0x2DF, ['+FOCUSED'], False)
+
 
 def write_suite(name, files):
     path = VEC + '/suite_%s.vec' % name

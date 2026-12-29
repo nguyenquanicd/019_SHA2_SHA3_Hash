@@ -22,7 +22,7 @@ module m_vlsit_sha_seq_sig #(
   // Parameter unit: bits
   parameter logic [31:0] PARA_STW = 256,
   localparam logic [31:0] LPARA_CTX_W = (PARA_CTX_N > 1) ? $clog2(PARA_CTX_N) : 1,
-  localparam logic [31:0] LPARA_SQW = 32'd1441 + 8 * PARA_CTX_N + 5 * LPARA_CTX_W + 2 * PARA_STW
+  localparam logic [31:0] LPARA_SQW = 32'd1442 + 8 * PARA_CTX_N + 5 * LPARA_CTX_W + 2 * PARA_STW
 ) (
   // Outputs of one sequencer
   input  wire                        i_ack_init,
@@ -47,6 +47,7 @@ module m_vlsit_sha_seq_sig #(
   input  wire  [LPARA_CTX_W-1:0]     i_in_pop_ctx,
   input  wire  [PARA_CTX_N-1:0]      i_clr_ctx,
   input  wire                        i_dma_clr,
+  input  wire                        i_dma_cclr,
   input  wire  [PARA_CTX_N-1:0]      i_push_flag,
   input  wire  [PARA_CTX_N-1:0][3:0] i_ctx_alg,
   input  wire                        i_wra_en,
@@ -111,6 +112,7 @@ module m_vlsit_sha_seq_sig #(
       i_wra_en,
       w_alg,
       i_push_flag,
+      i_dma_cclr,
       i_dma_clr,
       i_clr_ctx,
       (i_in_pop_en ? i_in_pop_ctx : LPARA_CTX_W'(0)),

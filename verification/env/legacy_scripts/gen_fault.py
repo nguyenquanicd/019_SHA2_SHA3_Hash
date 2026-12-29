@@ -12,6 +12,7 @@ from gen_directed import T, CTRL, CMD, LEN, STS, RAW, INIT, FINAL, ABORT, SRST, 
 OUT = os.path.join(V.VER, 'vec')
 FLT = 1 << 20
 CFG = 1 << 19
+AXI, UDF = 1 << 18, 1 << 17
 
 
 def sec(resp, dup=0, par=0, redo=0, fault=1):
@@ -460,6 +461,98 @@ def dup_file(dw, algs, name):
     v.save(os.path.join(OUT, name))
 
 
+def skew_file(dw, codes, resps, mech, name, kinds=(0, 1, 2, 3, 4)):
+    """DEC-061: the core and its duplicate report done in different cycles. Every kind of the targets 40 to 42 in the only
+    block, in the first of several and with each response: the block is dropped, no digest and no done event follow."""
+    v = T(dw)
+    rng = random.Random(361)
+    for code in codes:
+        tgt = 40 if code < 2 else (41 if code < 6 else 42)
+        for kind in kinds:
+            nm = 'skew_%s_%s' % (V.ALGNAME[code], ('duplicate_flag_early', 'duplicate_ahead', 'duplicate_behind', 'first_flag_early', 'duplicate_pulse')[kind])
+            for n in (24, 300):
+                for resp in resps:
+                    t = '%s_len%d_resp%x' % (nm, n, resp)
+                    m = V.rnd_msg(rng, n)
+                    v.add('tag F_' + t)
+                    v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW)
+                    v.add('apbw %03x %08x' % (SEC, sec(resp, *mech)))
+                    v.sel(code, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+                    v.add('inj %d %d %d' % (tgt, 8 if tgt == 42 else 20, kind))
+                    v.feed(0, m)
+                    v.add('apbw %03x %x' % (LEN, n % v.wb)); v.cmd(FINAL)
+                    v.add('wait 1500'); v.add('chkinj_inc')
+                    v.chk(RAW, FLT | 1, FLT, 'F_%s_fault_event_and_no_done_event' % t)
+                    v.chk(STS, 0xF00, 0 if resp & 4 else 0xF00, 'F_%s_context_state' % t)
+                    v.chk(0x064, 0xFFFF0000, 0, 'F_%s_no_digest_word' % t)
+                    blocked_read(v, t, 2)
+                    if resp == 0:
+                        # without gate and lock the other context goes on: the mismatch belongs to the dropped block only
+                        v.add('rclr')
+                        v.start(code, 1); v.feed(1, m); v.finish(code, 1, n)
+                        v.collect(code, 1, V.digest(code, m, 0), 'F_%s_other_context_not_dropped' % t)
+                        v.sel(code, 1); v.cmd(ABORT)
+                        # the words of the dropped message stay in the input FIFO of context 0, so the IP is not idle
+                        # until that context is freed; abort frees it because the IP is not locked
+                        v.add('wait 200')
+                        v.chk(STS, 3, 0 if n > 128 else 2, 'F_%s_idle_with_words_left' % t)
+                        v.sel(code, 0); v.chk(STS, 0xF00, 0xF00, 'F_%s_state_kept' % t)
+                        v.cmd(ABORT); v.add('poll 060 3 2 20000')
+                        v.chk(STS, 0xF00, 0, 'F_%s_context_freed_by_abort' % t)
+                    recover(v, t, code, m)
+    v.add('end')
+    v.save(os.path.join(OUT, name))
+
+
+def gate_file(dw, codes, mech, name, resps=(0, 1, 2, 3, 8)):
+    """The gate and the lock with digest words in the output FIFO. A read of an empty FIFO returns SLVERR and zero anyway, so only
+    a digest that waits in the FIFO shows that the response itself stops the read: context 1 holds a good digest, a block of
+    context 0 is faulty, then the digest of context 1 is read. No word leaves the FIFO with gate or lock; without them the digest
+    is right. The rejected read is an AXI error, not an underflow."""
+    v = T(dw)
+    rng = random.Random(461)
+    for code in codes:
+        for resp in resps:
+            for late in ((0, 1) if resp & 3 else (0,)):       # late: the burst is accepted before the fault, its first beat waits
+                t = 'gate_%s_resp%x%s' % (V.ALGNAME[code], resp, '_during_burst' if late else '')
+                m, bad = V.rnd_msg(rng, 40), V.rnd_msg(rng, 24)
+                dg = V.digest(code, m, 0)
+                n = len(dg) // v.wb
+                v.add('tag F_' + t)
+                v.cmd(SRST); v.add('wait 20'); v.add('apbw %03x ffffffff' % RAW)
+                v.add('apbw %03x %08x' % (SEC, sec(resp, *mech)))
+                v.start(code, 1); v.feed(1, m); v.finish(code, 1, len(m))
+                v.sel(code, 1); v.add('poll 060 4 4 20000'); v.add('wait 60')
+                v.chk(0x064, 0xFFFF0000, n << 16, 'F_%s_digest_waits_in_the_fifo' % t)
+                if late:
+                    v.add('rwin 1'); v.add('rclr'); v.add('rhold 1'); v.add('wait 3'); v.add('axirbg 1 %d' % n); v.add('wait 10')
+                v.sel(1, 0); v.cmd(INIT); v.add('poll 060 f00 100 2000')
+                v.add('inj 0 10 5')
+                v.feed(0, bad)
+                v.add('apbw %03x %x' % (LEN, len(bad) % v.wb)); v.cmd(FINAL)
+                v.add('wait 400'); v.add('chkinj_inc')
+                v.chk(RAW, FLT | AXI | UDF, FLT, 'F_%s_fault_event_only' % t)
+                v.sel(code, 1)
+                left = n - 1 if late else n                   # the first beat was decided before the fault
+                v.chk(0x064, 0xFFFF0000, left << 16, 'F_%s_words_before_the_read' % t)
+                if late:
+                    v.add('tag F_%s_only_the_first_beat_is_good' % t)
+                    v.add('rhold 0'); v.add('waitbg'); v.add('expr 2'); v.add('chknz 1'); v.add('chkunst')
+                    v.chk(RAW, AXI | UDF, AXI, 'F_%s_axi_error' % t)
+                    v.add('apbw %03x %08x' % (RAW, AXI))
+                if resp & 3:
+                    v.add('tag F_%s_no_digest_word_returned' % t)
+                    v.add('rwin 1'); v.add('rclr'); v.add('axir 1 %d' % n); v.add('expr 2'); v.add('expz %d' % n)
+                    v.chk(RAW, AXI | UDF, AXI, 'F_%s_axi_error_of_the_new_burst' % t)
+                    v.chk(0x064, 0xFFFF0000, left << 16, 'F_%s_no_word_left_the_fifo' % t)
+                else:
+                    v.add('rclr')
+                    v.collect(code, 1, dg, 'F_%s_digest_of_the_other_context' % t)
+                recover(v, t, code, m)
+    v.add('end')
+    v.save(os.path.join(OUT, name))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     dup_file(64, V.ALL_ALGS, 'fault_dup_dw64.vec')
@@ -473,5 +566,8 @@ if __name__ == '__main__':
     for _dw in (32, 64):
         for _l in (1, 2):
             asil_file(_dw, _l, 'asil_%s_dw%d.vec' % ('_bd'[_l], _dw))
+    skew_file(64, (1, 3, 9), (0, 3, 4), (1, 0, 0), 'fault_skew_dw64.vec')
+    skew_file(64, (1, 3, 9), (11, 15), (1, 0, 0), 'fault_skewd_dw64.vec')
+    gate_file(64, (1, 3, 9), (1, 0, 0), 'fault_gate_dw64.vec')
     open(os.path.join(OUT, 'fsafe_noflt.vec'), 'w', newline='\n').write('tag F_no_false_fault_in_the_whole_suite\nchkflt 0\n')
     print('fault vectors written')

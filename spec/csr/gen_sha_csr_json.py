@@ -178,7 +178,7 @@ regs.append(R('sha_sts', '0x060', 'Status register. Reports the state of the IP 
       'Meaningful only when masked Keccak is built.'),
     F('cstate', '[11:8]', 'ro', '0x0', 'Context state. State of the selected context.', 'Read it after an error to see where the message stopped.',
       [('0x0', 'free (reset value)'), ('0x1', 'absorbing message words'), ('0x2', 'padding and last blocks'), ('0x3', 'digest ready'),
-       ('0x4', 'squeezing output (SHAKE)'), ('0xF', 'locked by a fault')]),
+       ('0x4', 'squeezing output (SHAKE)'), ('0xF', 'fault: a block of this context failed the duplicate or recompute compare (the lock of the IP is reported by the field locked)')]),
 ]))
 regs.append(R('sha_lvl', '0x064', 'FIFO level register. Reports the fill level of the FIFOs of the selected context.', [
     F('inlvl', '[15:0]', 'ro', '0x0000', 'Input FIFO level. Number of AXI words in the input FIFO of the selected context.',

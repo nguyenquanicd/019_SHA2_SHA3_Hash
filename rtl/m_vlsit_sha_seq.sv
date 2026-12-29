@@ -141,6 +141,7 @@ module m_vlsit_sha_seq #(
   input  wire  [PARA_CTX_N-1:0]      i_out_full,
   output logic [PARA_CTX_N-1:0]      o_clr_ctx,
   output logic                       o_dma_clr,
+  output logic                       o_dma_cclr,
 
   // Digest pusher
   output logic [PARA_CTX_N-1:0]      o_push_flag,
@@ -347,9 +348,14 @@ module m_vlsit_sha_seq #(
   logic                        w_pf_zero;
   logic [PARA_CTX_N-1:0]       reg_cpdone_d;
   logic                        w_be_kill;
+  logic                        reg_be_mm;
+  logic                        w_be_mm;
   logic [PARA_CTX_N-1:0]       w_flt_v;
   logic                        w_be_abort;
   logic                        w_do_seed;
+  logic                        w_seed_req;
+  logic                        w_seed_hold;
+  logic                        w_ld_stall;
   logic                        w_ent_stall;
   logic                        w_bld;
   logic [PARA_CTX_N-1:0]       w_cmask_nxt;
@@ -418,7 +424,7 @@ module m_vlsit_sha_seq #(
     w_cx_ok   = (i_ctrl_ctxsel < 5'(PARA_CTX_N));
     w_cx_cst  = reg_cst[w_cx];
     w_cx_busy = (reg_pf_valid & (reg_pf_ctx == w_cx))
-             | ((reg_fsm_be_current_state != ENUM_ST_BIDLE) & (reg_be_ctx == w_cx))
+             | ((reg_fsm_be_current_state != ENUM_ST_BIDLE) & (w_be_cx == w_cx))
              | ((reg_fsm_fe_current_state != ENUM_ST_IDLE) & (reg_fe_ctx == w_cx));
     w_alg_bit = 5'd31;
     case (i_ctrl_algo)
@@ -447,7 +453,11 @@ module m_vlsit_sha_seq #(
                & i_cmd_seed;
     w_tail_eff  = (i_len_tail == 8'd0) ? 8'(LPARA_WB) : i_len_tail;
     w_do_srst   = w_sel_srst | i_wipe;
-    w_do_seed   = w_sel_seed & (PARA_MASK != 32'd0) & (PARA_SEED_SRC != 32'd0) & ~i_lock;
+    // A seed command waits until the running masked block ends (DEC-056): the random bits just
+    // after a load are not mixed yet and must not mask a round.
+    w_seed_req  = w_sel_seed & (PARA_MASK != 32'd0) & (PARA_SEED_SRC != 32'd0) & ~i_lock;
+    w_seed_hold = w_seed_req & (reg_fsm_be_current_state == ENUM_ST_BRUN) & reg_be_mask;
+    w_do_seed   = w_seed_req & ~w_seed_hold;
     o_seed_load = w_do_seed;
     w_do_abort  = w_sel_abort & w_cx_ok & ~i_lock;
     w_do_clear  = w_sel_clear & w_cx_ok & (PARA_ZERO != 32'd0) & ~i_lock;
@@ -456,16 +466,17 @@ module m_vlsit_sha_seq #(
     w_do_final  = w_sel_final & w_cx_ok & (w_cx_cst == LPARA_ST_ABS[3:0])
                & (32'(i_len_tail) < LPARA_WB) & ~i_lock;
     w_cfg       = (w_sel_abort & ~w_cx_ok) | (w_sel_clear & ~w_cx_ok) | (w_sel_init & ~w_do_init)
-               | (w_sel_final & ~w_do_final) | (w_sel_seed & ~w_do_seed)
+               | (w_sel_final & ~w_do_final) | (w_sel_seed & ~w_seed_req)
                | (i_lock & (w_sel_abort | w_sel_clear)) | (w_sel_clear & (PARA_ZERO == 32'd0));
     o_ack_srst  = w_sel_srst;
     o_ack_abort = w_sel_abort;
     o_ack_clear = w_sel_clear;
     o_ack_init  = w_sel_init;
     o_ack_final = w_sel_final;
-    o_ack_seed  = w_sel_seed;
+    o_ack_seed  = w_sel_seed & ~w_seed_hold;
     o_ev_cfg    = w_cfg;
-    o_dma_clr   = w_do_srst | w_do_abort;
+    o_dma_clr   = w_do_srst;
+    o_dma_cclr  = w_do_abort | w_do_clear;
   end
 
   // Per-context event vectors: the command target, the pushed word, the digest events and the
@@ -713,14 +724,15 @@ module m_vlsit_sha_seq #(
     w_be_done = (reg_fsm_be_current_state == ENUM_ST_BRUN)
              & ((w_cls256 & i_c256_done) | (w_cls512 & i_c512_done) | (w_clskec & i_kec_done));
     w_ent_stall = (reg_fsm_be_current_state == ENUM_ST_BLOAD) & reg_pf_mask & ~i_seeded;
-    w_bld       = (reg_fsm_be_current_state == ENUM_ST_BLOAD) & ~w_ent_stall;
+    w_ld_stall  = w_ent_stall | ((reg_fsm_be_current_state == ENUM_ST_BLOAD) & reg_pf_mask & w_seed_req);
+    w_bld       = (reg_fsm_be_current_state == ENUM_ST_BLOAD) & ~w_ld_stall;
     w_fsm_be_nxt_state = reg_fsm_be_current_state;
     case (reg_fsm_be_current_state)
       ENUM_ST_BIDLE: begin
         if (reg_pf_valid && !w_clr_v[reg_pf_ctx])
           w_fsm_be_nxt_state = ENUM_ST_BLOAD;
       end
-      ENUM_ST_BLOAD: w_fsm_be_nxt_state = w_ent_stall ? ENUM_ST_BLOAD : ENUM_ST_BRUN;
+      ENUM_ST_BLOAD: w_fsm_be_nxt_state = w_ld_stall ? ENUM_ST_BLOAD : ENUM_ST_BRUN;
       ENUM_ST_BRUN: begin
         if (w_be_done)
           w_fsm_be_nxt_state = (reg_pf_valid && !w_clr_v[reg_pf_ctx]) ? ENUM_ST_BLOAD : ENUM_ST_BIDLE;
@@ -760,7 +772,10 @@ module m_vlsit_sha_seq #(
     // result in the fault logic; the second pass is compared with it and completes the block.
     w_be_first = w_be_done & reg_redo_wait & ~reg_be_pass;
     w_be_fin   = w_be_done & ~w_be_first;
-    o_wra_en   = w_be_fin & w_be_alive & ~w_be_kill & ~i_mismatch;
+    // Mismatch of this block, now or in an earlier cycle of its run (DEC-061): a duplicate core
+    // that reports done before the first core still drops the result of the block.
+    w_be_mm    = i_mismatch | reg_be_mm;
+    o_wra_en   = w_be_fin & w_be_alive & ~w_be_kill & ~w_be_mm;
     o_be_done  = w_be_done;
     o_be_res   = w_result[PARA_STW-1:0];
     o_pass_first  = reg_redo_wait & ~reg_be_pass;
@@ -773,13 +788,13 @@ module m_vlsit_sha_seq #(
     w_be_perm_v = '0;
     w_flt_v     = '0;
     for (int idx = 0; idx < PARA_CTX_N; idx++) begin
-      if (w_be_fin && w_be_alive && !i_mismatch && (reg_be_ctx == LPARA_CTX_W'(idx))) begin
+      if (w_be_fin && w_be_alive && !w_be_mm && (reg_be_ctx == LPARA_CTX_W'(idx))) begin
         w_be_cnt_v[idx]  = ~reg_be_perm;
         w_be_fin_v[idx]  = reg_be_last;
         w_be_perm_v[idx] = reg_be_perm;
       end
       // A block with a compare mismatch is dropped, its context goes to the fault state (DEC-033).
-      w_flt_v[idx] = w_be_done & w_be_alive & i_mismatch & (reg_be_ctx == LPARA_CTX_W'(idx));
+      w_flt_v[idx] = w_be_done & w_be_alive & w_be_mm & (reg_be_ctx == LPARA_CTX_W'(idx));
     end
   end
 
@@ -1126,8 +1141,13 @@ module m_vlsit_sha_seq #(
       reg_pf_mask  <= 1'b0;
       reg_be_mask  <= 1'b0;
       reg_ent_rep  <= 1'b0;
+      reg_be_mm    <= 1'b0;
     end else begin
       reg_ent_rep <= w_ent_stall | w_ent_wait;
+      if (w_do_srst || w_be_abort || w_bld)
+        reg_be_mm <= 1'b0;
+      else if (reg_fsm_be_current_state == ENUM_ST_BRUN)
+        reg_be_mm <= w_be_mm;
       reg_pf_valid <= w_pf_valid_nxt;
       if (w_fe_put) begin
         reg_pf_ctx  <= reg_fe_ctx;

@@ -1,0 +1,1686 @@
+rstb 6
+static 0 1
+apbw 020 92010b38
+apbw 024 2ad1245c
+apbw 028 a1da059d
+apbw 02c 3bb427c1
+apbw 030 d1272a25
+apbw 034 d73c43fa
+apbw 038 46fc8893
+apbw 03c 7a9d9691
+apbw 00c 20
+poll 060 20 20 2000
+apbw 008 00000101
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e3f6a45f
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+tag B1_clear_meets_the_done_event_delay_0
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B2_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 3d35cc9b 9c695614 e73b8546 91cc5a3a e28d46ff 621f97a4 2b679d58 7def1b0c
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 9ed39a24
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 1
+tag B3_clear_meets_the_done_event_delay_1
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B4_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 cfa4fb97 52c19b3b 726756e1 a4b82d07 563c0137 98ee467b ea84b6b0 daa66a26
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 a38fda1a
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 2
+tag B5_clear_meets_the_done_event_delay_2
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B6_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 8e1190f7 240d026b e8c725d9 d666f08f d4da23e4 fcf999f1 aa028c1c 7a1c77d2
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 91a31c3c
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 3
+tag B7_clear_meets_the_done_event_delay_3
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B8_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 48dc3cc0 2f6ed74a f4f595f2 a1e5a5de b5c3f77e 946c72e7 d47d9573 d5747fa4
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 a43fbb21
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 4
+tag B9_clear_meets_the_done_event_delay_4
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B10_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 907d5569 d214b530 9aa83f3c afef0a76 97358a66 3d345df8 c4cdbd76 b2fa46fb
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 b503a38b
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 5
+tag B11_clear_meets_the_done_event_delay_5
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B12_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 fc3ac32e 43e5a9c6 5b7f6d61 65fd31a7 42a00041 ce74706b 39b21a3c 2b3a7c01
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 385ec7c9
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 6
+tag B13_clear_meets_the_done_event_delay_6
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B14_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 7bf57902 9478325f e56a1340 feeec2fa 534ebb46 4d96a0a6 0f42d02c 6c1dcfb5
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 4c203fba
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 7
+tag B15_clear_meets_the_done_event_delay_7
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B16_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 4513a84b 52392827 d34076e7 876355f4 7a113c2b c0222bc2 143eeff3 f56eb18b
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 1d01a23d
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 8
+tag B17_clear_meets_the_done_event_delay_8
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B18_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 c759be22 9db79a61 a2e665e1 39f9c19d ae96bb02 c60038b5 ec4949b0 f1751654
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 6267b28d
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 9
+tag B19_clear_meets_the_done_event_delay_9
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B20_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 cec4b6eb ec9691d0 b896f07d 67603101 ed525a8e 8732cd18 2824bc7a 92aa7731
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e8b7f2ea
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 10
+tag B21_clear_meets_the_done_event_delay_10
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B22_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b8b6cc39 7f1b789b ddd38dcf 3c46181e 1585d42b dd40a50d af9a5336 03053ad1
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 f60423f8
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 11
+tag B23_clear_meets_the_done_event_delay_11
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B24_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 e62ccf31 46a10089 3a36bcac c339b4b0 9cabdd47 d5315700 fc6444bc 60d9543e
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 7c38b9c2
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 12
+tag B25_clear_meets_the_done_event_delay_12
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B26_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 21d005fe 7088f5b2 2a7710f8 72519488 113a584b 701dad4b 78835341 7c8f430e
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 fd53a1e3
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 13
+tag B27_clear_meets_the_done_event_delay_13
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B28_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 2781dd7f d092159d ba8543f0 302cc102 e5a4f425 a76453d6 4d9027bf 7238a174
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 ec902c11
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 14
+tag B29_clear_meets_the_done_event_delay_14
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B30_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 bd861059 bef6ef84 41475fa2 5f093642 d0abfbd6 e470aa60 c79417c9 42691d98
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 f185d0d8
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 15
+tag B31_clear_meets_the_done_event_delay_15
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B32_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b9430a47 a4386c83 010022c1 a2204f15 2ec8ecc2 03a05884 5db389ba 0ae65f11
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 a2cb0ac6
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 16
+tag B33_clear_meets_the_done_event_delay_16
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B34_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 0656494b 4950df6a 35dc6d80 3838e027 b1fbee6e 7735a0dc 6b01153b 3b8c5c70
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 a35e3655
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 17
+tag B35_clear_meets_the_done_event_delay_17
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B36_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 ea375ffa 22b08fd2 91f84440 23605ef2 c2134103 2c67396c 2de301ef 5e411505
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 dedbb558
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 18
+tag B37_clear_meets_the_done_event_delay_18
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B38_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 2b4f064f 9f9c945b 4e3f24fa 3a9cbac4 83c89155 01b95e36 734c3eaa 2e3e737e
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 740611bc
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 19
+tag B39_clear_meets_the_done_event_delay_19
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B40_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b6276dfd 3b432861 7de16895 3fd705c5 98bbaf77 cefecfc1 d3e34d5c 7e66f012
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 3c288a2f
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 20
+tag B41_clear_meets_the_done_event_delay_20
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B42_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 a3e93612 c8bbc8b6 689c6789 b77243af 232f8ed6 e73ac043 5fb2a4aa c35782bb
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 21246560
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 21
+tag B43_clear_meets_the_done_event_delay_21
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B44_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 57763e38 217f615b d8a43ab0 21562ccc 76b9298a 575a8106 85b00aaf e86cf143
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 4f03bede
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 22
+tag B45_clear_meets_the_done_event_delay_22
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B46_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b95f2b03 4008f8e1 5060ce6d af92aecc 4e67da35 2dfb5482 b653c8b3 4fb67e75
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e9462d0b
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 23
+tag B47_clear_meets_the_done_event_delay_23
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B48_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 39992aeb fee60c02 211c3966 dc88ef6b a8424e71 502b011d 1e2b4a2c fbb0fe93
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 39746b0a
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 24
+tag B49_clear_meets_the_done_event_delay_24
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B50_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 2206536e b0a20c87 71ae2d0c cec0b2dd d8df80db d7e5efb5 8cb3a6c0 f0886c6e
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 9eff2dbb
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 25
+tag B51_clear_meets_the_done_event_delay_25
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B52_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 5f242844 e9e2a740 239262ff 8a5b74aa e02c9b65 708708ae 36d4fb0a 5da7e646
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 94fe0308
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 26
+tag B53_clear_meets_the_done_event_delay_26
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B54_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 e2b0ab41 0437128b ccb0871b b221b422 cb7c24fe 595bed5e 044f8e5d 9770f3c2
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 32aa41a7
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 27
+tag B55_clear_meets_the_done_event_delay_27
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B56_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 8ba65a5b 7a3bff2f f2acc669 3aac0fb5 1484b3d4 95b74f80 f2369d29 d898b196
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 8ae6fdc6
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 28
+tag B57_clear_meets_the_done_event_delay_28
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B58_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 870c8916 7666984a e9df8d1e b13dc4dc e00b7d3e 9aa14aa8 814d408e 806b1f21
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 8441672a
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 29
+tag B59_clear_meets_the_done_event_delay_29
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B60_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 fec4d3fd fc46b783 2303e9d1 dbe32661 07c0e929 08cfe0e9 1239f3f0 2697e135
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 4642d458
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 30
+tag B61_clear_meets_the_done_event_delay_30
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B62_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 480afa34 619c0a76 6326ffab bcd8d408 f30ac454 03acb70f c697ed06 ca66668b
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 78a5ebed
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 31
+tag B63_clear_meets_the_done_event_delay_31
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B64_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 80e329a7 a38b9d85 16e485f6 5b8fdfad a7949f7a 0bac7e03 6a6b5f42 a3822c35
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 4c280c0b
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 32
+tag B65_clear_meets_the_done_event_delay_32
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B66_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 400314cd a232e958 8a138a40 85ec70ba 22652812 fb30eb63 144f505c d6142dae
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 7981b85f
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 33
+tag B67_clear_meets_the_done_event_delay_33
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B68_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b589cf74 fc85e03e f7978594 e5ab8e1e a904a7c5 bda40c82 93b8b16d c5c50379
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 c4e5fd04
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 34
+tag B69_clear_meets_the_done_event_delay_34
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B70_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 3c35e555 460fa18a 34d88c38 d3b7b3a6 08d49143 6827b00d d8f3e503 680d4a63
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 92157289
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 35
+tag B71_clear_meets_the_done_event_delay_35
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B72_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 fd34c408 d4ef3081 c80ee747 94966a29 e4ebb536 b531a959 caa85588 5670e23c
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 2ab10dc9
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 36
+tag B73_clear_meets_the_done_event_delay_36
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B74_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 830ddb8f e8db7a51 f9b0a653 9885100f c635af74 9aa87962 d4c5ccf1 86840fa9
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 7ba9c460
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 37
+tag B75_clear_meets_the_done_event_delay_37
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B76_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 b0766509 0187261c a72ad950 3c11f3d6 1a05ed6f 883257d3 641f5e30 d4580c75
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 52427915
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 38
+tag B77_clear_meets_the_done_event_delay_38
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B78_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 58f87634 7fe75da2 6e0d89e8 d9e03098 2e9fb99f 68af86e8 924e61d6 2bd69a00
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 6660fe27
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 39
+tag B79_clear_meets_the_done_event_delay_39
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B80_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 d691f100 d9b3906b 5b0b0ee5 76cf6d0b 8e8408dd 6e0cca8d a05f1816 b1b02cf5
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 9fc49091
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 40
+tag B81_clear_meets_the_done_event_delay_40
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B82_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 282c61de 478316fe 6ea37f7f c935829b e15cdb2f cc9ac61e 591d4026 0a7fc53c
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e3e8c178
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 41
+tag B83_clear_meets_the_done_event_delay_41
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B84_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 e5ce8463 a2d73f5c 6d44a9ae 0bbb142c 539fab0d 27fc293c 1211d43e e0bd64ec
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 51e1bc32
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 42
+tag B85_clear_meets_the_done_event_delay_42
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B86_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 8a932441 90da802d 6b3213b9 87f2a801 9d8fcae3 0e70318a bca93454 48b767dd
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 5335106f
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 43
+tag B87_clear_meets_the_done_event_delay_43
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B88_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 bedec612 f818a102 0e704990 d2503672 768a8369 66824a02 bc63b107 3170232a
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 59f4a8c4
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 44
+tag B89_clear_meets_the_done_event_delay_44
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B90_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 a824413d 704530cd dbc849a2 bfed29d3 61293eb3 f8fd1f9b 5c4b8830 80e90e4d
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 45317943
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 45
+tag B91_clear_meets_the_done_event_delay_45
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B92_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 1c23e875 029343a9 daef3e59 4facf081 29bdaf01 d4659358 9bda8b56 d05aa42f
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 30cb2e4b
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 46
+tag B93_clear_meets_the_done_event_delay_46
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B94_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 103661cf e6746198 d1d4071a 7323bc9e e736cdac a2c345f3 cc450edc eec426a3
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e23101c3
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 47
+tag B95_clear_meets_the_done_event_delay_47
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B96_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 6e128bcf 5c796a3d 33c4fcbd f6f015b9 446d1801 479caa22 13da6ebc d41bdb9c
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 dd5c9f6c
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 48
+tag B97_clear_meets_the_done_event_delay_48
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B98_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 d6ea4074 e2a11d3b 2632dbb0 99d75e10 9960894d 6c1cb29c 9d94d1eb f9ed8fb4
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 81d478ea
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 49
+tag B99_clear_meets_the_done_event_delay_49
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B100_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 25dfadeb b94e807e e454e241 7ada3139 9222ac0d ef55515b cbbab6d8 70c3989a
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 9bf7569b
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 50
+tag B101_clear_meets_the_done_event_delay_50
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B102_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 08ffe6ab 9d430ca8 29e5a201 b0b89fc6 45b34381 e01380e2 f35ce3b5 e21ba66d
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 9c639b9e
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 51
+tag B103_clear_meets_the_done_event_delay_51
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B104_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 391e038b 3c3e0561 37ffdf40 0fb5f20a 7a5b26be 9e5cb70a ee4ba8fd d6c88f1e
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 de817d14
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 52
+tag B105_clear_meets_the_done_event_delay_52
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B106_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 5ad30059 72fcbba4 cd268d85 47705b19 61019cb6 406312dd 8cc65b96 ed6e4a47
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 0f653db3
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 53
+tag B107_clear_meets_the_done_event_delay_53
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B108_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 653278b7 4f9f9688 4a55a1ee 41595356 cb284dd5 df2ad66a 1d237616 80b1d436
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 a88f7ca2
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 54
+tag B109_clear_meets_the_done_event_delay_54
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B110_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 bbc56db0 6d793ecc 8a390727 8e23ea11 eb526f78 0e62b716 325bb241 285fa09f
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 3a940eb3
+apbw 008 00000901
+apbw 010 1
+apbw 00c 2
+wait 55
+tag B111_clear_meets_the_done_event_delay_55
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B112_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 85d9db0f bc45a9ba 0eb7187d 8e19ba52 fc1bf4bc 2cf37b8d 101f3159 fde8a95c
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 1f930f69
+apbw 008 00000901
+apbw 010 3
+apbw 00c 2
+wait 56
+tag B113_clear_meets_the_done_event_delay_56
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B114_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 3534f429 db0a362b 219af0ab 6a78d3b9 3e21ebb7 1e1d43ef e5d095f5 dacaaf30
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 dd37a4a2
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 57
+tag B115_clear_meets_the_done_event_delay_57
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B116_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 c404d058 55aac9c5 2db13b23 c46043d9 aa8da4ed e51f2893 fe8ce89b 027a2660
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 1f7cb382
+apbw 008 00000901
+apbw 010 0
+apbw 00c 2
+wait 58
+tag B117_clear_meets_the_done_event_delay_58
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B118_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 101cd5b9 7e766091 9919cc68 ae6fc18b 4782944a 0690db98 5834d3b4 d230dbd8
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 00000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 e5842df0
+apbw 008 00000901
+apbw 010 2
+apbw 00c 2
+wait 59
+tag B119_clear_meets_the_done_event_delay_59
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+apbw 0c0 0000ffff
+tag B120_digest_of_context_0
+apbw 008 00000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 053d8553 59a93d07 1f2c5c1e 221740c8 6ec916aa 606b0f16 e3145306 7a23546f
+apbw 008 00000901
+apbw 00c 4
+tag B121_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B122_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 1
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B123_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 2
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B124_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 3
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B125_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 4
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B126_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 5
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B127_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 6
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+tag B128_clear_meets_overflow_events
+apbw 0c0 00010000
+axiwbg 0 60
+wait 7
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+apbw 0c0 00010000
+waitbg
+chkbgb 2
+wait 4
+chka 0c0 00010000 00010000
+apbw 0c0 00010000
+chka 0c0 00010000 0
+apbw 008 00000901
+poll 060 f00 0 2000
+apbw 008 01000901
+apbw 00c 1
+poll 060 f00 100 2000
+apbw 008 01000901
+apbw 010 0
+apbw 00c 2
+tag B129_digest_of_context_0
+apbw 008 01000901
+poll 060 4 4 200000
+waitlvl 8 200000
+rclr
+axir 0 8
+expr 0
+expect 32 8 f8c6ffa7 66d71ebf 5647c151 62d661a0 4dff80f5 fa493be4 4b0ad882 4a43f880
+apbw 008 00010101
+poll 060 f00 0 2000
+apbw 008 00010301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 5 439d4ac6 b3beef5a a692979a 20519f00 4c5da3d4
+apbw 008 00010301
+apbw 010 3
+apbw 00c 2
+tag B130_digest_of_context_1
+apbw 008 00010301
+poll 060 4 4 200000
+waitlvl 16 200000
+rclr
+axir 1 16
+expr 0
+expect 64 16 f4f0de8b 3073840f 5efa3889 f3d9a213 f194ef39 fb1635eb dc2c11f4 bdc0a0be 7f455596 7dc19c3b 267fa19c 5ea7c934 cb5512ee c7f476aa d6456a6e 0395325a
+apbw 008 00020101
+poll 060 f00 0 2000
+apbw 008 00020301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 2 5 93547ad2 fa66dc54 5162053f f3a08eac 588c57b1
+apbw 008 00020301
+apbw 010 0
+apbw 00c 2
+tag B131_digest_of_context_2
+apbw 008 00020301
+poll 060 4 4 200000
+waitlvl 16 200000
+rclr
+axir 2 16
+expr 0
+expect 64 16 b2b31488 668e3ec6 a015f0aa 0780d4fc 8b39f24a 8c048636 584ca6aa b263353f 25405864 f516b13c b7f2a280 2e13fae6 335b995f b2ac4bcf 09b16c99 b85b0ba8
+wait 200
+tag B_no_configuration_and_no_underflow_event
+chka 0c0 000a0000 00000000
+end

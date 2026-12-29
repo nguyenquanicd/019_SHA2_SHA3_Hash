@@ -1,0 +1,715 @@
+tag late_ack_in_abort
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_abort_request
+chkreq 1 0
+apbw 00c 4
+wait 10
+tag late_ack_in_abort_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_abort_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_abort_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_abort
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_abort_request
+chkreq 0 1
+apbw 00c 4
+wait 10
+tag late_ack_out_abort_withdrawn
+chkreq 0 0
+ackraw 0 1
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_abort_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_abort_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag late_ack_in_clear
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_clear_request
+chkreq 1 0
+apbw 00c 10
+wait 10
+tag late_ack_in_clear_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_clear_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_clear_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_clear
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_clear_request
+chkreq 0 1
+apbw 00c 10
+wait 10
+tag late_ack_out_clear_withdrawn
+chkreq 0 0
+ackraw 0 1
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_clear_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_clear_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag late_ack_in_final
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_final_request
+chkreq 1 0
+apbw 00c 2
+wait 10
+tag late_ack_in_final_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_final_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_final_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_in_soft_reset
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_soft_reset_request
+chkreq 1 0
+apbw 00c 8
+wait 10
+tag late_ack_in_soft_reset_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_soft_reset_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_soft_reset_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_soft_reset
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_soft_reset_request
+chkreq 0 1
+apbw 00c 8
+wait 10
+tag late_ack_out_soft_reset_withdrawn
+chkreq 0 0
+ackraw 0 1
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_soft_reset_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_soft_reset_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag late_ack_in_disable
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_disable_request
+chkreq 1 0
+apbw 008 00000101
+wait 10
+tag late_ack_in_disable_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_disable_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_disable_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_disable
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_disable_request
+chkreq 0 1
+apbw 008 00000101
+wait 10
+tag late_ack_out_disable_withdrawn
+chkreq 0 0
+apbw 008 00000101
+apbw 00c 4
+wait 20
+ackraw 0 1
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_disable_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_disable_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag late_ack_in_select
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_select_request
+chkreq 1 0
+apbw 008 02010101
+wait 10
+tag late_ack_in_select_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_select_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_select_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_select
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_select_request
+chkreq 0 1
+apbw 008 02010101
+wait 10
+tag late_ack_out_select_withdrawn
+chkreq 0 0
+apbw 008 00000101
+apbw 00c 4
+wait 20
+ackraw 0 1
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_select_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_select_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag late_ack_in_reset
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 10
+apbw 008 02000101
+apbw 00c 1
+wait 20
+tag late_ack_in_reset_request
+chkreq 1 0
+rstb 6
+wait 10
+tag late_ack_in_reset_withdrawn
+chkreq 0 0
+ackraw 1 0
+apbw 014 10
+apbw 008 02010101
+apbw 00c 1
+wait 40
+tag late_ack_in_reset_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_in_reset_no_burst_counted
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 1 0
+ackraw 1 0
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+tag late_ack_out_reset
+dmaman 2
+ackraw 0 0
+rstb 6
+apbw 014 4
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02000101
+wait 20
+tag late_ack_out_reset_request
+chkreq 0 1
+rstb 6
+wait 10
+tag late_ack_out_reset_withdrawn
+chkreq 0 0
+ackraw 0 1
+apbw 014 4
+apbw 008 00010101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 1 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00010101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+apbw 008 02010101
+wait 40
+tag late_ack_out_reset_no_request_while_the_acknowledge_is_high
+chkreq 0 0
+ackraw 0 0
+wait 10
+tag late_ack_out_reset_no_burst_counted
+chkreq 0 1
+ackraw 0 1
+wait 6
+chkreq 0 0
+ackraw 0 0
+wait 10
+chkreq 0 0
+rwin 1
+rclr
+axir 1 4
+expr 0
+expect 32 4 620371f3acb9eafd 8f9ea2c9cd5826bd 3a601198cf7f759c 081115d9d17c448c
+tag stalled_beat_abort
+dmaman 0
+rstb 6
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+rwin 1
+rclr
+rhold 1
+wait 3
+axirbg 0 1
+wait 10
+apbw 00c 4
+wait 30
+tag stalled_beat_abort_data_kept
+chkunst
+rhold 0
+waitbg
+expr 0
+expect 8 1 620371f3acb9eafd
+tag stalled_beat_clear
+dmaman 0
+rstb 6
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+rwin 1
+rclr
+rhold 1
+wait 3
+axirbg 0 1
+wait 10
+apbw 00c 10
+wait 30
+tag stalled_beat_clear_data_kept
+chkunst
+rhold 0
+waitbg
+expr 0
+expect 8 1 620371f3acb9eafd
+tag stalled_beat_soft_reset
+dmaman 0
+rstb 6
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 8 0706050403020100 0f0e0d0c0b0a0908 1716151413121110 1f1e1d1c1b1a1918 2726252423222120 2f2e2d2c2b2a2928 3736353433323130 3f3e3d3c3b3a3938
+apbw 008 00000101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 200000
+rwin 1
+rclr
+rhold 1
+wait 3
+axirbg 0 1
+wait 10
+apbw 00c 8
+wait 30
+tag stalled_beat_soft_reset_data_kept
+chkunst
+rhold 0
+waitbg
+expr 0
+expect 8 1 620371f3acb9eafd
+rstb 6
+end

@@ -49,7 +49,7 @@ def build(name, params, synth=False, coverage=True, trace=True, extra_files=(), 
     if trace:
         cmd += ['--trace']
     cmd += ['-Mdir', bdir + '/obj', '-j', '4', '-CFLAGS', '-std=gnu++17', '-LDFLAGS', '-static-libstdc++ -static-libgcc',
-            '-o', 'Vsim', TB + '/tb_sha_top.sv', TB + '/sha_checkers.sv'] + list(extra_files) + (rtl_override or rtl_files())
+            '-o', 'Vsim', TB + '/tb_sha_top.sv', TB + '/sha_checkers.sv', TB + '/sha_inter_cov.sv'] + list(extra_files) + (rtl_override or rtl_files())
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     open(bdir + '/build.log', 'w').write(r.stdout + r.stderr)
     if not os.path.exists(exe):

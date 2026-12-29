@@ -359,6 +359,88 @@ module tb_sha_top;
     end
   endgenerate
 
+  // Targets 40 to 42 (SHA-256, SHA-512, Keccak core): the core and its duplicate report done in different cycles (DEC-061).
+  // inj_bit: 0 done flag of the duplicate set early, 1 duplicate three rounds ahead, 2 duplicate three rounds behind,
+  // 3 done flag of the first core set early, 4 pulse of one cycle on the done flag of the duplicate.
+  generate
+    if ((EDUP != 0) && (ALG[1:0] != 2'b00)) begin : g_skew256
+      logic [$bits(dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt)-1:0] cv;
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 40) begin
+          @(posedge dut.gen_c256.u_core256.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          case (inj_bit)
+            0: begin force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_lane_b.gen_c256_b.u_core256_b.reg_done; end
+            1: begin cv = dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt + 3; force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt; end
+            2: begin cv = dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt - 3; force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_c256_b.u_core256_b.reg_cnt; end
+            3: begin force dut.gen_c256.u_core256.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_c256.u_core256.reg_done; end
+            default: begin
+              force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_done = 1'b1; @(posedge clk); #1;
+              force dut.gen_lane_b.gen_c256_b.u_core256_b.reg_done = 1'b0; @(posedge clk); #1; release dut.gen_lane_b.gen_c256_b.u_core256_b.reg_done;
+            end
+          endcase
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+    if ((EDUP != 0) && (ALG[5:2] != 4'b0000)) begin : g_skew512
+      logic [$bits(dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt)-1:0] cv;
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 41) begin
+          @(posedge dut.gen_c512.u_core512.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          case (inj_bit)
+            0: begin force dut.gen_lane_b.gen_c512_b.u_core512_b.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_lane_b.gen_c512_b.u_core512_b.reg_done; end
+            1: begin cv = dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt + 3; force dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt; end
+            2: begin cv = dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt - 3; force dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_c512_b.u_core512_b.reg_cnt; end
+            3: begin force dut.gen_c512.u_core512.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_c512.u_core512.reg_done; end
+            default: begin
+              force dut.gen_lane_b.gen_c512_b.u_core512_b.reg_done = 1'b1; @(posedge clk); #1;
+              force dut.gen_lane_b.gen_c512_b.u_core512_b.reg_done = 1'b0; @(posedge clk); #1; release dut.gen_lane_b.gen_c512_b.u_core512_b.reg_done;
+            end
+          endcase
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+    if ((EDUP != 0) && (ALG[11:6] != 6'b000000) && (MASK == 0)) begin : g_skew_kec
+      logic [$bits(dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt)-1:0] cv;
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 42) begin
+          @(posedge dut.gen_kec.u_keccak.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          case (inj_bit)
+            0: begin force dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_done; end
+            1: begin cv = dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt + 3; force dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt; end
+            2: begin cv = dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt - 3; force dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_cnt; end
+            3: begin force dut.gen_kec.u_keccak.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_kec.u_keccak.reg_done; end
+            default: begin
+              force dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_done = 1'b1; @(posedge clk); #1;
+              force dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_done = 1'b0; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_b.u_keccak_b.reg_done;
+            end
+          endcase
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+    if ((EDUP != 0) && (ALG[11:6] != 6'b000000) && (MASK != 0)) begin : g_skew_dom
+      logic [$bits(dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt)-1:0] cv;
+      always @(inj_req) begin
+        if (inj_req != 0 && inj_tgt == 42) begin
+          @(posedge dut.gen_kec_dom.u_keccak.reg_run); repeat (inj_dly) @(posedge clk); #1;
+          case (inj_bit)
+            0: begin force dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_done; end
+            1: begin cv = dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt + 3; force dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt; end
+            2: begin cv = dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt - 3; force dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt = cv; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_cnt; end
+            3: begin force dut.gen_kec_dom.u_keccak.reg_done = 1'b1; @(posedge clk); #1; release dut.gen_kec_dom.u_keccak.reg_done; end
+            default: begin
+              force dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_done = 1'b1; @(posedge clk); #1;
+              force dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_done = 1'b0; @(posedge clk); #1; release dut.gen_lane_b.gen_kec_dom_b.u_keccak_b.reg_done;
+            end
+          endcase
+          n_inj = n_inj + 1;
+        end
+      end
+    end
+  endgenerate
+
   // fault events since the start of the simulation
   integer n_flt = 0;
   always @(posedge clk) if (rst_core_n && dut.w_ev_flt) n_flt = n_flt + 1;
@@ -497,7 +579,7 @@ module tb_sha_top;
   endgenerate
 
   // Observation of the masked core (class 10 assertions and the share statistics)
-  logic mk_run = 0, mk_s1nz = 0, mk_plain_run = 0, mk_s1z = 0, rnd_chg = 0, mk_start = 0;
+  logic mk_run = 0, mk_s1nz = 0, mk_plain_run = 0, mk_s1z = 0, rnd_chg = 0, mk_start = 0, mk_use = 0, mk_use_seeded = 0;
   real hw_sum [0:1][0:47][0:1];
   real hw_sq  [0:1][0:47][0:1];
   integer hw_n [0:1][0:47];
@@ -515,6 +597,8 @@ module tb_sha_top;
         mk_s1nz      <= (dut.gen_kec_dom.u_keccak.reg_s1 != '0);
         mk_s1z       <= (dut.gen_kec_dom.u_keccak.reg_s1 == '0);
         mk_start     <= dut.w_kec_start && dut.w_mask_en;
+        mk_use       <= dut.w_mask_en && (dut.w_kec_start || (dut.gen_kec_dom.u_keccak.reg_run && !dut.gen_kec_dom.u_keccak.reg_ph));
+        mk_use_seeded <= dut.w_seeded;
         rnd_chg      <= (dut.w_rnd != rnd_prev);
         rnd_prev     <= dut.w_rnd;
         if (dut.gen_kec_dom.u_keccak.reg_run && (hwgrp < 2)) begin
@@ -547,14 +631,26 @@ module tb_sha_top;
     .i_ctx_mem_zero(obs_memz), .i_core_zero(obs_core_zero), .i_core_idle(obs_core_idle), .i_inflight(obs_inflight),
     .i_lock(dut.w_lock), .i_gate(dut.w_gate), .i_ev_flt(dut.w_ev_flt), .i_sec_resp(dut.w_sec_resp | (((EON != 0) && ((EDUP != 0) || (EPAR != 0) || (FREDO != 0))) ? 4'hB : 4'h0)), .i_srst_ack(dut.w_ack_srst),
     .i_mk_run(mk_run), .i_mk_s1nz(mk_s1nz), .i_mk_plain_run(mk_plain_run), .i_mk_s1z(mk_s1z), .i_rnd_chg(rnd_chg),
-    .i_mk_start(mk_start), .i_seeded(dut.w_seeded), .i_ev_ent(dut.w_ev_ent), .i_ent_req(ent_req)
+    .i_mk_start(mk_start), .i_seeded(dut.w_seeded), .i_ev_ent(dut.w_ev_ent), .i_ent_req(ent_req),
+    .i_mk_use(mk_use), .i_mk_use_seeded(mk_use_seeded),
+    .i_dma_en(dut.w_ctrl_dmaen && (DMA != 0)), .i_dma_burst(dut.w_dmac_burst), .i_dma_tmo(dut.w_dmac_tmo), .i_dma_sel(dut.w_ctrl_ctxsel),
+    .i_dma_in_lvl(dut.w_in_lvl), .i_dma_out_lvl(dut.w_out_lvl), .i_dma_out_act(dut.w_out_act), .i_dma_depth(IND),
+    .i_dma_push(dut.w_in_push_en), .i_dma_push_ctx(4'(dut.w_in_push_ctx)),
+    .i_dma_pop(dut.w_out_pop_en), .i_dma_beat(dut.w_out_beat), .i_dma_pop_ctx(4'(dut.w_out_pop_ctx)),
+    .i_dma_wipe(dut.w_ack_srst || dut.w_wipe),
+    .i_dma_kill((dut.w_ack_abort || (dut.w_ack_clear && (ZERO != 0))) && !dut.w_lock)
   );
 
   // ---------------------------------------------------------------------------------------------
   // Models: DMA controller (4-phase responder), random back pressure, cycle counter
+  // interaction coverage and progress checks of every block (R-330, R-331)
+  reg [3:0] last_rctx = 0;
+  sha_inter_cov #(.CTXN(CTXN), .IND(IND), .OUTD(OUTD), .DW(DW), .MASK(MASK), .ASYNC(ASYNC), .RATIO(5.0 / APBH)) u_ic (.clk(clk), .rst_n(rst_core_n), .off((n_inj != 0) || (n_flt != 0)));
+
   integer dma_dly = 3;
   integer dma_man = 0;                 // 1: the DMA controller model acknowledges only when the script asks (waitin, waitout)
   reg go_in = 0, go_out = 0;
+  reg raw_in = 0, raw_out = 0;         // dma_man = 2: the script drives the acknowledges (ackraw)
   integer n_in_req = 0, n_out_req = 0;
   integer bp = 0;
   // review tests (gen_review.py): RREADY held low by rhold, one background burst, RDATA changes of a waiting beat
@@ -569,12 +665,14 @@ module tb_sha_top;
   always begin : p_dma_in
     @(posedge clk);
     if (dma_in_req && !dma_in_ack && (dma_man == 0 || go_in)) begin repeat (dma_dly) @(posedge clk); dma_in_ack <= 1; n_in_req = n_in_req + 1; end
-    if (!dma_in_req && dma_in_ack) begin repeat (2) @(posedge clk); dma_in_ack <= 0; end
+    if (dma_man == 2) dma_in_ack <= raw_in;
+    else if (!dma_in_req && dma_in_ack) begin repeat (2) @(posedge clk); dma_in_ack <= 0; end
   end
   always begin : p_dma_out
     @(posedge clk);
     if (dma_out_req && !dma_out_ack && (dma_man == 0 || go_out)) begin repeat (dma_dly) @(posedge clk); dma_out_ack <= 1; n_out_req = n_out_req + 1; end
-    if (!dma_out_req && dma_out_ack) begin repeat (2) @(posedge clk); dma_out_ack <= 0; end
+    if (dma_man == 2) dma_out_ack <= raw_out;
+    else if (!dma_out_req && dma_out_ack) begin repeat (2) @(posedge clk); dma_out_ack <= 0; end
   end
   always @(posedge clk) begin
     if (bp != 0) begin bready <= ($urandom % 3) != 0; rready <= ($urandom % 3) != 0; end
@@ -673,6 +771,7 @@ module tb_sha_top;
   task automatic axir(input [3:0] ctx, input integer n);
     integer i;
     begin
+      last_rctx = ctx;
       @(posedge clk);
       #1 arvalid = 1; araddr = {ctx, rwinbit, 11'h000}; arid = awidv; arlen = n - 1;
       arsize = (rsizev < 0) ? LWB[2:0] : rsizev[2:0]; arburst = rburstv;
@@ -891,6 +990,7 @@ module tb_sha_top;
               end
               if (wv !== expw) errs = errs + 1;
             end
+            if ((errs == 0) && (rn >= nexp) && (nexp != 0)) u_ic.credit(int'(last_rctx));
             sb((errs == 0) && (rn == nexp || rn > nexp), $sformatf("digest mismatch: %0d of %0d words differ, %0d words read", errs, nexp, rn));
             rn = 0;
           end
@@ -919,6 +1019,13 @@ module tb_sha_top;
           "static": begin r = $fscanf(fdl, "%d %d", ctxn, nw); protect_en = ctxn[0]; slverr_en = nw[0]; end
           "bp": begin r = $fscanf(fdl, "%d", bp); end
           "cov": begin r = $fscanf(fdl, "%d %s", ctxn, sarg); $display("COV alg=%0d cls=%0s ctxn=%0d dw=%0d", ctxn, sarg, CTXN, DW); end
+          "trig": begin   // trig s c n: wait until state s of context c begins (sha_inter_cov.sv in_state), then n cycles more
+            r = $fscanf(fdl, "%d %d %d", nw, ctxn, k);
+            for (i = 0; (i < 3000) && u_ic.in_state(nw, ctxn); i = i + 1) @(posedge clk);
+            for (i = 0; (i < 3000) && !u_ic.in_state(nw, ctxn); i = i + 1) @(posedge clk);
+            if (i == 3000) $display("TRIG-MISS %0d %0d [%0s] @%0t", nw, ctxn, cur_tag, $time);
+            repeat (k) @(posedge clk);
+          end
           "wait": begin r = $fscanf(fdl, "%d", nw); repeat (nw) @(posedge clk); end
           "rstc": begin r = $fscanf(fdl, "%d", nw); do_reset(ASYNC != 0 ? 1 : 3, nw); end   // PARA_CSR_ASYNC=0: the two reset ports are tied (spec 7.1)
           "rsta": begin r = $fscanf(fdl, "%d", nw); do_reset(ASYNC != 0 ? 2 : 3, nw); end
@@ -948,6 +1055,7 @@ module tb_sha_top;
           "chkirq": begin r = $fscanf(fdl, "%d", ctxn); sb(irq === ctxn[0], $sformatf("o_irq = %b, expected %0d", irq, ctxn[0])); end
           "chkalarm": begin r = $fscanf(fdl, "%d", ctxn); sb(alarm === ctxn[0], $sformatf("o_alarm = %b, expected %0d", alarm, ctxn[0])); end
           "dmadly": begin r = $fscanf(fdl, "%d", dma_dly); end
+          "ackraw": begin r = $fscanf(fdl, "%d %d", nw, ctxn); raw_in = nw[0]; raw_out = ctxn[0]; repeat (3) @(posedge clk); end
           "dmaman": begin r = $fscanf(fdl, "%d", dma_man); end
           "waitin": begin
             cyc0 = 0; while (!dma_in_req && cyc0 < 20000) begin @(posedge clk); cyc0 = cyc0 + 1; end
@@ -1030,6 +1138,7 @@ module tb_sha_top;
     $display("OUTHASH core=%016x apb=%016x", outhash, apbhash);
     $display("TB-RESULT name=%0s scoreboard pass=%0d fail=%0d cycles=%0d", runname, sb_pass, sb_fail, cyc);
     r = u_chk.report(1);
+    r = r + u_ic.report();
     if (sb_fail != 0 || r != 0) $display("TB FAIL");
     else $display("TB PASS");
     $finish;

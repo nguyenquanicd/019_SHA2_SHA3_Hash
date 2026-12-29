@@ -1,0 +1,3969 @@
+rstb 6
+static 0 1
+dmaman 1
+rwin 1
+apbw 008 00000001
+apbw 014 00000008
+apbw 008 00000001
+wait 700
+apbw 008 02020101
+wait 30
+tag I1_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030101
+wait 30
+tag I2_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I3_requests_after_init
+chkreq 1 0
+apbw 008 02020301
+wait 30
+tag I4_requests_after_select
+chkreq 1 0
+wait 30
+axiw 2 1 0e1289e3bec9dc51
+apbw 008 02020301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I5_requests_after_final
+chkreq 0 1
+apbw 008 00030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I6_requests_after_init
+chkreq 0 0
+wait 30
+apbw 008 02000101
+wait 30
+tag I7_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I8_requests_after_init
+chkreq 1 0
+apbw 008 02020301
+wait 30
+tag I9_requests_after_select
+chkreq 0 1
+wait 30
+axiw 0 2 d1c4124d028ed883 5d0a33347b2c3852
+wait 700
+tag I10_requests_after_push
+chkreq 0 1
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I11_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02020301
+wait 30
+tag I12_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I13_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I14_requests_after_select
+chkreq 1 0
+wait 30
+axiw 3 10 5db84558a65a0c76 cc52e4b9b5bad4e4 ece8b5ff8efa7fec f58955a671f9e9b3 26bbfa6a9fd09b9e 748b191e366104ae 10d81e6b7d884536 3a2a0c7f58b8b91d 504182bf0a140c22 02124d7e16c5005e
+wait 700
+tag I15_requests_after_push
+chkreq 1 0
+wait 30
+axiw 0 15 c29ee8ed0c6f3576 5cd61a0ad9de6b6c be94bb3c09bbf530 08659c3533d3099d 02256aedf8d21ee7 62fb70279cbe0c91 3ecab047edc8bf3b 356cc8ab293e3e82 48eab794fe16f00c ca97fbd6f4f789bf 24312bda84fa5076 41132c22d54b5ab6 399258e0a876c797 5056837fa831d84f 0fe1ee4ab7ce78ec
+apbw 008 02000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I16_requests_after_final
+chkreq 0 1
+wait 30
+axiw 3 1 e59d0ffaac9239b0
+wait 700
+tag I17_requests_after_push
+chkreq 0 1
+apbw 008 02020301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I18_requests_after_clear
+chkreq 0 0
+apbw 008 00020301
+apbw 014 003c0004
+apbw 008 00020301
+apbw 008 02020301
+wait 90
+tag I19_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02000301
+wait 90
+tag I20_requests_after_select
+chkreq 0 1
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I21_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I22_requests_after_clear
+chkreq 0 0
+apbw 008 00030301
+apbw 014 003c0010
+apbw 008 00030301
+apbw 008 02030301
+wait 90
+tag I23_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02020301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I24_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+wait 90
+tag I25_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I26_requests_after_clear
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02030301
+wait 90
+tag I27_requests_after_select
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I28_requests_after_clear
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I29_requests_after_abort
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I30_requests_after_init
+chkreq 1 0
+wait 90
+tag I31_input_request
+dmadly 1
+waitin
+wait 90
+tag I32_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 00020c01
+apbw 014 00000010
+apbw 008 00020c01
+apbw 008 02020c01
+wait 30
+tag I33_requests_after_dma_setup
+chkreq 1 0
+apbw 008 02020c01
+wait 30
+tag I34_requests_after_select
+chkreq 1 0
+apbw 008 02030301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I35_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+tag I36_requests_after_select
+chkreq 1 0
+apbw 008 02030301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I37_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I38_requests_after_select
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I39_requests_after_abort
+chkreq 0 0
+apbw 008 00030301
+apbw 014 00000040
+apbw 008 00030301
+apbw 008 02030301
+wait 30
+tag I40_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02000301
+wait 30
+tag I41_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I42_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I43_requests_after_clear
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I44_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I45_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I46_requests_after_init
+chkreq 0 0
+wait 30
+axiw 2 13 4f96edc3ff531b45 e2c311bb00ef9005 84279af744ff9d68 c86b2fc99faa9ba0 8e76ea77149d2d4c b6a36dbac239391f 95e2fe55b9eaab27 3251a78b6ee244ec 4547b65ebf61f079 cca48fafccc18977 8459f7ca9dbc2595 41c2a15f2cf4e1b5 04df27b755b3350e
+wait 700
+tag I47_requests_after_push
+chkreq 0 0
+wait 30
+axiw 2 4 a1b84df091c779a4 4880a9684830ff67 7a7e60af2d80b8d7 dc205a491fbeac17
+wait 700
+tag I48_requests_after_push
+chkreq 1 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I49_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030301
+wait 30
+tag I50_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I51_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I52_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I53_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I54_requests_after_clear
+chkreq 0 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I55_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I56_requests_after_select
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I57_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I58_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I59_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020c01
+wait 30
+tag I60_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I61_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I62_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 00c 8
+wait 40
+apbw 008 00000101
+apbw 014 00000040
+apbw 008 00000101
+wait 700
+tag I63_requests_after_soft_reset
+chkreq 0 0
+apbw 008 00020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I64_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I65_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I66_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02030101
+wait 30
+tag I67_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 30
+tag I68_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030101
+wait 30
+tag I69_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I70_requests_after_abort
+chkreq 0 0
+apbw 008 00020101
+apbw 014 00280008
+apbw 008 00020101
+apbw 008 02020101
+wait 70
+tag I71_requests_after_dma_setup
+chkreq 0 0
+apbw 008 00020101
+apbw 014 00280001
+apbw 008 00020101
+apbw 008 02020101
+wait 70
+tag I72_requests_after_dma_setup
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I73_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I74_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I75_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I76_requests_after_init
+chkreq 1 0
+apbw 008 02020101
+wait 70
+tag I77_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I78_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I79_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02000301
+wait 70
+tag I80_requests_after_select
+chkreq 1 0
+apbw 008 00000301
+apbw 014 00280003
+apbw 008 00000301
+apbw 008 02000301
+wait 70
+tag I81_requests_after_dma_setup
+chkreq 1 0
+apbw 008 02030101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I82_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I83_requests_after_clear
+chkreq 0 0
+wait 70
+axiw 0 1 dace1a718f28cf03
+wait 740
+tag I84_requests_after_push
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02020101
+wait 70
+tag I85_requests_after_select
+chkreq 0 0
+wait 70
+axiw 0 1 5d1bbeeb42da4f40
+apbw 008 02000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I86_requests_after_final
+chkreq 0 1
+apbw 008 02000301
+wait 70
+tag I87_requests_after_select
+chkreq 0 1
+apbw 008 02030101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I88_requests_after_clear
+chkreq 0 0
+apbw 008 02000301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I89_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I90_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I91_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I92_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030101
+wait 70
+tag I93_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 70
+tag I94_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I95_requests_after_abort
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I96_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I97_requests_after_abort
+chkreq 0 0
+apbw 008 02030c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I98_requests_after_init
+chkreq 1 0
+apbw 008 02030c01
+wait 70
+tag I99_requests_after_select
+chkreq 1 0
+apbw 008 02020101
+wait 70
+tag I100_requests_after_select
+chkreq 0 0
+apbw 008 02030c01
+wait 70
+tag I101_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 70
+tag I102_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02000301
+wait 70
+tag I103_requests_after_select
+chkreq 0 0
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I104_requests_after_abort
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I105_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02000301
+wait 70
+tag I106_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I107_requests_after_select
+chkreq 0 0
+wait 70
+axiw 3 6 a08799cfa087d058 053a33e86914cd05 f529a65bcfa2a5b9 9b0fb00930e378cd 02f4cfa8041a47fc c89baa54a77268f6
+wait 740
+tag I108_requests_after_push
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I109_requests_after_clear
+chkreq 0 0
+wait 70
+axiw 3 58 b97bbb6d2b8feef8 cb79ef6b737b5cbe 5cb9f2cf00526888 006f6b4403f85d65 050bca8b5e64e92a 3ec2f1ba129c3bb8 4b8820e8495aec26 d5276a0d929526f7 ebac1465ed9d5f40 4f61379db3744e1f 24be358b3ca50e71 080a9e64d843b345 b7d5fc4618254cae 2e033a4d209897f6 75752d42994fb449 ab13d26bdf5f2eab c140153c5eb0fedb 655a2c3f8972d74a e9cfe9797942a025 09c936b01876a036 1674d8ac7bb4843b 99354dc857425547 103100d83803edda 594fa0c26200de61 ffd59e9e77838889 eb96d758c996c5f7 2debd3820424a4d9 6c7136bd6f508ef0 e99d2453c76140dd 10df15705fbf2f48 756671cc52779ac8 1c1acc0d51868e82 5eabef1795a563fb 8087e383bc6a18e4 f6c45d73d505a418 21d61b582597d844 a8dcf36dbb0f0a4e 0e4f0f0b69270334 368cb30a093d8297 df536f7904d25fc6 796e187c7a348d10 a9907b663f57005a 5ffbb8367f43692a 9c752b0191c66d6b 47f32d9e159f95be 43775f32d9d892b5 c04d0ff54929ec21 ad3566dd45bff561 a6f1847e46df9dae e21c966a3a031700 c6390d10277c6972 663f580d0cd9d439 649a5d3a898e2973 09efeb35030f5a2c 563b8e7b24a97401 4a8b3bfd8dd82b63 39e2fb657270c0a5 ebdb15eb1ea3c9f8
+wait 740
+axiw 3 1 93e63c89ce1cd07a
+apbw 008 02030c01
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I110_requests_after_final
+chkreq 0 1
+wait 70
+apbw 00c 8
+wait 40
+apbw 008 00030101
+apbw 014 00280003
+apbw 008 00030101
+wait 740
+tag I111_requests_after_soft_reset
+chkreq 0 0
+apbw 008 00020101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I112_requests_after_abort
+chkreq 0 0
+apbw 008 02020101
+wait 70
+tag I113_requests_after_select
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02000101
+wait 70
+tag I114_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I115_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 70
+tag I116_requests_after_select
+chkreq 0 0
+apbw 008 00020101
+apbw 014 00280010
+apbw 008 00020101
+apbw 008 02020101
+wait 70
+tag I117_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02020101
+wait 70
+tag I118_requests_after_select
+chkreq 0 0
+apbw 008 00030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I119_requests_after_init
+chkreq 0 0
+apbw 008 00000101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I120_requests_after_abort
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I121_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02030301
+wait 70
+tag I122_requests_after_select
+chkreq 1 0
+apbw 008 02020101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I123_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02000101
+wait 70
+tag I124_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030301
+wait 70
+tag I125_requests_after_select
+chkreq 1 0
+apbw 008 02020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I126_requests_after_clear
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I127_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02020101
+wait 70
+tag I128_requests_after_select
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02000101
+wait 70
+tag I129_requests_after_select
+chkreq 0 0
+apbw 008 00000101
+apbw 014 00280040
+apbw 008 00000101
+apbw 008 02000101
+wait 70
+tag I130_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02020101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I131_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02000101
+wait 70
+tag I132_requests_after_select
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I133_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+wait 70
+tag I134_requests_after_select
+chkreq 1 0
+wait 70
+axiw 3 16 cb8b1bab0e5f3f4a 1ba4ae487f2242a5 cbf8061fb961196c 357d53a422d5184c a96cee8dfeaf8186 8fead7dad0330001 6eb253080e8202d5 af3819ad96b52f6e 9687fa86834a5c99 4c28ca2ac6ddeea6 e7cdd329f7c9a436 2a67d7b8fe0af788 9fd911950d865804 008ac8c089dc7ecb 5e650b6503935d87 190b40c7ac618ea6
+apbw 008 02030301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I135_requests_after_final
+chkreq 0 1
+wait 70
+tag I136_output_request
+dmadly 1
+waitout
+tag I136_valid_words
+chka 070 000001ff 00000008
+wait 70
+tag I137_requests_after_output_acknowledge
+chkreq 0 0
+apbw 008 02000101
+wait 70
+tag I138_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I139_requests_after_clear
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I140_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I141_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I142_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I143_requests_after_clear
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030301
+wait 70
+tag I144_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02000101
+wait 70
+tag I145_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030301
+wait 70
+tag I146_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 70
+tag I147_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 70
+tag I148_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I149_requests_after_clear
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02020101
+wait 70
+tag I150_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I151_requests_after_abort
+chkreq 0 0
+apbw 008 00030301
+apbw 014 003c0040
+apbw 008 00030301
+apbw 008 02030301
+wait 90
+tag I152_requests_after_dma_setup
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I153_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 90
+tag I154_requests_after_select
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I155_requests_after_clear
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I156_requests_after_clear
+chkreq 0 0
+apbw 008 00020101
+wait 90
+tag I157_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000101
+wait 90
+tag I158_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02030301
+wait 90
+tag I159_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I160_requests_after_abort
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000101
+wait 90
+tag I161_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I162_requests_after_init
+chkreq 1 0
+apbw 008 02000101
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I163_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I164_requests_after_clear
+chkreq 0 0
+wait 90
+apbw 008 02020301
+wait 90
+tag I165_requests_after_select
+chkreq 1 0
+apbw 008 02030301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I166_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+wait 90
+tag I167_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I168_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I169_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I170_requests_after_abort
+chkreq 0 0
+apbw 008 00030301
+apbw 014 003c0040
+apbw 008 00030301
+apbw 008 02030301
+wait 90
+tag I171_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02000101
+wait 90
+tag I172_requests_after_select
+chkreq 0 0
+wait 90
+axiw 2 2 663031de89311a9c 46256ff67dd763c2
+apbw 008 02020301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I173_requests_after_final
+chkreq 0 1
+apbw 008 02030301
+wait 90
+tag I174_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02030301
+wait 90
+tag I175_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I176_requests_after_abort
+chkreq 0 0
+apbw 008 02020301
+wait 90
+tag I177_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 90
+tag I178_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02020301
+wait 90
+tag I179_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02030301
+wait 90
+tag I180_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I181_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I182_requests_after_clear
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02030301
+wait 90
+tag I183_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02030301
+wait 90
+tag I184_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I185_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+wait 90
+tag I186_requests_after_select
+chkreq 0 0
+apbw 008 00030301
+wait 90
+tag I187_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000101
+wait 90
+tag I188_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 90
+tag I189_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I190_requests_after_clear
+chkreq 0 0
+apbw 008 02020301
+wait 90
+tag I191_requests_after_select
+chkreq 0 0
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I192_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I193_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I194_requests_after_init
+chkreq 1 0
+apbw 008 02030301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I195_requests_after_abort
+chkreq 0 0
+apbw 008 00030901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I196_requests_after_init
+chkreq 0 0
+wait 90
+axiw 0 2 13aa4c15ac7a14af cf19e07a79437c91
+apbw 008 00000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I197_requests_after_final
+chkreq 0 0
+apbw 008 02000301
+wait 90
+tag I198_requests_after_select
+chkreq 0 1
+wait 90
+axiw 3 1 f0aac4743cdd09f5
+apbw 008 02030901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I199_requests_after_final
+chkreq 0 1
+apbw 008 02000301
+wait 90
+tag I200_requests_after_select
+chkreq 0 1
+wait 90
+wait 90
+tag I201_output_request
+dmadly 3
+waitout
+tag I201_valid_words
+chka 070 000001ff 00000008
+wait 90
+tag I202_requests_after_output_acknowledge
+chkreq 0 0
+wait 90
+tag I203_burst_of_context_0
+rclr
+axir 0 38
+axir 0 26
+expr 0
+expect 512 64 0c5b170f8f81e459 e2f5b33cef0611df 14d492d753b6f84b 867f7abdf33373df c168a9efe03264d7 c0a38807e9df71ef a478e8a5c9fa0a4c 3053c51f130df4cf 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+wait 760
+tag I204_requests_after_read
+chkreq 0 0
+apbw 008 02030901
+wait 90
+tag I205_requests_after_select
+chkreq 0 1
+apbw 008 02020301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I206_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 008 02020301
+wait 90
+tag I207_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+wait 90
+tag I208_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I209_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 008 02030901
+wait 90
+tag I210_requests_after_select
+chkreq 0 1
+wait 90
+tag I211_output_request
+dmadly 0
+waitout
+tag I211_valid_words
+chka 070 000001ff 00000004
+wait 90
+tag I212_requests_after_output_acknowledge
+chkreq 0 0
+wait 90
+wait 90
+tag I213_burst_of_context_3
+rclr
+axir 3 20
+axir 3 44
+expr 0
+expect 512 64 fa7b8d5fb4299c08 b66055f16927844d 32097809419fb24a 44b9e08c17801bb4 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+wait 760
+tag I214_requests_after_read
+chkreq 0 0
+wait 90
+apbw 008 02030901
+wait 90
+tag I215_requests_after_select
+chkreq 0 0
+apbw 008 00030901
+apbw 014 00280005
+apbw 008 00030901
+apbw 008 02030901
+wait 70
+tag I216_requests_after_dma_setup
+chkreq 0 0
+apbw 008 00030901
+apbw 014 00000008
+apbw 008 00030901
+apbw 008 02030901
+wait 30
+tag I217_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I218_requests_after_clear
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I219_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020301
+wait 30
+tag I220_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030901
+wait 30
+tag I221_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I222_requests_after_init
+chkreq 1 0
+wait 30
+tag I223_input_request
+dmadly 3
+waitin
+wait 30
+tag I224_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 02030901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I225_requests_after_abort
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I226_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+wait 30
+tag I227_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I228_requests_after_clear
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I229_requests_after_select
+chkreq 0 0
+apbw 008 02030901
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I230_requests_after_abort
+chkreq 0 0
+apbw 008 00030901
+apbw 014 00000020
+apbw 008 00030901
+apbw 008 02030901
+wait 30
+tag I231_requests_after_dma_setup
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020c01
+wait 30
+tag I232_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030901
+wait 30
+tag I233_requests_after_select
+chkreq 0 0
+apbw 008 00030901
+wait 30
+tag I234_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I235_requests_after_clear
+chkreq 0 0
+apbw 008 00020c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I236_requests_after_abort
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+tag I237_requests_after_select
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I238_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I239_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030901
+wait 30
+tag I240_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I241_requests_after_abort
+chkreq 0 0
+apbw 008 00020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I242_requests_after_init
+chkreq 0 0
+apbw 00c 8
+wait 40
+apbw 008 00020101
+apbw 014 00000020
+apbw 008 00020101
+wait 700
+tag I243_requests_after_soft_reset
+chkreq 0 0
+apbw 008 00030101
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I244_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I245_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000101
+wait 30
+tag I246_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020101
+wait 30
+tag I247_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I248_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I249_requests_after_abort
+chkreq 0 0
+apbw 008 02000101
+wait 30
+tag I250_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+tag I251_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I252_requests_after_init
+chkreq 1 0
+apbw 008 02020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I253_requests_after_clear
+chkreq 0 0
+wait 30
+axiw 0 32 2b98bba6a0734e6f ffcaa632814330c3 3af82db6b7259be6 266bc52fcbc8fcb8 baa34177f9620683 66af2e4352ae03b8 b495d1d38c22d405 3e26e9d5d5f29fae b84257e4101f25ad f94b6a3309282b62 e66dc73fe0d24012 28d6e0791eba23fd 9e8be3b824e37509 62dd205a12462698 3c59550e84e6830e ab3492e007093cdf 904f865fbeea8a3b 2734f70ddc9e7007 277e8ae4d7df1c7b 65fee0c494f2913a d66d03bbc9582d29 b6a24e286f08f2e2 a4babbf0f9c25fea 1a6982079502f256 1990777132cd990b 15889f354d43c12c 0d4051efff0cec76 84bdf646ab9d5ac3 bc2ec2b1a3523382 376005742d79028c 4f4f30602c88ca8c 9e43add0009f727c
+apbw 008 02000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I254_requests_after_final
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I255_requests_after_select
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I256_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I257_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I258_requests_after_abort
+chkreq 0 0
+apbw 008 02020101
+wait 30
+tag I259_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02000301
+wait 30
+tag I260_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I261_requests_after_clear
+chkreq 0 0
+apbw 008 00030101
+wait 30
+tag I262_requests_after_select
+chkreq 0 0
+apbw 008 00020101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I263_requests_after_clear
+chkreq 0 0
+apbw 008 00030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I264_requests_after_init
+chkreq 0 0
+wait 30
+apbw 008 02000301
+wait 30
+tag I265_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I266_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I267_requests_after_clear
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020101
+wait 30
+tag I268_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I269_requests_after_select
+chkreq 0 0
+wait 30
+axiw 3 1 fa93009988d8d279
+wait 700
+tag I270_requests_after_push
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I271_requests_after_clear
+chkreq 0 0
+apbw 008 02000301
+wait 30
+tag I272_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I273_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+tag I274_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I275_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I276_requests_after_abort
+chkreq 0 0
+apbw 008 02030301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I277_requests_after_final
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I278_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+tag I279_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I280_requests_after_init
+chkreq 1 0
+apbw 008 02020901
+wait 30
+tag I281_requests_after_select
+chkreq 1 0
+apbw 008 02030301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I282_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I283_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I284_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020901
+wait 30
+tag I285_requests_after_select
+chkreq 1 0
+apbw 008 02020901
+wait 30
+tag I286_requests_after_select
+chkreq 1 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I287_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I288_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020901
+wait 30
+tag I289_requests_after_select
+chkreq 1 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I290_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+wait 30
+tag I291_requests_after_select
+chkreq 1 0
+apbw 008 00020901
+apbw 014 00280002
+apbw 008 00020901
+apbw 008 02020901
+wait 70
+tag I292_requests_after_dma_setup
+chkreq 1 0
+apbw 008 00020901
+apbw 014 00000020
+apbw 008 00020901
+apbw 008 02020901
+wait 30
+tag I293_requests_after_dma_setup
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I294_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02020901
+wait 30
+tag I295_requests_after_select
+chkreq 1 0
+wait 30
+tag I296_input_request
+dmadly 0
+waitin
+wait 30
+tag I297_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 02000301
+wait 30
+tag I298_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I299_requests_after_init
+chkreq 0 0
+wait 30
+axiw 2 34 500d3e1a3bca1000 4f0657675c45d3b3 b94492b543bde2bd c9a6867a24453009 f427f3b7ea2f1de6 835840515bde8ffc 8685e26caba5892f f33153128ac96def fc9d6c2ff8a2ca28 120e163d63821729 16acd09d2aefc4f0 f719323971e385c5 c38290efb8cc8270 de06bde463c5ef25 693b17bbe0232772 38d659f00afb0f38 dc73bd81e8648d8d 7770f9096130baa7 7bd319e1d703ce8a f519103c621fa8f3 759ade53b4a13468 d3e717ed06ed641f b46d21922f87e6b9 3373d0630a3aa678 51135da8b70896fb 92a9f05c082d52b2 6cc90c26993a9326 2abe3ae27c485aeb f4ff289feb906437 610f560c19914edb 473f90c142b6efca 7f9f9a511713aba0 7d4725c19c1eda6a 0839bb0b4ad88f8c
+apbw 008 02020901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I300_requests_after_final
+chkreq 0 0
+apbw 008 02020901
+wait 30
+tag I301_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I302_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I303_requests_after_clear
+chkreq 0 0
+apbw 008 02000301
+wait 30
+tag I304_requests_after_select
+chkreq 1 0
+apbw 008 02020901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I305_requests_after_abort
+chkreq 0 0
+wait 30
+axiw 0 9 4cc723afa53b5628 161ee1bc1fb8469e 87d0ab1e4b47a54b 85e4f120927df463 6fba8df95ce646cc 96187159daffb2ad 2c570de4ead2386a 9a6ab7599df5052f a0e50038a4918895
+wait 700
+tag I306_requests_after_push
+chkreq 0 0
+apbw 008 00020901
+apbw 014 00000010
+apbw 008 00020901
+apbw 008 02020901
+wait 30
+tag I307_requests_after_dma_setup
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020901
+wait 30
+tag I308_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020901
+wait 30
+tag I309_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I310_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I311_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I312_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I313_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I314_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020901
+wait 30
+tag I315_requests_after_select
+chkreq 0 0
+wait 30
+axiw 0 2 013d62fc943cc5fa 3915d120f49276de
+wait 700
+tag I316_requests_after_push
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I317_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I318_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I319_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I320_requests_after_init
+chkreq 1 0
+wait 30
+axiw 0 3 9bb282b052bbac2d fcd4381570004260 95152838e5728abb
+wait 700
+tag I321_requests_after_push
+chkreq 1 0
+wait 30
+tag I322_input_request
+dmadly 4
+waitin
+wait 30
+tag I323_requests_after_input_acknowledge
+chkreq 1 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I324_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02030301
+wait 30
+tag I325_requests_after_select
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I326_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I327_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 30
+tag I328_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I329_requests_after_select
+chkreq 0 0
+wait 30
+axiw 0 3 a4bd3ef9cd1de85f ce22c26dd8e3d601 f44bfd5dd978a440
+apbw 008 02000301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I330_requests_after_final
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I331_requests_after_init
+chkreq 1 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I332_requests_after_abort
+chkreq 0 0
+apbw 008 00020c01
+apbw 014 00280008
+apbw 008 00020c01
+apbw 008 02020c01
+wait 70
+tag I333_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I334_requests_after_select
+chkreq 0 1
+apbw 008 02000301
+wait 70
+tag I335_requests_after_select
+chkreq 0 1
+apbw 008 02000301
+wait 70
+tag I336_requests_after_select
+chkreq 0 1
+apbw 008 02020c01
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I337_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I338_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I339_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I340_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+wait 70
+tag I341_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I342_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02000301
+wait 70
+tag I343_requests_after_select
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030301
+wait 70
+tag I344_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I345_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I346_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02000301
+wait 70
+tag I347_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+wait 70
+tag I348_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I349_requests_after_init
+chkreq 1 0
+apbw 008 02020c01
+wait 70
+tag I350_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+wait 70
+tag I351_requests_after_select
+chkreq 1 0
+wait 70
+axiw 0 64 26bff52caa22490b dee561f96a43be46 1e2a791edd48a090 fafdf018961a9f8c 66e8c5df848f948a 8740dcf6194617b1 74312849abcb715a 6475853b70a452fc 2040fdcdd1d8f21e ca4bc3d438358832 7b6529a083efb515 215fb0c7457e102f 9d56150f7441d67c 989ccc905904f5ce 67bd504592d1438d 771e7dfa08d4ccb6 986af5d5c97910a8 70d53b8529dce00a c4cc4bc495531aa9 cad2ab5e3527cf1b 91bd8d58bc948700 885accbca800844d 6783de979133b2c7 161c8e076eaa843d 664f405db1fd5609 e05210fb01c6cf28 890fc1127c02cf62 1f42ed47d7c3b1ae db863e006341cb60 1882ad25584ae409 1c3e651490357db3 02ea6e4a2bdea39a ed5ad875a58184d8 e39bbafc70257674 9f7545630d1079d4 5243a5af91d6fd33 8393d6215db9adf2 fe370cce9471f7d5 6a603a9955108121 286378b796fdfd60 458e8b2f782d9b71 6dfebdf73023fcd2 e6e39acbeeb4e75e fedbeef183eeea5d f1aa1f970a1ee604 e9448a41a47e6740 e0d2f3327f2dbe1c b43b48976721b0b0 fa71eebd64df99ef bf8167b2b227f730 7c7d82914283261c 1917f4fd5de537c9 b57b9c0f66638106 1710951867f6770a 22b1c8a84ab4dfa6 c3da5a569984a43a 0bcd39c5459725a1 8a96fa13fed256fd c94cd50e0a0ffff1 9b09d913320d6932 1fb44a26dd4ea58d 9dec343a693d6fa8 f97957a0287a8f99 a392835b43e583c6
+wait 740
+axiw 0 6 9ea7bfb9db9c86b6 22e83022b3692455 12ef7df0e5bccd14 870f809b95573aa6 b3cc8a94e4284963 aa8b4bd834ae2081
+apbw 008 02000c01
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I352_requests_after_final
+chkreq 0 1
+apbw 008 02030301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I353_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02030301
+wait 70
+tag I354_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02020c01
+wait 70
+tag I355_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I356_requests_after_init
+chkreq 1 0
+apbw 008 02000c01
+wait 70
+tag I357_requests_after_select
+chkreq 0 1
+apbw 008 02030301
+wait 70
+tag I358_requests_after_select
+chkreq 0 0
+apbw 008 00030301
+apbw 014 00000008
+apbw 008 00030301
+apbw 008 02030301
+wait 30
+tag I359_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I360_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+wait 30
+tag I361_requests_after_select
+chkreq 0 1
+wait 30
+wait 30
+tag I362_output_request
+dmadly 0
+waitout
+wait 30
+tag I363_requests_after_output_acknowledge
+chkreq 0 1
+apbw 008 02020901
+wait 30
+tag I364_requests_after_select
+chkreq 1 0
+wait 30
+tag I365_burst_of_context_0
+rclr
+axir 0 8
+expr 0
+expect 64 8 6e4a6e251e953e5a 0c128500b4154bcf 070f2381f8ca2fcd 4b47f042d6ac95a9 8f2735a63e31e7ae 94c9f70e9dc62add 6bab610498d70f99 4dc79964f24b17b1
+wait 700
+tag I366_requests_after_read
+chkreq 1 0
+wait 30
+apbw 008 02000c01
+wait 30
+tag I367_requests_after_select
+chkreq 0 1
+apbw 008 02030301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I368_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I369_requests_after_clear
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030301
+wait 30
+tag I370_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+wait 30
+tag I371_requests_after_select
+chkreq 1 0
+apbw 008 02030901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I372_requests_after_init
+chkreq 1 0
+apbw 008 02030901
+wait 30
+tag I373_requests_after_select
+chkreq 1 0
+apbw 008 02000c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I374_requests_after_abort
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I375_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I376_requests_after_abort
+chkreq 0 0
+apbw 008 02000c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I377_requests_after_abort
+chkreq 0 0
+apbw 008 02020901
+wait 30
+tag I378_requests_after_select
+chkreq 1 0
+apbw 008 02030901
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I379_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02020901
+wait 30
+tag I380_requests_after_select
+chkreq 1 0
+apbw 008 02030901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I381_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02030901
+wait 30
+tag I382_requests_after_select
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I383_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I384_requests_after_clear
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I385_requests_after_select
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030901
+wait 30
+tag I386_requests_after_select
+chkreq 0 0
+apbw 008 00030901
+apbw 014 00280003
+apbw 008 00030901
+apbw 008 02030901
+wait 70
+tag I387_requests_after_dma_setup
+chkreq 0 0
+wait 70
+apbw 008 02020901
+wait 70
+tag I388_requests_after_select
+chkreq 1 0
+wait 70
+apbw 008 02030901
+wait 70
+tag I389_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+wait 70
+tag I390_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02020901
+wait 70
+tag I391_requests_after_select
+chkreq 1 0
+apbw 008 00030101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I392_requests_after_init
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I393_requests_after_init
+chkreq 1 0
+apbw 008 02030101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I394_requests_after_clear
+chkreq 0 0
+apbw 008 02000101
+wait 70
+tag I395_requests_after_select
+chkreq 1 0
+apbw 008 02020901
+wait 70
+tag I396_requests_after_select
+chkreq 1 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I397_requests_after_select
+chkreq 0 0
+wait 70
+axiw 2 10 8d78388d82f2df45 a048f873f9df8505 8a3c1d8b04c830e0 ef2b1bd3cd3ef911 bf6ffc93cc1ce7ff 2013bb219f76e4f6 932024d71a689644 38350bf3f025a950 9114765116a57c63 52c90147d5ba3e02
+wait 740
+tag I398_requests_after_push
+chkreq 0 0
+apbw 00c 8
+wait 40
+apbw 008 00030101
+apbw 014 00280003
+apbw 008 00030101
+wait 740
+tag I399_requests_after_soft_reset
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I400_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02020101
+wait 70
+tag I401_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 70
+tag I402_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02020101
+wait 70
+tag I403_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I404_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I405_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02000101
+wait 70
+tag I406_requests_after_select
+chkreq 0 0
+apbw 008 00020101
+wait 70
+tag I407_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02000101
+wait 70
+tag I408_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I409_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02020101
+wait 70
+tag I410_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I411_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030101
+wait 70
+tag I412_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I413_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I414_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I415_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I416_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I417_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I418_requests_after_select
+chkreq 0 0
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I419_requests_after_abort
+chkreq 0 0
+apbw 008 02000101
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I420_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I421_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02000101
+wait 70
+tag I422_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I423_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I424_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+wait 70
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I425_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I426_requests_after_select
+chkreq 0 0
+apbw 008 00030101
+apbw 014 003c0020
+apbw 008 00030101
+apbw 008 02030101
+wait 90
+tag I427_requests_after_dma_setup
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I428_requests_after_select
+chkreq 0 0
+apbw 008 00000101
+apbw 014 00280008
+apbw 008 00000101
+apbw 008 02000101
+wait 70
+tag I429_requests_after_dma_setup
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030101
+wait 70
+tag I430_requests_after_select
+chkreq 0 0
+apbw 008 00030101
+apbw 014 003c0040
+apbw 008 00030101
+apbw 008 02030101
+wait 90
+tag I431_requests_after_dma_setup
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I432_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I433_requests_after_abort
+chkreq 0 0
+apbw 008 02020101
+wait 90
+tag I434_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I435_requests_after_init
+chkreq 1 0
+apbw 008 02000101
+wait 90
+tag I436_requests_after_select
+chkreq 0 0
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I437_requests_after_abort
+chkreq 0 0
+apbw 008 02000c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I438_requests_after_init
+chkreq 1 0
+wait 90
+axiw 2 5 6321dd61c5587669 1611151e4a9bf4c2 3228f2dccbdb0c6e aa9c63fb80e010a9 33fca0a65f66ebc8
+apbw 008 02020c01
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I439_requests_after_final
+chkreq 0 1
+apbw 008 02000c01
+wait 90
+tag I440_requests_after_select
+chkreq 1 0
+apbw 008 02020c01
+wait 90
+tag I441_requests_after_select
+chkreq 0 1
+apbw 008 02020c01
+wait 90
+tag I442_requests_after_select
+chkreq 0 1
+wait 90
+wait 90
+tag I443_output_request
+dmadly 1
+waitout
+tag I443_valid_words
+chka 070 000001ff 00000020
+wait 90
+tag I444_requests_after_output_acknowledge
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I445_requests_after_clear
+chkreq 0 0
+wait 90
+apbw 008 02020c01
+wait 90
+tag I446_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I447_requests_after_clear
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I448_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+wait 90
+tag I449_requests_after_select
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I450_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I451_requests_after_select
+chkreq 0 0
+wait 90
+axiw 0 1 d2e65d6094750e5a
+wait 760
+tag I452_requests_after_push
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I453_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I454_requests_after_abort
+chkreq 0 0
+apbw 008 02000c01
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I455_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I456_requests_after_clear
+chkreq 0 0
+apbw 008 02020c01
+wait 90
+tag I457_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02030101
+wait 90
+tag I458_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I459_requests_after_init
+chkreq 1 0
+apbw 008 02000c01
+wait 90
+tag I460_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000c01
+wait 90
+tag I461_requests_after_select
+chkreq 0 0
+apbw 008 00020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I462_requests_after_init
+chkreq 0 0
+apbw 008 02000c01
+wait 90
+tag I463_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I464_requests_after_init
+chkreq 1 0
+wait 90
+apbw 008 02000c01
+wait 90
+tag I465_requests_after_select
+chkreq 1 0
+wait 90
+tag I466_input_request
+dmadly 1
+waitin
+wait 90
+tag I467_requests_after_input_acknowledge
+chkreq 0 0
+wait 90
+axiw 2 7 221eb9fc6664cc10 063f642563ed1af3 fa7c76d4de5a9b2d 50839e9f30f06aa7 6282dabe16639568 08e6de3a7ea62c03 9e8d8050ffb5c767
+wait 760
+tag I468_requests_after_push
+chkreq 0 0
+wait 90
+axiw 2 2 6c8fda79ca8621e5 b78d143cc962ed44
+wait 760
+tag I469_requests_after_push
+chkreq 0 0
+wait 90
+apbw 008 02030301
+wait 90
+tag I470_requests_after_select
+chkreq 0 0
+wait 90
+axiw 0 1 26562d3e1b959999
+wait 760
+tag I471_requests_after_push
+chkreq 0 0
+wait 90
+axiw 3 18 b057a59f00d65c3d e9ad8597bd23d7ee 357add52ea568259 439b826b5dffe136 79d16a5f87846650 05dd1ab2a6b846dd 60e29d019bcf6871 e750a35d96beaa09 346e8750fbb76b18 c5573bc721c56a92 5f6520ca6b9bc9e9 3eaca6ea188d92d9 9e332917df6f6e6f 6e2ae8a9382694e7 ef91ceffd79b3901 1076e65d04c565fe d1f6c92844acdd39 52cb69c3000cacdb
+wait 760
+tag I472_requests_after_push
+chkreq 0 0
+wait 90
+apbw 00c 8
+wait 40
+apbw 008 00000101
+apbw 014 003c0040
+apbw 008 00000101
+wait 760
+tag I473_requests_after_soft_reset
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02020101
+wait 90
+tag I474_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I475_requests_after_clear
+chkreq 0 0
+wait 90
+apbw 008 02000101
+wait 90
+tag I476_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I477_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+wait 90
+tag I478_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 90
+tag I479_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I480_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I481_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I482_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I483_requests_after_select
+chkreq 0 0
+apbw 008 02020101
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I484_requests_after_clear
+chkreq 0 0
+apbw 008 02000101
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I485_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 008 02020101
+wait 90
+tag I486_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02020101
+wait 90
+tag I487_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I488_requests_after_clear
+chkreq 0 0
+apbw 008 02000101
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I489_requests_after_clear
+chkreq 0 0
+apbw 008 00030101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I490_requests_after_init
+chkreq 0 0
+wait 90
+axiw 3 2 346682d3077a06ae 9dbc2940916d535a
+wait 760
+tag I491_requests_after_push
+chkreq 0 0
+apbw 008 02020101
+wait 90
+tag I492_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I493_requests_after_abort
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I494_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+wait 90
+tag I495_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02030101
+wait 90
+tag I496_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I497_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I498_requests_after_final
+chkreq 0 1
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I499_requests_after_clear
+chkreq 0 0
+apbw 008 02020101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I500_requests_after_abort
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000101
+wait 90
+tag I501_requests_after_select
+chkreq 0 0
+apbw 008 02000901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I502_requests_after_init
+chkreq 1 0
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I503_requests_after_abort
+chkreq 0 0
+apbw 008 02030101
+wait 90
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I504_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 008 02000901
+wait 90
+tag I505_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I506_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I507_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I508_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I509_requests_after_init
+chkreq 1 0
+apbw 008 00030301
+apbw 014 00280008
+apbw 008 00030301
+apbw 008 02030301
+wait 70
+tag I510_requests_after_dma_setup
+chkreq 1 0
+wait 70
+axiw 3 15 33c36ac28936c3db ab0033a9524de8ee f89af78203b2992b 183ab9c0ef09a73b 41f8479e52c28fc1 54282546455d056e 03b45d5ac5694775 ac50c516ef94549c 661c95410449057e 9b21562a8abb3cea 5e41e218c088b22e a42b18bc6d06130d 47bc37bca6208871 c7bd4651f55f6625 c4deb64e09a54b07
+apbw 008 02030301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I511_requests_after_final
+chkreq 0 1
+apbw 008 00030301
+apbw 014 00280005
+apbw 008 00030301
+apbw 008 02030301
+wait 70
+tag I512_requests_after_dma_setup
+chkreq 0 1
+apbw 008 02000901
+wait 70
+tag I513_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I514_requests_after_init
+chkreq 1 0
+wait 70
+axiw 2 11 d68f49b18f674696 990347c8ffc6672c 2e1ed3a47bdc14d8 414912cabf0beba3 f348bc18233f433b 2361dd39a6ee4d00 ea1bfd0aeeb28381 2c44f41fad69bf0f 894ca40f1abb55da edf82182b3b8e3c6 7b3f6869fd77f78d
+wait 740
+tag I515_requests_after_push
+chkreq 1 0
+apbw 008 00020901
+apbw 014 00000001
+apbw 008 00020901
+apbw 008 02020901
+wait 30
+tag I516_requests_after_dma_setup
+chkreq 1 0
+apbw 008 02020901
+wait 30
+tag I517_requests_after_select
+chkreq 1 0
+apbw 008 02000901
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I518_requests_after_clear
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030301
+wait 30
+tag I519_requests_after_select
+chkreq 0 1
+wait 30
+axiw 2 22 f047757cac56dc31 0119bdeb88efa34e 2df5dd6f8ec9d3af dc59e2e40ca4e84d d96655269f6297bd 27f1138df4f09517 be0f1dd00832cdb7 e7bb40cf21510818 41940a3b368b88b5 95c5c627ba7ddb26 3d27ccbdd6ba6f2f 6b37201f584c02fc b56d5170b3fc316e 8370d1578b3b16dc e88b101435f20c16 dda36338f33b8fb2 b43433ff1428352f 7bc1e0a321f37752 1666d85febe37a11 718d7c3cc635eafc d9987cfc8b9f8dea 82d1e1c5dd917be9
+wait 700
+tag I520_requests_after_push
+chkreq 0 1
+apbw 008 02030301
+wait 30
+tag I521_requests_after_select
+chkreq 0 1
+apbw 008 02000901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I522_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I523_requests_after_clear
+chkreq 0 0
+apbw 008 02030301
+wait 30
+tag I524_requests_after_select
+chkreq 0 1
+apbw 008 02000901
+wait 30
+tag I525_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I526_requests_after_abort
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I527_requests_after_init
+chkreq 1 0
+apbw 008 00030301
+wait 30
+tag I528_requests_after_select
+chkreq 0 0
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I529_requests_after_init
+chkreq 0 0
+apbw 008 00000301
+apbw 014 00280020
+apbw 008 00000301
+apbw 008 02000301
+wait 70
+tag I530_requests_after_dma_setup
+chkreq 1 0
+wait 70
+tag I531_input_request
+dmadly 1
+waitin
+wait 70
+tag I532_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 02000301
+wait 70
+tag I533_requests_after_select
+chkreq 1 0
+wait 70
+tag I534_input_request
+dmadly 0
+waitin
+wait 70
+tag I535_requests_after_input_acknowledge
+chkreq 0 0
+apbw 008 00000301
+wait 70
+tag I536_requests_after_select
+chkreq 0 0
+wait 70
+axiw 2 1 d80c586ed8aff16c
+wait 740
+tag I537_requests_after_push
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02000301
+wait 70
+tag I538_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+wait 70
+tag I539_requests_after_select
+chkreq 0 0
+apbw 008 00000301
+wait 70
+tag I540_requests_after_select
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02020901
+wait 70
+tag I541_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I542_requests_after_select
+chkreq 0 0
+wait 70
+axiw 2 4 d4a9fbdfc8e0cdad e344cffdc8e74f73 31f8c84ca3dad709 3264c80f824376a9
+apbw 008 02020901
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I543_requests_after_final
+chkreq 0 1
+apbw 008 02020901
+wait 70
+tag I544_requests_after_select
+chkreq 0 1
+apbw 008 02030301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I545_requests_after_clear
+chkreq 0 0
+wait 70
+axiw 0 9 c2fe687d0311988d 56ac1d4f1279eed6 b4e3aca1eeba4088 6a063ccebb9cb65b b78dd96ccc53111a b30f98c3c260cff9 97f94f5a49dd7a4d 46e7c61bf665b305 661f67159d9d719c
+wait 740
+tag I546_requests_after_push
+chkreq 0 0
+wait 70
+axiw 0 5 d1817db7022a1739 3b6f214168e6219c aacca9edc14f8950 b3400e64a5164de0 55defa151e9f181a
+wait 740
+tag I547_requests_after_push
+chkreq 0 0
+wait 70
+apbw 008 02000301
+wait 70
+tag I548_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I549_requests_after_init
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I550_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I551_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02020901
+wait 70
+tag I552_requests_after_select
+chkreq 0 1
+wait 70
+wait 70
+tag I553_output_request
+dmadly 5
+waitout
+tag I553_valid_words
+chka 070 000001ff 00000004
+wait 70
+tag I554_requests_after_output_acknowledge
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I555_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I556_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I557_requests_after_select
+chkreq 0 0
+wait 70
+apbw 008 02030101
+wait 70
+tag I558_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 70
+tag I559_requests_after_select
+chkreq 0 0
+wait 70
+axiw 0 1 5207bc1598fa143a
+wait 740
+tag I560_requests_after_push
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I561_requests_after_abort
+chkreq 0 0
+apbw 008 02020901
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I562_requests_after_clear
+chkreq 0 0
+apbw 008 02000301
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I563_requests_after_clear
+chkreq 0 0
+apbw 008 02030101
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I564_requests_after_abort
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02030101
+wait 70
+tag I565_requests_after_select
+chkreq 0 0
+apbw 008 02000301
+wait 70
+tag I566_requests_after_select
+chkreq 0 0
+apbw 008 02030901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I567_requests_after_init
+chkreq 1 0
+apbw 008 02020c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I568_requests_after_init
+chkreq 1 0
+wait 70
+apbw 008 02020c01
+wait 70
+tag I569_requests_after_select
+chkreq 1 0
+wait 70
+apbw 008 02030901
+wait 70
+tag I570_requests_after_select
+chkreq 1 0
+wait 70
+axiw 3 16 06bdbd5f5a98ac4a 4652be748088b4af 20b801c004de9e21 ed33d00969fad11a d675eaf0429eb2e0 e347a12facf67d5a 2fbe75031fe0b7c3 64e7424d2c7af2f0 ab08c46e548b58de 94d99193903d10c0 6d2744d02d000118 593ec30f09c418ef 77ff41609ac2badd fff2695d7944f014 76c085cc2e2042f4 975e9de3db6dd103
+wait 740
+tag I571_requests_after_push
+chkreq 1 0
+apbw 008 00030901
+apbw 014 00000008
+apbw 008 00030901
+apbw 008 02030901
+wait 30
+tag I572_requests_after_dma_setup
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I573_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I574_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030901
+wait 30
+tag I575_requests_after_select
+chkreq 0 0
+wait 30
+axiw 2 11 70bd986a4eeedb04 bb8afdcecaf16821 0bf1f1eb8333fc5d 9a4f20e5b15012a7 676d2e8468130f6a ed22011d7a802b2b a5953c433316fd4e dc9725b85ecb9874 090fdf6846353e84 884cdafb8b352ed9 c4cce6afaa63516b
+wait 700
+tag I576_requests_after_push
+chkreq 0 0
+apbw 008 02000301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I577_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I578_requests_after_select
+chkreq 0 0
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I579_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02020c01
+wait 30
+tag I580_requests_after_select
+chkreq 1 0
+wait 30
+axiw 2 4 8265268b86e9b1c7 54d20fece672bc1d 1e1bb6571002b1e2 4b8a86f11ba7a3a0
+wait 700
+tag I581_requests_after_push
+chkreq 1 0
+wait 30
+apbw 008 02020c01
+wait 30
+tag I582_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I583_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020c01
+wait 30
+tag I584_requests_after_select
+chkreq 1 0
+wait 30
+apbw 008 02020c01
+wait 30
+tag I585_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I586_requests_after_abort
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+tag I587_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I588_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02000301
+wait 30
+tag I589_requests_after_select
+chkreq 0 0
+apbw 008 02030901
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I590_requests_after_abort
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+tag I591_requests_after_select
+chkreq 1 0
+apbw 008 02020c01
+wait 30
+tag I592_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 30
+tag I593_requests_after_select
+chkreq 0 0
+apbw 008 02020c01
+wait 30
+tag I594_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I595_requests_after_clear
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020c01
+wait 30
+tag I596_requests_after_select
+chkreq 1 0
+wait 30
+axiw 2 49 e5c8dafe06b97577 15da063aace41399 ad285c1d5d86af97 20caf1580d74edff 65e0588d9096217d d5ef8c906855615e b3783c4656622653 23df536168f4be34 586c7d3e5e6a8fdc 2d5bce03d2601b4c 2585980d590796d7 1e2de9d293a4568d 38da5fd7e261e710 23d2609e02ce8516 61a587aaa7e1cd3a 6647a67069662470 95163aad542b9260 b73c6c3381ba3e82 6d810ea8063c0771 d5cfa40c6d5df274 7c8088b81dd854a7 3c8bfb547e573892 a7f0649c956fee6e 411229eabf152309 76e782c08c0eb164 96294d33282cb368 46e3063d2f44aa7e 7b78786ddaf99154 022e76120aa7b4b6 222becda8506c4e7 73b7f2a2043f28df 4ff43f84347df421 409d0513163de046 10b052059518f5e6 a41c1813929d9826 2484e981d2f47792 4acfa127f93fc313 45e57efec6d7cfd2 e1e62631dbf2a24d 1fe87dd86596426f a2f1c414009db6e1 109456c27b0372b3 0a972aea97a01af8 8a73648b48a04c0a e627d89a00a9abb5 a7211866eed330c1 296d9f5403428e94 16c168cbdb5955ca b81cf82fd9115b81
+wait 700
+axiw 2 1 09037679b6c46fbd
+apbw 008 02020c01
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I597_requests_after_final
+chkreq 0 1
+wait 30
+wait 30
+tag I598_output_request
+dmadly 1
+waitout
+wait 30
+tag I599_requests_after_output_acknowledge
+chkreq 0 1
+wait 30
+tag I600_output_request
+dmadly 2
+waitout
+wait 30
+tag I601_requests_after_output_acknowledge
+chkreq 0 1
+wait 30
+wait 30
+tag I602_output_request
+dmadly 0
+waitout
+wait 30
+tag I603_requests_after_output_acknowledge
+chkreq 0 1
+tag I604_burst_of_context_2
+rclr
+axir 2 1
+axir 2 7
+expr 0
+expect 64 8 a26b7243694adc98 31051294415bb21d 5e022cb08e3ad36f 9c998eaff64fc56b 77d9f9ab789161d2 d0c9c19093bba52c 32451f497d633ce1 61a71ba3ce5bc1cf
+wait 700
+tag I605_requests_after_read
+chkreq 0 1
+tag I606_burst_of_context_2
+rclr
+axir 2 7
+axir 2 1
+expr 0
+expect 64 8 03d7684b482074ae 74e04b68688b3bf7 af6a3760234ca3e7 80b67c44c741fa3e 84ddf8f63a0ce0b9 b9130f47cd3d78d8 9a14c37871780b63 021493c8ffddee83
+wait 700
+tag I607_requests_after_read
+chkreq 0 1
+apbw 008 02030901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I608_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I609_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I610_requests_after_select
+chkreq 0 0
+apbw 008 00030901
+apbw 014 003c0003
+apbw 008 00030901
+apbw 008 02030901
+wait 90
+tag I611_requests_after_dma_setup
+chkreq 0 0
+wait 90
+tag I612_burst_of_context_2
+rclr
+axir 2 2
+axir 2 6
+expr 0
+expect 64 8 ed192ec36cdb83eb fc8017c80307fab1 e83b3569952cf3a3 8e3fa6421b160d40 d2550000f5f49f0c 60b23ad9842e7e4d f91b4e182dbb139f 9d5dcd94d77af268
+wait 760
+tag I613_requests_after_read
+chkreq 0 0
+wait 90
+apbw 008 02020c01
+wait 90
+tag I614_requests_after_select
+chkreq 0 1
+wait 90
+wait 90
+tag I615_output_request
+dmadly 5
+waitout
+wait 90
+tag I616_requests_after_output_acknowledge
+chkreq 0 1
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I617_requests_after_clear
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I618_requests_after_clear
+chkreq 0 0
+apbw 008 00020c01
+apbw 014 00000010
+apbw 008 00020c01
+apbw 008 02020c01
+wait 30
+tag I619_requests_after_dma_setup
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02030901
+wait 30
+tag I620_requests_after_select
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I621_requests_after_init
+chkreq 1 0
+apbw 008 02030901
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I622_requests_after_clear
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I623_requests_after_select
+chkreq 0 0
+wait 30
+axiw 2 5 6748253f09a59246 47a9b9f64fb20ec8 1a03bb0dd1053cfa 10e70aa430727feb c2722ffb0b3ceff5
+wait 700
+tag I624_requests_after_push
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I625_requests_after_abort
+chkreq 0 0
+apbw 008 02000301
+wait 30
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I626_requests_after_clear
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I627_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030901
+wait 30
+tag I628_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020901
+wait 30
+tag I629_requests_after_select
+chkreq 1 0
+apbw 008 02020901
+wait 30
+tag I630_requests_after_select
+chkreq 1 0
+apbw 008 02030901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I631_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I632_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02000301
+wait 30
+tag I633_requests_after_select
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I634_requests_after_abort
+chkreq 0 0
+apbw 008 02030901
+wait 30
+tag I635_requests_after_select
+chkreq 0 0
+apbw 008 00030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I636_requests_after_init
+chkreq 0 0
+wait 30
+axiw 3 14 4ac570a5c8837eb5 95d9506ba96df90e 62d3726dd7273bfb a8bb31a003fd0752 8be5a6c53bfa68fc 7c1ae7431b237331 ef6e835e8ca7806a 31630711aa21cb75 86eaa31c92b0e58e 3814536acb80f683 9bcec7c1aea17dd2 57f69a783e648779 f3fa457fd533bb5a cc27423ec4c8d036
+wait 700
+tag I637_requests_after_push
+chkreq 0 0
+wait 30
+axiw 3 1 666222a7d21e538a
+wait 700
+tag I638_requests_after_push
+chkreq 0 0
+apbw 008 00030301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 700
+tag I639_requests_after_final
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I640_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I641_requests_after_abort
+chkreq 0 0
+wait 30
+wait 30
+apbw 008 02020901
+wait 30
+tag I642_requests_after_select
+chkreq 1 0
+apbw 008 02000301
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I643_requests_after_abort
+chkreq 0 0
+apbw 008 02020901
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I644_requests_after_clear
+chkreq 0 0
+apbw 008 00030101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I645_requests_after_init
+chkreq 0 0
+apbw 008 00020901
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I646_requests_after_abort
+chkreq 0 0
+apbw 008 00000301
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I647_requests_after_clear
+chkreq 0 0
+wait 30
+apbw 008 02030101
+wait 30
+tag I648_requests_after_select
+chkreq 1 0
+wait 30
+apbw 00c 8
+wait 40
+apbw 008 00030101
+apbw 014 00000010
+apbw 008 00030101
+wait 700
+tag I649_requests_after_soft_reset
+chkreq 0 0
+apbw 008 02030c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I650_requests_after_init
+chkreq 1 0
+apbw 008 02030c01
+wait 30
+tag I651_requests_after_select
+chkreq 1 0
+wait 30
+tag I652_input_request
+dmadly 4
+waitin
+wait 30
+tag I653_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 02000101
+wait 30
+tag I654_requests_after_select
+chkreq 0 0
+wait 30
+axiw 3 4 091bcf7ffb2fb3df 3649ac94097f5add 99f52a4637e787e9 596fab286b81e33f
+wait 700
+tag I655_requests_after_push
+chkreq 0 0
+apbw 008 02030c01
+wait 30
+tag I656_requests_after_select
+chkreq 1 0
+apbw 008 02030c01
+wait 30
+tag I657_requests_after_select
+chkreq 1 0
+wait 30
+apbw 008 02030c01
+wait 30
+tag I658_requests_after_select
+chkreq 1 0
+wait 30
+axiw 3 17 cba082d6c0e4c47a 68a8ebbe99e8910b 4f553c44c4abcc3a 7ca4b46e0d067e06 d6b7b3c24cd00ba5 3bb107cd4f3f1e26 54d5d070fcdd58fe 0d65dedf7e2942d4 538f0626803b468e 3a5229eeb1fe9afb c286a0cab6000c46 d573cfaf1b10b7fa 26b864f2a8d09138 ad8ef1a0d9ef27c1 11fc0ac5ec3f954c ed1e67dcce0dcfdf 0c0649a3b6a88835
+wait 700
+tag I659_requests_after_push
+chkreq 1 0
+apbw 008 00030c01
+wait 30
+tag I660_requests_after_select
+chkreq 0 0
+wait 30
+apbw 008 02020101
+wait 30
+tag I661_requests_after_select
+chkreq 0 0
+wait 30
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I662_requests_after_abort
+chkreq 0 0
+wait 30
+apbw 008 02030c01
+wait 30
+tag I663_requests_after_select
+chkreq 1 0
+wait 30
+apbw 008 02000101
+wait 30
+tag I664_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 700
+tag I665_requests_after_clear
+chkreq 0 0
+wait 30
+axiw 3 5 c150fded089a8ee4 6f34c992aa60653e d1760a62c515d447 f3884d520d235b99 3d54e2181ce976c2
+wait 700
+tag I666_requests_after_push
+chkreq 0 0
+wait 30
+apbw 008 02000101
+wait 30
+tag I667_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 30
+tag I668_requests_after_select
+chkreq 0 0
+apbw 008 02000101
+wait 30
+tag I669_requests_after_select
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 700
+tag I670_requests_after_abort
+chkreq 0 0
+apbw 008 02020301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I671_requests_after_init
+chkreq 1 0
+wait 30
+apbw 008 02020301
+wait 30
+tag I672_requests_after_select
+chkreq 1 0
+apbw 008 00000c01
+apbw 00c 1
+poll 060 f00 100 2000
+wait 30
+tag I673_requests_after_init
+chkreq 0 0
+wait 30
+axiw 2 1 db142bfbbdc0bcca
+wait 700
+tag I674_requests_after_push
+chkreq 0 0
+apbw 008 00000c01
+apbw 014 003c0005
+apbw 008 00000c01
+apbw 008 02000c01
+wait 90
+tag I675_requests_after_dma_setup
+chkreq 1 0
+wait 90
+axiw 0 14 f11df915708dabc7 b704325f0dda19dc 9d8c08f4591dac6d be8c1775e75c3038 2be47699679f9572 96d46c857d1df8bd 98fdefee75ccdfbf 3afc78f9a936510d fd9d2f904bdefdeb e85393569ce78dfe 834dbed5a8e93921 8f439e33a4995fe0 d851b516e2c1ba30 e829f9a774b1eb4e
+wait 760
+tag I676_requests_after_push
+chkreq 1 0
+wait 90
+axiw 2 4 330c550a4de6eb9a 35f3f56a94dedbb8 9e72a4008cc1a1e1 9a4bf540efa60eea
+wait 760
+tag I677_requests_after_push
+chkreq 1 0
+apbw 008 02020301
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I678_requests_after_final
+chkreq 0 1
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I679_requests_after_clear
+chkreq 0 0
+wait 90
+axiw 0 21 b4e14143b1e06be7 78d288504f117021 bc30be88c1a44680 f965b00383b1a07b 05b6090958ce5f39 f1cc94842caee0ef 602a107e1fce681e ad0dbd26adff8410 94b3b35eec480482 82e863e447ae18c9 076c2b093ec574fd 1307e328e06e22e3 e38d65e236ad811e f0de9ef90c706071 733bdf75075c679b 6a820980c1c64c70 ac5f7dfa8258f22d 83b25a1077d14531 a9da60b067df5abc 9cab597b96eaf827 c23e0949fb63b732
+wait 760
+tag I680_requests_after_push
+chkreq 0 0
+apbw 008 00020301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I681_requests_after_init
+chkreq 0 0
+wait 90
+apbw 008 02000c01
+wait 90
+tag I682_requests_after_select
+chkreq 1 0
+wait 90
+axiw 2 10 0a768ed5aac00f0b 7ec7685b55214617 7b059078a8039995 c4785fa3c8241664 60d8ec11dfb76854 fdf271e9db841e99 3f9b0191e38f4fea bf537430011eb3d1 ec95e0fe82943693 a52603e1cad402b0
+wait 760
+tag I683_requests_after_push
+chkreq 1 0
+wait 90
+tag I684_input_request
+dmadly 0
+waitin
+wait 90
+tag I685_requests_after_input_acknowledge
+chkreq 1 0
+wait 90
+axiw 3 44 621ab412580e331f 7ca589db78738d36 2e8ade6695b7e606 e047b1c75088d917 6165a7a33d2736e2 0812b54ffaaf8945 db49d9122c515f1e 1c8a91c7edaf51e9 4a988626cef23ad7 beff7ce94094b6a6 794fd1607de732e2 eed890e4c12f7a8e 0cfd354665bc484f bc7a2029092f40c8 2a42117b08500726 69bd8a84698a191a 87f70301ea850641 ce87100fa5622da4 ad1e0d08108992fd c09e3d12c6863546 85eb1df9765ef846 6e5f493be4204491 16bd7ee27612d486 d0c0105ac92b7872 bf7e2445cdbf7e70 bd162b9ee2c044e6 3236459d4bdfee30 1e115ec97c6fa6a6 fcfe118cfad6307b f75e2de487f22105 2b09137020516701 7f8a4451b31e04db 929d0c5b9c80329d dc364d6c6d3d157f 2e770396a16daab6 a1b990fac169cdad 2904dbc60f6502ed 46cea53f2a2aaac1 66a6cb0343d50a29 44b2c6276d2c2d77 ecbf24dbf8d26cb2 f0f0458d23c6d6f7 b4f898d7d561332f 57493e1c8d36d357
+apbw 008 02030c01
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 760
+tag I686_requests_after_final
+chkreq 0 1
+apbw 008 02030c01
+wait 90
+tag I687_requests_after_select
+chkreq 0 1
+apbw 008 02000c01
+apbw 00c 4
+poll 060 f00 0 2000
+wait 760
+tag I688_requests_after_abort
+chkreq 0 0
+wait 90
+apbw 008 02030c01
+wait 90
+tag I689_requests_after_select
+chkreq 0 1
+wait 90
+tag I690_output_request
+dmadly 1
+waitout
+wait 90
+tag I691_requests_after_output_acknowledge
+chkreq 0 1
+tag I692_burst_of_context_3
+rclr
+axir 3 4
+axir 3 1
+expr 0
+expect 40 5 008ee288ffd6a4be 5b331cb50d8f079b 74c610e61d3ffed3 b8830ae5e65ef44a 5670e41ad24f889a
+wait 760
+tag I693_requests_after_read
+chkreq 0 1
+apbw 008 02020301
+wait 90
+tag I694_requests_after_select
+chkreq 1 0
+wait 90
+axiw 2 4 549ecf6427f5ef9c 2bb02e5c26446504 67b5bd7b4464c1fe ea7e361826945914
+wait 760
+tag I695_requests_after_push
+chkreq 1 0
+wait 90
+apbw 008 02030c01
+wait 90
+tag I696_requests_after_select
+chkreq 0 1
+wait 90
+tag I697_output_request
+dmadly 1
+waitout
+wait 90
+tag I698_requests_after_output_acknowledge
+chkreq 0 1
+apbw 008 00030c01
+apbw 014 00280008
+apbw 008 00030c01
+apbw 008 02030c01
+wait 70
+tag I699_requests_after_dma_setup
+chkreq 0 1
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I700_requests_after_clear
+chkreq 0 0
+apbw 00c 4
+poll 060 f00 0 2000
+wait 740
+tag I701_requests_after_abort
+chkreq 0 0
+wait 70
+apbw 008 02000c01
+wait 70
+tag I702_requests_after_select
+chkreq 0 0
+apbw 008 00000c01
+wait 70
+tag I703_requests_after_select
+chkreq 0 0
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I704_requests_after_clear
+chkreq 0 0
+apbw 008 00030101
+apbw 00c 1
+poll 060 f00 100 2000
+wait 70
+tag I705_requests_after_init
+chkreq 0 0
+wait 70
+axiw 3 5 f9142ea25e8a5e7a ea3d0809adb524d2 a93607d95826b4e7 2b917799904c3b3b d2ce00e356e22ceb
+apbw 008 00030101
+apbw 010 0
+apbw 00c 2
+poll 060 4 4 20000
+wait 740
+tag I706_requests_after_final
+chkreq 0 0
+wait 70
+apbw 00c 10
+poll 060 f00 0 2000
+wait 740
+tag I707_requests_after_clear
+chkreq 0 0
+wait 70
+apbw 008 02000c01
+wait 70
+tag I708_requests_after_select
+chkreq 0 0
+wait 70
+wait 70
+apbw 008 02020301
+wait 70
+tag I709_requests_after_select
+chkreq 1 0
+wait 70
+tag I710_input_request
+dmadly 5
+waitin
+wait 70
+tag I711_requests_after_input_acknowledge
+chkreq 1 0
+apbw 008 00020301
+apbw 014 003c0040
+apbw 008 00020301
+apbw 008 02020301
+wait 90
+tag I712_requests_after_dma_setup
+chkreq 0 0
+wait 90
+apbw 008 02020301
+wait 90
+tag I713_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+wait 90
+tag I714_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+wait 90
+apbw 00c 10
+poll 060 f00 0 2000
+wait 760
+tag I715_requests_after_clear
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02020301
+wait 90
+tag I716_requests_after_select
+chkreq 0 0
+apbw 008 02030101
+wait 90
+tag I717_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02020301
+wait 90
+tag I718_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02020301
+wait 90
+tag I719_requests_after_select
+chkreq 0 0
+wait 90
+apbw 008 02000c01
+wait 90
+tag I720_requests_after_select
+chkreq 0 0
+wait 90
+axiw 2 1 146b15361eaffb86
+wait 760
+tag I721_requests_after_push
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02030101
+wait 90
+tag I722_requests_after_select
+chkreq 0 0
+apbw 008 02030301
+apbw 00c 1
+poll 060 f00 100 2000
+wait 90
+tag I723_requests_after_init
+chkreq 0 0
+wait 90
+axiw 3 11 cecd0c9c95490db9 93a20db32cab4dc7 2328fe1605392914 6ee2d6547e9f2ec7 196e70368b7d7496 7ae7431b0bab3c4b 8ee1aed08c848d06 b14628502f598f15 739a61f6f617c11a 5054046624093109 3a788d9410802007
+wait 760
+tag I724_requests_after_push
+chkreq 0 0
+wait 90
+axiw 2 1 1956d1eca613a3e9
+wait 760
+tag I725_requests_after_push
+chkreq 0 0
+apbw 008 02030301
+wait 90
+tag I726_requests_after_select
+chkreq 0 0
+wait 90
+wait 90
+apbw 008 02000c01
+wait 90
+tag I727_requests_after_select
+chkreq 0 0
+apbw 008 02020301
+wait 90
+tag I728_requests_after_select
+chkreq 0 0
+apbw 008 02000c01
+wait 90
+tag I729_requests_after_select
+chkreq 0 0
+wait 90
+tag I730_requests_after_all_reads
+chkreq 0 0
+tag I_no_underflow_event
+chka 0c0 00020000 00000000
+end

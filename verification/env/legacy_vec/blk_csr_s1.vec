@@ -1,0 +1,3610 @@
+rstb 6
+static 0 1
+apbw 008 0
+tag C0_register_010
+chka 010 ffffffff 00000000
+tag C1_register_008
+apbwerr 008 7ed4d57a 0
+tag C2_register_018
+chka 018 ffffffff 00030001
+tag C3_register_010
+apbwerr 010 0741c7a8 0
+tag C4_register_018
+apbwerr 018 c324c985 0
+tag C5_register_008
+chka 008 ffffffff 02140500
+tag C6_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C7_register_008
+pstrbw 0
+apbwerr 008 07d4bedc 1
+pstrbw f
+tag C8_register_008
+chka 008 ffffffff 02140500
+tag C9_register_018
+chka 018 ffffffff 00040101
+tag C10_register_018
+apbw 0c0 8712b8bc
+tag C11_register_010
+apbw 0c0 f06d3fef
+tag C12_register_018
+chka 018 ffffffff 00040101
+tag C13_register_010
+chka 010 ffffffff 000000a8
+tag C14_register_018
+apbwerr 019 ed2f89d9 1
+tag C15_register_018
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C16_register_0c8
+apbwerr 0c8 a11d459a 0
+tag C17_register_0c8
+wait 4
+chka 0c0 fff7ffff 0015459a
+chka 0cc fff7ffff 00000000
+tag C18_register_0c8
+apbwerr 0c8 b8b333a8 0
+tag C19_register_0c8
+chka 0c8 ffffffff 00b333a8
+tag C20_register_018
+chka 018 ffffffff 00040101
+tag C21_register_0c8
+apbwerr 0c8 48beab13 0
+tag C22_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 7fd63116 1
+pprot 0
+static 0 1
+tag C23_register_0c4
+apbwerr 0c4 da711448 0
+tag C24_register_008
+chka 008 ffffffff 02140500
+tag C25_register_018
+apbwerr 018 2c4a3698 0
+tag C26_register_014
+chka 014 ffffffff 00000010
+tag C27_register_0c8
+apbw 0c0 1622bd79
+tag C28_register_018
+chka 018 ffffffff 000a0610
+tag C29_register_010
+chka 010 ffffffff 000000a8
+tag C30_register_014
+chka 014 ffffffff 00000010
+tag C31_register_018
+apbwerr 018 b410d93c 0
+tag C32_register_0c4
+chka 0c4 ffffffff 00711448
+tag C33_register_0c8
+apbwerr 0c8 8092b4d4 0
+tag C34_register_010
+static 1 1
+pprot 2
+apbwerr 010 c541013d 1
+pprot 0
+static 0 1
+tag C35_register_010
+chka 010 ffffffff 000000a8
+tag C36_register_0c4
+apbwerr 0c4 83868a29 0
+tag C37_register_014
+apbwerr 016 93ea5c4e 1
+tag C38_register_018
+pstrbw 8
+apbwerr 018 a8c24d42 1
+pstrbw f
+tag C39_register_0c4
+apbwerr 0c6 01762741 1
+tag C40_register_0c8
+chka 0c8 ffffffff 0092b4d4
+tag C41_register_0c4
+apbw 0c0 349aae90
+tag C42_register_018
+apbwerr 01a 7b297d0b 1
+tag C43_register_0c4
+chka 0c4 ffffffff 00868a29
+tag C44_register_0c4
+apbwerr 0c4 d037cdff 0
+tag C45_register_014
+apbwerr 014 0067dba8 0
+tag C46_register_0c4
+chka 0c4 ffffffff 0037cdff
+tag C47_register_0c4
+apbwerr 0c4 99901c04 0
+tag C48_register_008
+wait 4
+chka 0c0 fff7ffff 00055046
+chka 0cc fff7ffff 00001004
+tag C49_register_010
+chka 010 ffffffff 000000a8
+tag C50_register_008
+apbw 0c0 cc0e95ee
+tag C51_register_014
+apbwerr 014 f18dd1ee 0
+tag C52_register_0c8
+apbwerr 0c8 de3a5db5 0
+tag C53_register_008
+chka 008 ffffffff 02140500
+tag C54_register_014
+apbwerr 014 1c07724e 0
+tag C55_register_0c4
+apbwerr 0c4 4a5012dc 0
+tag C56_register_008
+apbwerr 008 4155d7ee 0
+tag C57_register_0c4
+apbwerr 0c6 a81aa40a 1
+tag C58_register_0c8
+apbw 0c0 7467537a
+tag C59_register_0c8
+apbwerr 0c8 79490eab 0
+tag C60_register_008
+apbwerr 008 62f5680c 0
+tag C61_register_014
+apbwerr 014 3023580c 0
+tag C62_register_014
+apbwerr 014 e65a8149 0
+tag C63_register_0c8
+chka 0c8 ffffffff 00490eab
+tag C64_register_0c4
+apbwerr 0c4 f9bddea5 0
+tag C65_register_008
+apbwerr 008 65b675cc 0
+tag C66_register_010
+apbwerr 010 f5bb9188 0
+tag C67_register_010
+apbwerr 010 819d7ca7 0
+tag C68_register_0c8
+apbwerr 0c8 d50e0097 0
+tag C69_register_010
+static 1 1
+pprot 2
+apbwerr 010 a17a4340 1
+pprot 0
+static 0 1
+tag C70_register_0c8
+chka 0c8 ffffffff 000e0097
+tag C71_register_0c4
+chka 0c4 ffffffff 00bddea5
+tag C72_register_0c8
+chka 0c8 ffffffff 000e0097
+tag C73_register_0c8
+chka 0c8 ffffffff 000e0097
+tag C74_register_0c8
+apbwerr 0c8 f7c882f4 0
+tag C75_register_010
+wait 4
+chka 0c0 fff7ffff 00c78a7f
+chka 0cc fff7ffff 00858a25
+tag C76_register_008
+wait 4
+chka 0c0 fff7ffff 00c78a7f
+chka 0cc fff7ffff 00858a25
+tag C77_register_014
+apbw 0c0 6a8a43ef
+tag C78_register_0c4
+apbwerr 0c4 022bc320 0
+tag C79_register_0c4
+wait 4
+chka 0c0 fff7ffff 00458810
+chka 0cc fff7ffff 00018000
+tag C80_register_0c4
+wait 4
+chka 0c0 fff7ffff 00458810
+chka 0cc fff7ffff 00018000
+tag C81_register_0c4
+chka 0c4 ffffffff 002bc320
+tag C82_register_0c8
+chka 0c8 ffffffff 00c882f4
+tag C83_register_018
+apbwerr 018 1959b9ef 0
+tag C84_register_010
+chka 010 ffffffff 000000a7
+tag C85_register_018
+chka 018 ffffffff 00090101
+tag C86_register_008
+pstrbw 4
+apbwerr 008 63db01fc 1
+pstrbw f
+tag C87_register_0c4
+chka 0c4 ffffffff 002bc320
+tag C88_register_0c4
+wait 4
+chka 0c0 fff7ffff 00458810
+chka 0cc fff7ffff 00018000
+tag C89_register_014
+apbwerr 014 336b1a45 0
+tag C90_register_014
+wait 4
+chka 0c0 fff7ffff 00458810
+chka 0cc fff7ffff 00018000
+tag C91_register_010
+apbwerr 010 36891eeb 0
+tag C92_register_014
+chka 014 ffffffff 336b0045
+tag C93_register_018
+pstrbw e
+apbwerr 018 58068a9d 1
+pstrbw f
+tag C94_register_0c8
+chka 0c8 ffffffff 00c882f4
+tag C95_register_0c4
+apbwerr 0c4 b9b81635 0
+tag C96_register_008
+apbwerr 008 2b711342 0
+tag C97_register_010
+pstrbw 4
+apbwerr 010 3685156b 1
+pstrbw f
+tag C98_register_014
+chka 014 ffffffff 336b0045
+tag C99_register_014
+apbwerr 014 571ceeee 0
+tag C100_register_008
+apbwerr 008 de0f39a6 0
+tag C101_register_0c4
+apbw 0c0 b7115c02
+tag C102_register_018
+apbwerr 018 8d19821f 0
+tag C103_register_008
+apbwerr 008 6816de06 0
+tag C104_register_008
+apbwerr 008 fdc1786a 0
+tag C105_register_010
+wait 4
+chka 0c0 fff7ffff 00448010
+chka 0cc fff7ffff 00000010
+tag C106_register_008
+chka 008 ffffffff 01010800
+tag C107_register_018
+apbwerr 018 8cdece75 0
+tag C108_register_010
+chka 010 ffffffff 000000eb
+tag C109_register_014
+apbwerr 014 4ba955f3 0
+tag C110_register_0c4
+chka 0c4 ffffffff 00b81635
+tag C111_register_018
+wait 4
+chka 0c0 fff7ffff 00448010
+chka 0cc fff7ffff 00000010
+tag C112_register_008
+wait 4
+chka 0c0 fff7ffff 00448010
+chka 0cc fff7ffff 00000010
+tag C113_register_0c4
+chka 0c4 ffffffff 00b81635
+tag C114_register_018
+apbwerr 018 e2934bf1 0
+tag C115_register_008
+apbwerr 008 c91752a2 0
+tag C116_register_0c4
+apbwerr 0c4 1d95389b 0
+tag C117_register_018
+apbwerr 018 3dcdb856 0
+tag C118_register_010
+apbw 0c0 1a5356b5
+tag C119_register_018
+pstrbw c
+apbwerr 018 60d6c766 1
+pstrbw f
+tag C120_register_0c4
+pstrbw 8
+apbwerr 0c4 4b452123 1
+pstrbw f
+tag C121_register_014
+apbw 0c0 50806f01
+tag C122_register_008
+apbwerr 008 51423286 0
+tag C123_register_008
+apbwerr 008 c96fa758 0
+tag C124_register_014
+apbw 0c0 51fbfcc7
+tag C125_register_018
+apbwerr 018 6607b615 0
+tag C126_register_008
+apbwerr 008 513dd1a6 0
+tag C127_register_0c4
+apbwerr 0c6 1c823d9e 1
+tag C128_register_010
+apbw 0c0 c725bd97
+tag C129_register_0c4
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C130_register_0c8
+apbwerr 0c8 2ee7af97 0
+tag C131_register_0c4
+apbwerr 0c4 32ffd03d 0
+tag C132_register_010
+apbwerr 010 d1ea0418 0
+tag C133_register_014
+apbwerr 014 c0d76560 0
+tag C134_register_018
+apbwerr 018 93090287 0
+tag C135_register_0c8
+apbwerr 0c8 3a389b09 0
+tag C136_register_018
+apbwerr 01a 0a826695 1
+tag C137_register_010
+apbwerr 010 d8ddd2ef 0
+tag C138_register_0c4
+wait 4
+chka 0c0 fff7ffff 00373d0b
+chka 0cc fff7ffff 00371009
+tag C139_register_010
+apbwerr 010 8b525b4f 0
+tag C140_register_0c4
+chka 0c4 ffffffff 00ffd03d
+tag C141_register_008
+apbwerr 008 05373b76 0
+tag C142_register_010
+apbwerr 010 449fd49b 0
+tag C143_register_0c4
+wait 4
+chka 0c0 fff7ffff 00373d0b
+chka 0cc fff7ffff 00371009
+tag C144_register_008
+apbwerr 008 0289eb06 0
+tag C145_register_014
+apbw 0c0 5bf3f74d
+tag C146_register_018
+chka 018 ffffffff 00090201
+tag C147_register_010
+apbwerr 010 c71a5b11 0
+tag C148_register_014
+apbwerr 014 f3009a5c 0
+tag C149_register_0c8
+apbwerr 0c8 c6b5a1c6 0
+tag C150_register_010
+static 1 1
+pprot 2
+apbwerr 010 d2511c38 1
+pprot 0
+static 0 1
+tag C151_register_014
+apbwerr 014 b59641d2 0
+tag C152_register_0c4
+wait 4
+chka 0c0 fff7ffff 008528c6
+chka 0cc fff7ffff 00850004
+tag C153_register_014
+apbwerr 014 34ecf2ed 0
+tag C154_register_010
+chka 010 ffffffff 00000011
+tag C155_register_008
+apbw 0c0 d22f02f2
+tag C156_register_0c4
+wait 4
+chka 0c0 fff7ffff 00802804
+chka 0cc fff7ffff 00800004
+tag C157_register_0c4
+wait 4
+chka 0c0 fff7ffff 00802804
+chka 0cc fff7ffff 00800004
+tag C158_register_0c8
+apbwerr 0c8 4c867062 0
+tag C159_register_018
+chka 018 ffffffff 00090201
+tag C160_register_0c8
+wait 4
+chka 0c0 fff7ffff 00827824
+chka 0cc fff7ffff 00825024
+tag C161_register_014
+apbw 0c0 ae9c8563
+tag C162_register_018
+wait 4
+chka 0c0 fff7ffff 00027804
+chka 0cc fff7ffff 00025004
+tag C163_register_014
+chka 014 ffffffff 34ec00ed
+tag C164_register_0c4
+chka 0c4 ffffffff 00ffd03d
+tag C165_register_014
+apbwerr 014 7c5c483d 0
+tag C166_register_008
+apbw 0c0 eec1754c
+tag C167_register_018
+static 1 1
+pprot 2
+apbwerr 018 04d75988 1
+pprot 0
+static 0 1
+tag C168_register_008
+chka 008 ffffffff 02090b00
+tag C169_register_010
+chka 010 ffffffff 00000011
+tag C170_register_014
+static 1 1
+pprot 2
+apbwerr 014 46e3db95 1
+pprot 0
+static 0 1
+tag C171_register_018
+chka 018 ffffffff 00090201
+tag C172_register_0c4
+apbwerr 0c4 7c6a47a7 0
+tag C173_register_008
+apbwerr 008 5136bf62 0
+tag C174_register_0c4
+wait 4
+chka 0c0 fff7ffff 00020800
+chka 0cc fff7ffff 00020000
+tag C175_register_018
+pstrbw b
+apbwerr 018 a39cc4b2 1
+pstrbw f
+tag C176_register_010
+apbwerr 010 7ebd0e05 0
+tag C177_register_0c8
+chka 0c8 ffffffff 00867062
+tag C178_register_0c8
+apbwerr 0c8 8f76dc87 0
+tag C179_register_0c4
+pstrbw a
+apbwerr 0c4 eaeed19b 1
+pstrbw f
+tag C180_register_014
+static 1 1
+pprot 2
+apbwerr 014 382f21e4 1
+pprot 0
+static 0 1
+tag C181_register_008
+pstrbw 8
+apbwerr 008 c360b3b6 1
+pstrbw f
+tag C182_register_0c8
+wait 4
+chka 0c0 fff7ffff 00728c85
+chka 0cc fff7ffff 00620485
+tag C183_register_0c4
+apbw 0c0 e20cea4a
+tag C184_register_010
+apbwerr 010 b14b69dc 0
+tag C185_register_014
+wait 4
+chka 0c0 fff7ffff 00720485
+chka 0cc fff7ffff 00620485
+tag C186_register_010
+apbw 0c0 bc85e5de
+tag C187_register_018
+chka 018 ffffffff 00090201
+tag C188_register_008
+wait 4
+chka 0c0 fff7ffff 00720001
+chka 0cc fff7ffff 00620001
+tag C189_register_0c4
+chka 0c4 ffffffff 006a47a7
+tag C190_register_010
+apbwerr 010 37b5dbac 0
+tag C191_register_0c4
+apbw 0c0 c842c19a
+tag C192_register_008
+chka 008 ffffffff 01160f00
+tag C193_register_0c8
+chka 0c8 ffffffff 0076dc87
+tag C194_register_0c4
+wait 4
+chka 0c0 fff7ffff 00300001
+chka 0cc fff7ffff 00200001
+tag C195_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 863043d7 1
+pprot 0
+static 0 1
+tag C196_register_008
+wait 4
+chka 0c0 fff7ffff 00300001
+chka 0cc fff7ffff 00200001
+tag C197_register_008
+apbwerr 008 e9b161f4 0
+tag C198_register_008
+apbwerr 00b 239dc598 1
+tag C199_register_0c8
+chka 0c8 ffffffff 0076dc87
+tag C200_register_018
+wait 4
+chka 0c0 fff7ffff 00300001
+chka 0cc fff7ffff 00200001
+tag C201_register_018
+pstrbw 6
+apbwerr 018 e746ebeb 1
+pstrbw f
+tag C202_register_018
+apbwerr 018 5351d2c1 0
+tag C203_register_018
+apbwerr 018 e8acabff 0
+tag C204_register_018
+apbwerr 01a 1e830596 1
+tag C205_register_0c4
+chka 0c4 ffffffff 006a47a7
+tag C206_register_008
+chka 008 ffffffff 01110100
+tag C207_register_010
+apbwerr 010 8f332483 0
+tag C208_register_008
+apbwerr 00a 8742ced2 1
+tag C209_register_0c4
+apbwerr 0c4 a0a59518 0
+tag C210_register_0c4
+apbwerr 0c4 42a95d35 0
+tag C211_register_010
+apbwerr 010 25fe3a18 0
+tag C212_register_0c4
+apbwerr 0c4 4fa69611 0
+tag C213_register_0c4
+apbw 0c0 d5153664
+tag C214_register_0c8
+apbwerr 0c8 dc7a4bee 0
+tag C215_register_010
+chka 010 ffffffff 00000018
+tag C216_register_018
+wait 4
+chka 0c0 fff7ffff 00200369
+chka 0cc fff7ffff 00200201
+tag C217_register_010
+chka 010 ffffffff 00000018
+tag C218_register_010
+apbwerr 010 1baf02cf 0
+tag C219_register_008
+apbwerr 008 bf4cc644 0
+tag C220_register_008
+chka 008 ffffffff 030c0600
+tag C221_register_0c8
+apbw 0c0 f93897b0
+tag C222_register_0c8
+apbwerr 0c8 80185844 0
+tag C223_register_014
+chka 014 ffffffff 7c5c003d
+tag C224_register_018
+chka 018 ffffffff 000c0311
+tag C225_register_0c4
+apbwerr 0c4 1fb7f628 0
+tag C226_register_018
+apbw 0c0 59a78b13
+tag C227_register_014
+chka 014 ffffffff 7c5c003d
+tag C228_register_0c8
+chka 0c8 ffffffff 00185844
+tag C229_register_008
+chka 008 ffffffff 030c0600
+tag C230_register_018
+apbwerr 018 00fdfeae 0
+tag C231_register_014
+chka 014 ffffffff 7c5c003d
+tag C232_register_0c8
+wait 4
+chka 0c0 fff7ffff 00001048
+chka 0cc fff7ffff 00001008
+tag C233_register_010
+static 1 1
+pprot 2
+apbwerr 010 762a2ba5 1
+pprot 0
+static 0 1
+tag C234_register_0c4
+wait 4
+chka 0c0 fff7ffff 00001048
+chka 0cc fff7ffff 00001008
+tag C235_register_0c8
+apbw 0c0 fcd26dad
+tag C236_register_014
+apbw 0c0 730b19ec
+tag C237_register_0c4
+chka 0c4 ffffffff 00b7f628
+tag C238_register_014
+chka 014 ffffffff 7c5c003d
+tag C239_register_018
+chka 018 ffffffff 000d0600
+tag C240_register_018
+apbwerr 018 9f22ce0a 0
+tag C241_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 b312ad6f 1
+pprot 0
+static 0 1
+tag C242_register_0c8
+apbwerr 0c8 fcd58c0f 0
+tag C243_register_0c8
+apbwerr 0c8 f78d9952 0
+tag C244_register_0c8
+apbwerr 0c8 055198c0 0
+tag C245_register_018
+apbw 0c0 27f52fa9
+tag C246_register_0c8
+apbw 0c0 65b699ec
+tag C247_register_014
+wait 4
+chka 0c0 fff7ffff 00000012
+chka 0cc fff7ffff 00000000
+tag C248_register_008
+wait 4
+chka 0c0 fff7ffff 00000012
+chka 0cc fff7ffff 00000000
+tag C249_register_008
+apbwerr 008 43bbba66 0
+tag C250_register_0c8
+apbwerr 0c8 af5e490b 0
+tag C251_register_0c4
+apbwerr 0c4 764a44e3 0
+tag C252_register_014
+chka 014 ffffffff 7c5c003d
+tag C253_register_0c4
+apbwerr 0c4 82a1c54c 0
+tag C254_register_008
+apbw 0c0 6c2f5ecc
+tag C255_register_008
+apbwerr 008 a826e5f0 0
+tag C256_register_018
+apbwerr 018 81d57930 0
+tag C257_register_0c8
+apbwerr 0c9 b0c12c60 1
+tag C258_register_018
+chka 018 ffffffff 00050110
+tag C259_register_0c4
+apbwerr 0c4 873116f0 0
+tag C260_register_010
+apbwerr 010 557d728c 0
+tag C261_register_014
+apbwerr 014 b2fe7205 0
+tag C262_register_0c4
+chka 0c4 ffffffff 003116f0
+tag C263_register_0c4
+chka 0c4 ffffffff 003116f0
+tag C264_register_010
+apbwerr 010 bc2e9ff5 0
+tag C265_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 8e65e4cf 1
+pprot 0
+static 0 1
+tag C266_register_014
+apbwerr 014 bd6679c0 0
+tag C267_register_010
+apbwerr 010 6653c3b7 0
+tag C268_register_010
+chka 010 ffffffff 000000b7
+tag C269_register_0c4
+apbwerr 0c4 38e9de81 0
+tag C270_register_014
+apbwerr 015 b4e9a806 1
+tag C271_register_0c8
+apbwerr 0c8 e63ea3d6 0
+tag C272_register_0c4
+apbwerr 0c4 ed9140c0 0
+tag C273_register_018
+pstrbw c
+apbwerr 018 3f98e0ee 1
+pstrbw f
+tag C274_register_014
+apbwerr 014 a03a1915 0
+tag C275_register_0c8
+apbwerr 0c8 f919cb32 0
+tag C276_register_0c4
+apbwerr 0c4 e9c3deee 0
+tag C277_register_0c8
+apbwerr 0c8 f20ab305 0
+tag C278_register_014
+chka 014 ffffffff a03a0115
+tag C279_register_010
+apbw 0c0 e4d4ad86
+tag C280_register_0c8
+apbwerr 0c8 4f4c8db6 0
+tag C281_register_018
+apbwerr 018 b7d9365c 0
+tag C282_register_010
+apbw 0c0 4e34fa77
+tag C283_register_008
+apbwerr 008 65a24e8a 0
+tag C284_register_014
+chka 014 ffffffff a03a0115
+tag C285_register_010
+apbwerr 010 cf39efd7 0
+tag C286_register_0c4
+apbwerr 0c4 c09f025e 0
+tag C287_register_010
+chka 010 ffffffff 000000d7
+tag C288_register_0c8
+chka 0c8 ffffffff 004c8db6
+tag C289_register_0c4
+apbwerr 0c4 a9b576d7 0
+tag C290_register_014
+apbwerr 014 b150a78d 0
+tag C291_register_010
+apbwerr 010 66531daf 0
+tag C292_register_010
+chka 010 ffffffff 000000af
+tag C293_register_010
+static 1 1
+pprot 2
+apbwerr 010 3c593e7f 1
+pprot 0
+static 0 1
+tag C294_register_014
+chka 014 ffffffff b150018d
+tag C295_register_018
+apbwerr 018 b705fbf3 0
+tag C296_register_014
+apbwerr 014 97f7634b 0
+tag C297_register_008
+pstrbw 1
+apbwerr 008 fe909102 1
+pstrbw f
+tag C298_register_008
+apbwerr 008 01569570 0
+tag C299_register_018
+apbwerr 018 6215f679 0
+tag C300_register_0c4
+apbwerr 0c4 322578eb 0
+tag C301_register_018
+apbwerr 018 d3005630 0
+tag C302_register_0c8
+apbwerr 0c8 e9e6ed7c 0
+tag C303_register_008
+apbwerr 008 252a66d8 0
+tag C304_register_0c8
+chka 0c8 ffffffff 00e6ed7c
+tag C305_register_018
+apbwerr 018 145b5238 0
+tag C306_register_018
+chka 018 ffffffff 000b0210
+tag C307_register_008
+apbwerr 008 0f93fb04 0
+tag C308_register_0c4
+wait 4
+chka 0c0 fff7ffff 00e364c8
+chka 0cc fff7ffff 002160c8
+tag C309_register_014
+apbw 0c0 6eb8f85f
+tag C310_register_008
+apbwerr 008 7fe9da20 0
+tag C311_register_0c8
+apbwerr 0c8 477e4a80 0
+tag C312_register_0c8
+wait 4
+chka 0c0 fff7ffff 00530680
+chka 0cc fff7ffff 00010080
+tag C313_register_0c8
+apbwerr 0c8 546e197b 0
+tag C314_register_0c8
+apbwerr 0c8 42850da8 0
+tag C315_register_0c8
+chka 0c8 ffffffff 00850da8
+tag C316_register_008
+chka 008 ffffffff 03090a00
+tag C317_register_0c4
+apbwerr 0c4 6db076bd 0
+tag C318_register_0c4
+chka 0c4 ffffffff 00b076bd
+tag C319_register_0c4
+apbwerr 0c6 e7b128fd 1
+tag C320_register_0c4
+apbwerr 0c4 3309cdb1 0
+tag C321_register_0c8
+wait 4
+chka 0c0 fff7ffff 00d317fb
+chka 0cc fff7ffff 000105b1
+tag C322_register_0c8
+apbwerr 0c8 446056bf 0
+tag C323_register_0c8
+chka 0c8 ffffffff 006056bf
+tag C324_register_008
+apbwerr 008 f9f59770 0
+tag C325_register_008
+apbwerr 008 eb2c79d4 0
+tag C326_register_010
+wait 4
+chka 0c0 fff7ffff 00f357ff
+chka 0cc fff7ffff 000145b1
+tag C327_register_008
+apbwerr 008 175a1162 0
+tag C328_register_0c4
+chka 0c4 ffffffff 0009cdb1
+tag C329_register_008
+static 1 1
+pprot 2
+apbwerr 008 0a452b52 1
+pprot 0
+static 0 1
+tag C330_register_010
+chka 010 ffffffff 000000af
+tag C331_register_0c8
+apbwerr 0c8 652b0ed7 0
+tag C332_register_0c8
+wait 4
+chka 0c0 fff7ffff 00f35fff
+chka 0cc fff7ffff 00014db1
+tag C333_register_008
+apbw 0c0 451e07ea
+tag C334_register_008
+apbwerr 008 534e570e 0
+tag C335_register_008
+apbwerr 008 dc14f826 0
+tag C336_register_018
+apbwerr 018 42d15cd3 0
+tag C337_register_014
+apbw 0c0 42a305d5
+tag C338_register_018
+wait 4
+chka 0c0 fff7ffff 00405800
+chka 0cc fff7ffff 00004800
+tag C339_register_0c8
+apbwerr 0c8 6cc1aeaf 0
+tag C340_register_010
+chka 010 ffffffff 000000af
+tag C341_register_014
+pstrbw c
+apbwerr 014 8262cdc5 1
+pstrbw f
+tag C342_register_018
+apbwerr 01a 958a3855 1
+tag C343_register_008
+apbwerr 008 d08ef562 0
+tag C344_register_018
+chka 018 ffffffff 00010411
+tag C345_register_0c8
+wait 4
+chka 0c0 fff7ffff 00c0f828
+chka 0cc fff7ffff 0000c820
+tag C346_register_0c8
+chka 0c8 ffffffff 00c1aeaf
+tag C347_register_014
+apbw 0c0 33318247
+tag C348_register_014
+apbwerr 014 53001b63 0
+tag C349_register_008
+apbwerr 008 20599248 0
+tag C350_register_0c4
+apbwerr 0c4 4ced509a 0
+tag C351_register_0c8
+chka 0c8 ffffffff 00c1aeaf
+tag C352_register_014
+apbwerr 014 45cda949 0
+tag C353_register_014
+apbw 0c0 852571d4
+tag C354_register_0c4
+apbwerr 0c4 1f327a74 0
+tag C355_register_010
+apbwerr 010 ba0ff0b7 0
+tag C356_register_014
+apbw 0c0 92b75630
+tag C357_register_008
+chka 008 ffffffff 00190200
+tag C358_register_018
+chka 018 ffffffff 00010411
+tag C359_register_0c8
+apbwerr 0c9 d0cd14a1 1
+tag C360_register_0c4
+wait 4
+chka 0c0 fff7ffff 00400808
+chka 0cc fff7ffff 00000800
+tag C361_register_008
+chka 008 ffffffff 00190200
+tag C362_register_014
+apbw 0c0 b3f2513d
+tag C363_register_0c4
+apbw 0c0 5c905c22
+tag C364_register_0c8
+apbwerr 0c8 4eb0ff74 0
+tag C365_register_018
+chka 018 ffffffff 00010411
+tag C366_register_0c4
+chka 0c4 ffffffff 00327a74
+tag C367_register_010
+apbwerr 010 389c1ccf 0
+tag C368_register_0c4
+apbwerr 0c4 1cddee9c 0
+tag C369_register_010
+apbw 0c0 f06f217a
+tag C370_register_0c8
+chka 0c8 ffffffff 00b0ff74
+tag C371_register_008
+static 1 1
+pprot 2
+apbwerr 008 ae6ac89a 1
+pprot 0
+static 0 1
+tag C372_register_014
+apbw 0c0 344fefe1
+tag C373_register_014
+apbwerr 014 923b3bea 0
+tag C374_register_0c4
+chka 0c4 ffffffff 00ddee9c
+tag C375_register_008
+apbw 0c0 37a6437a
+tag C376_register_0c8
+wait 4
+chka 0c0 fff7ffff 00101000
+chka 0cc fff7ffff 00100000
+tag C377_register_018
+apbwerr 018 5e3c1d96 0
+tag C378_register_018
+apbw 0c0 48a3ff76
+tag C379_register_010
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C380_register_018
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C381_register_010
+apbwerr 010 acf424d9 0
+tag C382_register_014
+chka 014 ffffffff 923b01ea
+tag C383_register_010
+apbw 0c0 b9cf3dde
+tag C384_register_008
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C385_register_014
+apbwerr 014 021ea0e2 0
+tag C386_register_0c8
+chka 0c8 ffffffff 00b0ff74
+tag C387_register_0c4
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C388_register_018
+chka 018 ffffffff 000c0510
+tag C389_register_0c4
+chka 0c4 ffffffff 00ddee9c
+tag C390_register_014
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C391_register_008
+apbwerr 008 4ca27b40 0
+tag C392_register_0c8
+chka 0c8 ffffffff 00b0ff74
+tag C393_register_0c4
+apbwerr 0c4 4d7ab56d 0
+tag C394_register_0c4
+wait 4
+chka 0c0 fff7ffff 00100000
+chka 0cc fff7ffff 00100000
+tag C395_register_014
+static 1 1
+pprot 2
+apbwerr 014 8b03ee7c 1
+pprot 0
+static 0 1
+tag C396_register_0c8
+chka 0c8 ffffffff 00b0ff74
+tag C397_register_014
+chka 014 ffffffff 021e00e2
+tag C398_register_0c4
+apbwerr 0c4 a14566e6 0
+tag C399_register_0c4
+apbwerr 0c4 4d49ffce 0
+tag C400_register_010
+chka 010 ffffffff 000000d9
+tag C401_register_010
+chka 010 ffffffff 000000d9
+tag C402_register_010
+apbwerr 010 027586da 0
+tag C403_register_018
+apbw 0c0 90df617b
+tag C404_register_008
+apbwerr 008 66f292ec 0
+tag C405_register_014
+pstrbw c
+apbwerr 014 e5346059 1
+pstrbw f
+tag C406_register_0c8
+apbwerr 0c8 17297db8 0
+tag C407_register_008
+wait 4
+chka 0c0 fff7ffff 00010088
+chka 0cc fff7ffff 00010088
+tag C408_register_014
+chka 014 ffffffff 021e00e2
+tag C409_register_014
+chka 014 ffffffff 021e00e2
+tag C410_register_018
+apbw 0c0 6372099a
+tag C411_register_018
+wait 4
+chka 0c0 fff7ffff 00010000
+chka 0cc fff7ffff 00010000
+tag C412_register_014
+apbwerr 014 25f46356 0
+tag C413_register_008
+static 1 1
+pprot 2
+apbwerr 008 d065c0e6 1
+pprot 0
+static 0 1
+tag C414_register_014
+apbwerr 014 208ad9ff 0
+tag C415_register_0c4
+apbw 0c0 f31aeb00
+tag C416_register_018
+apbwerr 018 8387a1e7 0
+tag C417_register_014
+apbw 0c0 b0fa6216
+tag C418_register_014
+apbwerr 014 c6e95218 0
+tag C419_register_018
+apbwerr 018 d4620a8b 0
+tag C420_register_018
+apbwerr 01b 66e33812 1
+tag C421_register_018
+apbwerr 018 2124f447 0
+tag C422_register_010
+apbwerr 013 3aaeb5ed 1
+tag C423_register_008
+apbwerr 008 27dccbb0 0
+tag C424_register_018
+apbw 0c0 1954f128
+tag C425_register_018
+chka 018 ffffffff 00040401
+tag C426_register_008
+apbwerr 008 9ca4f36e 0
+tag C427_register_008
+chka 008 ffffffff 00040300
+tag C428_register_018
+apbwerr 018 f233f692 0
+tag C429_register_0c8
+apbwerr 0cb 1a6956d4 1
+tag C430_register_0c4
+chka 0c4 ffffffff 0049ffce
+tag C431_register_0c8
+apbw 0c0 fec08e90
+tag C432_register_014
+chka 014 ffffffff c6e90018
+tag C433_register_018
+wait 4
+chka 0c0 fff7ffff 00010000
+chka 0cc fff7ffff 00010000
+tag C434_register_008
+apbw 0c0 ad433668
+tag C435_register_0c8
+apbwerr 0c8 63c47f8a 0
+tag C436_register_008
+chka 008 ffffffff 00040300
+tag C437_register_0c8
+chka 0c8 ffffffff 00c47f8a
+tag C438_register_018
+apbwerr 018 da97a917 0
+tag C439_register_018
+apbwerr 018 62e8c79c 0
+tag C440_register_0c4
+pstrbw 2
+apbwerr 0c4 3381d8ef 1
+pstrbw f
+tag C441_register_0c4
+apbwerr 0c4 be40d9f3 0
+tag C442_register_0c4
+apbwerr 0c4 7e12f154 0
+tag C443_register_0c8
+wait 4
+chka 0c0 fff7ffff 00c40202
+chka 0cc fff7ffff 00000000
+tag C444_register_010
+apbw 0c0 9fa16a0c
+tag C445_register_014
+wait 4
+chka 0c0 fff7ffff 00440002
+chka 0cc fff7ffff 00000000
+tag C446_register_008
+apbw 0c0 bab24192
+tag C447_register_0c8
+apbwerr 0c8 e299d75e 0
+tag C448_register_0c8
+apbwerr 0c8 8a6090cf 0
+tag C449_register_0c8
+apbwerr 0c8 c285df1a 0
+tag C450_register_008
+apbwerr 008 4649dea4 0
+tag C451_register_014
+apbw 0c0 69617062
+tag C452_register_010
+apbwerr 010 31ffdffe 0
+tag C453_register_018
+chka 018 ffffffff 00080710
+tag C454_register_008
+chka 008 ffffffff 02090e00
+tag C455_register_0c4
+apbwerr 0c4 69eeec3b 0
+tag C456_register_014
+apbwerr 014 b2073b39 0
+tag C457_register_014
+apbwerr 014 36e2f04e 0
+tag C458_register_018
+apbwerr 018 7875e73f 0
+tag C459_register_010
+apbwerr 010 9b114332 0
+tag C460_register_010
+apbw 0c0 949eba96
+tag C461_register_0c8
+chka 0c8 ffffffff 0085df1a
+tag C462_register_008
+chka 008 ffffffff 02090e00
+tag C463_register_0c8
+apbwerr 0c8 c2eba580 0
+tag C464_register_010
+apbwerr 010 7e652242 0
+tag C465_register_018
+apbwerr 018 20bf8361 0
+tag C466_register_010
+chka 010 ffffffff 00000042
+tag C467_register_008
+chka 008 ffffffff 02090e00
+tag C468_register_0c8
+apbwerr 0c8 2c0dacc3 0
+tag C469_register_0c8
+apbwerr 0c8 9031d495 0
+tag C470_register_010
+chka 010 ffffffff 00000042
+tag C471_register_014
+apbwerr 014 0115a71d 0
+tag C472_register_008
+wait 4
+chka 0c0 fff7ffff 00767dd7
+chka 0cc fff7ffff 00666c13
+tag C473_register_0c4
+apbwerr 0c4 be38915f 0
+tag C474_register_010
+apbwerr 010 a02ac240 0
+tag C475_register_014
+apbwerr 014 b80100ca 0
+tag C476_register_0c4
+apbwerr 0c4 1f24df03 0
+tag C477_register_014
+apbwerr 014 1d07d20c 0
+tag C478_register_014
+wait 4
+chka 0c0 fff7ffff 00767dd7
+chka 0cc fff7ffff 00245d03
+tag C479_register_0c8
+chka 0c8 ffffffff 0031d495
+tag C480_register_008
+apbwerr 008 ffaff116 0
+tag C481_register_008
+apbwerr 008 3fbb550a 0
+tag C482_register_014
+chka 014 ffffffff 1d07000c
+tag C483_register_008
+apbwerr 008 ecfeba26 0
+tag C484_register_018
+apbwerr 018 b85544ca 0
+tag C485_register_0c8
+chka 0c8 ffffffff 0031d495
+tag C486_register_0c8
+apbwerr 0c8 0209da6c 0
+tag C487_register_0c4
+wait 4
+chka 0c0 fff7ffff 00767fff
+chka 0cc fff7ffff 00245f03
+tag C488_register_008
+apbwerr 008 cdb64aa4 0
+tag C489_register_0c8
+apbw 0c0 203afa3a
+tag C490_register_0c4
+pstrbw 6
+apbwerr 0c4 45657cb4 1
+pstrbw f
+tag C491_register_008
+chka 008 ffffffff 01160a00
+tag C492_register_0c8
+chka 0c8 ffffffff 0009da6c
+tag C493_register_018
+chka 018 ffffffff 00050400
+tag C494_register_014
+wait 4
+chka 0c0 fff7ffff 004405c5
+chka 0cc fff7ffff 00040501
+tag C495_register_014
+chka 014 ffffffff 1d07000c
+tag C496_register_0c4
+chka 0c4 ffffffff 0024df03
+tag C497_register_010
+apbwerr 010 6f42bff6 0
+tag C498_register_014
+chka 014 ffffffff 1d07000c
+tag C499_register_0c4
+apbwerr 0c4 87b7abb6 0
+tag C500_register_014
+chka 014 ffffffff 1d07000c
+tag C501_register_0c8
+apbwerr 0c8 5f9c3b5b 0
+tag C502_register_008
+chka 008 ffffffff 01160a00
+tag C503_register_014
+chka 014 ffffffff 1d07000c
+tag C504_register_0c8
+chka 0c8 ffffffff 009c3b5b
+tag C505_register_008
+chka 008 ffffffff 01160a00
+tag C506_register_0c8
+apbwerr 0c8 130865e4 0
+tag C507_register_0c4
+apbwerr 0c4 e10e1a45 0
+tag C508_register_010
+chka 010 ffffffff 000000f6
+tag C509_register_014
+apbwerr 014 4ad70091 0
+tag C510_register_010
+apbwerr 010 cb8cb4bf 0
+tag C511_register_018
+wait 4
+chka 0c0 fff7ffff 00d465f7
+chka 0cc fff7ffff 00040045
+tag C512_register_008
+static 1 1
+pprot 2
+apbwerr 008 252820d6 1
+pprot 0
+static 0 1
+tag C513_register_014
+apbwerr 014 afdc47c4 0
+tag C514_register_0c8
+chka 0c8 ffffffff 000865e4
+tag C515_register_0c4
+apbwerr 0c7 eb70399f 1
+tag C516_register_010
+apbwerr 010 8fd9949c 0
+tag C517_register_008
+chka 008 ffffffff 01160a00
+tag C518_register_018
+chka 018 ffffffff 00050400
+tag C519_register_014
+pstrbw 6
+apbwerr 014 688eed8f 1
+pstrbw f
+tag C520_register_0c4
+chka 0c4 ffffffff 000e1a45
+tag C521_register_018
+apbw 0c0 a565b245
+tag C522_register_0c8
+chka 0c8 ffffffff 000865e4
+tag C523_register_008
+wait 4
+chka 0c0 fff7ffff 009045b2
+chka 0cc fff7ffff 00000000
+tag C524_register_010
+chka 010 ffffffff 0000009c
+tag C525_register_014
+chka 014 ffffffff afdc01c4
+tag C526_register_0c4
+pstrbw 5
+apbwerr 0c4 a7a50ee5 1
+pstrbw f
+tag C527_register_018
+wait 4
+chka 0c0 fff7ffff 009045b2
+chka 0cc fff7ffff 00000000
+tag C528_register_0c4
+apbwerr 0c4 8ff69970 0
+tag C529_register_014
+wait 4
+chka 0c0 fff7ffff 009045b2
+chka 0cc fff7ffff 00900130
+tag C530_register_008
+pstrbw 6
+apbwerr 008 504e8c60 1
+pstrbw f
+tag C531_register_0c8
+apbwerr 0c8 a8558c5d 0
+tag C532_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 c5a66d6b 1
+pprot 0
+static 0 1
+tag C533_register_008
+chka 008 ffffffff 01160a00
+tag C534_register_018
+apbwerr 018 c1000bea 0
+tag C535_register_014
+apbwerr 014 b3016992 0
+tag C536_register_010
+chka 010 ffffffff 0000009c
+tag C537_register_010
+apbwerr 010 ac4c09d3 0
+tag C538_register_008
+wait 4
+chka 0c0 fff7ffff 00d5cdbb
+chka 0cc fff7ffff 00d48930
+tag C539_register_0c4
+chka 0c4 ffffffff 00f69970
+tag C540_register_014
+apbw 0c0 1f197477
+tag C541_register_0c4
+apbwerr 0c4 e5b5d483 0
+tag C542_register_010
+apbwerr 010 d57715f1 0
+tag C543_register_010
+apbwerr 010 3a5163f4 0
+tag C544_register_008
+apbwerr 008 f9916394 0
+tag C545_register_014
+chka 014 ffffffff b3010192
+tag C546_register_0c8
+chka 0c8 ffffffff 00558c5d
+tag C547_register_014
+chka 014 ffffffff b3010192
+tag C548_register_0c8
+apbw 0c0 319ac940
+tag C549_register_018
+apbwerr 018 8ac21475 0
+tag C550_register_008
+chka 008 ffffffff 01110300
+tag C551_register_014
+wait 4
+chka 0c0 fff7ffff 00440088
+chka 0cc fff7ffff 00040080
+tag C552_register_008
+apbwerr 008 1be59f38 0
+tag C553_register_008
+chka 008 ffffffff 03050f00
+tag C554_register_010
+chka 010 ffffffff 000000f4
+tag C555_register_0c8
+chka 0c8 ffffffff 00558c5d
+tag C556_register_014
+pstrbw 8
+apbwerr 014 277f7617 1
+pstrbw f
+tag C557_register_008
+apbwerr 00a 04cf3ac4 1
+tag C558_register_018
+wait 4
+chka 0c0 fff7ffff 00440088
+chka 0cc fff7ffff 00040080
+tag C559_register_0c8
+apbw 0c0 3a763bf0
+tag C560_register_0c4
+chka 0c4 ffffffff 00b5d483
+tag C561_register_008
+chka 008 ffffffff 03050f00
+tag C562_register_018
+pstrbw 2
+apbwerr 018 a98a6ddc 1
+pstrbw f
+tag C563_register_014
+chka 014 ffffffff b3010192
+tag C564_register_0c4
+pstrbw 2
+apbwerr 0c4 f5d7ee4d 1
+pstrbw f
+tag C565_register_010
+apbwerr 010 0585d23f 0
+tag C566_register_0c4
+apbwerr 0c4 3c546716 0
+tag C567_register_008
+pstrbw 3
+apbwerr 008 b9810330 1
+pstrbw f
+tag C568_register_0c8
+chka 0c8 ffffffff 00558c5d
+tag C569_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 13c4be39 1
+pprot 0
+static 0 1
+tag C570_register_010
+apbwerr 010 7706c34a 0
+tag C571_register_008
+chka 008 ffffffff 03050f00
+tag C572_register_018
+apbwerr 018 18371c67 0
+tag C573_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000008
+chka 0cc fff7ffff 00000000
+tag C574_register_0c4
+apbwerr 0c4 031d76d8 0
+tag C575_register_008
+apbwerr 00a 4fdfbcf8 1
+tag C576_register_014
+apbw 0c0 2aacba42
+tag C577_register_0c4
+apbwerr 0c4 8fc947f3 0
+tag C578_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000008
+chka 0cc fff7ffff 00000000
+tag C579_register_0c4
+chka 0c4 ffffffff 00c947f3
+tag C580_register_0c4
+wait 4
+chka 0c0 fff7ffff 00000008
+chka 0cc fff7ffff 00000000
+tag C581_register_010
+chka 010 ffffffff 0000004a
+tag C582_register_018
+wait 4
+chka 0c0 fff7ffff 00000008
+chka 0cc fff7ffff 00000000
+tag C583_register_014
+apbwerr 014 26c7cfe5 0
+tag C584_register_014
+chka 014 ffffffff 26c701e5
+tag C585_register_010
+apbw 0c0 9f3e07ee
+tag C586_register_008
+apbw 0c0 560b9ad2
+tag C587_register_010
+apbwerr 010 40950a03 0
+tag C588_register_014
+apbwerr 014 90c28c8d 0
+tag C589_register_018
+apbwerr 018 f42fe1b4 0
+tag C590_register_010
+apbwerr 011 39d59764 1
+tag C591_register_008
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C592_register_0c4
+apbwerr 0c4 6de12c08 0
+tag C593_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C594_register_010
+chka 010 ffffffff 00000003
+tag C595_register_0c8
+apbwerr 0c8 a01a8c21 0
+tag C596_register_008
+apbwerr 008 aad3fcf4 0
+tag C597_register_008
+apbwerr 008 67c779ba 0
+tag C598_register_018
+apbwerr 018 23303b1b 0
+tag C599_register_0c4
+chka 0c4 ffffffff 00e12c08
+tag C600_register_0c4
+chka 0c4 ffffffff 00e12c08
+tag C601_register_010
+wait 4
+chka 0c0 fff7ffff 00020020
+chka 0cc fff7ffff 00000000
+tag C602_register_014
+apbwerr 014 b80a5424 0
+tag C603_register_018
+apbwerr 018 d6ae4cae 0
+tag C604_register_010
+apbwerr 010 b596b597 0
+tag C605_register_010
+apbwerr 010 890d9238 0
+tag C606_register_014
+apbwerr 014 d3cd6bb8 0
+tag C607_register_014
+apbwerr 014 76a4d6e5 0
+tag C608_register_008
+apbwerr 008 cf6975f6 0
+tag C609_register_0c4
+chka 0c4 ffffffff 00e12c08
+tag C610_register_014
+apbw 0c0 4140e6b1
+tag C611_register_0c4
+apbwerr 0c4 d41c3466 0
+tag C612_register_014
+apbwerr 014 21e2ed95 0
+tag C613_register_0c8
+wait 4
+chka 0c0 fff7ffff 00020000
+chka 0cc fff7ffff 00000000
+tag C614_register_018
+chka 018 ffffffff 000e0400
+tag C615_register_0c8
+apbwerr 0c8 81fa0627 0
+tag C616_register_018
+apbwerr 018 e7f0ee9c 0
+tag C617_register_0c8
+apbwerr 0c8 f27cfa11 0
+tag C618_register_018
+chka 018 ffffffff 00000610
+tag C619_register_010
+wait 4
+chka 0c0 fff7ffff 00e6fa16
+chka 0cc fff7ffff 00043006
+tag C620_register_014
+apbw 0c0 b7bbe1d6
+tag C621_register_008
+wait 4
+chka 0c0 fff7ffff 00441a00
+chka 0cc fff7ffff 00041000
+tag C622_register_0c4
+apbwerr 0c4 7b665c24 0
+tag C623_register_0c4
+chka 0c4 ffffffff 00665c24
+tag C624_register_008
+chka 008 ffffffff 03090500
+tag C625_register_0c8
+pstrbw 3
+apbwerr 0c8 80bbe14e 1
+pstrbw f
+tag C626_register_018
+apbwerr 01b c4d6547f 1
+tag C627_register_018
+apbwerr 018 7e7534d9 0
+tag C628_register_008
+chka 008 ffffffff 03090500
+tag C629_register_010
+apbwerr 010 04102605 0
+tag C630_register_018
+apbw 0c0 7d0b6da5
+tag C631_register_010
+apbwerr 010 bae95d91 0
+tag C632_register_0c4
+wait 4
+chka 0c0 fff7ffff 00441200
+chka 0cc fff7ffff 00441000
+tag C633_register_010
+apbwerr 010 ad99103b 0
+tag C634_register_0c8
+apbwerr 0c8 6c33e05d 0
+tag C635_register_018
+apbwerr 018 2c5836b8 0
+tag C636_register_0c4
+chka 0c4 ffffffff 00665c24
+tag C637_register_0c4
+apbwerr 0c4 5c4cc59d 0
+tag C638_register_010
+apbwerr 010 a89c4b65 0
+tag C639_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 c6e0b5e5 1
+pprot 0
+static 0 1
+tag C640_register_008
+apbwerr 008 0d42aa6e 0
+tag C641_register_018
+apbwerr 018 9c50e95f 0
+tag C642_register_010
+wait 4
+chka 0c0 fff7ffff 0047124c
+chka 0cc fff7ffff 0044000c
+tag C643_register_014
+chka 014 ffffffff 21e20195
+tag C644_register_0c4
+apbwerr 0c4 ddb001b7 0
+tag C645_register_0c4
+apbwerr 0c4 fe3a0f38 0
+tag C646_register_018
+apbw 0c0 d791a0fe
+tag C647_register_0c4
+chka 0c4 ffffffff 003a0f38
+tag C648_register_014
+pstrbw e
+apbwerr 014 787b281c 1
+pstrbw f
+tag C649_register_008
+chka 008 ffffffff 01020a00
+tag C650_register_018
+apbwerr 018 4dfaa797 0
+tag C651_register_0c4
+apbw 0c0 cb938ebf
+tag C652_register_010
+chka 010 ffffffff 00000065
+tag C653_register_014
+apbwerr 014 9b6e4823 0
+tag C654_register_014
+apbwerr 014 ffae81dc 0
+tag C655_register_0c4
+apbw 0c0 935db824
+tag C656_register_0c4
+apbwerr 0c4 92e59274 0
+tag C657_register_0c4
+apbwerr 0c4 e6f7261b 0
+tag C658_register_014
+apbwerr 014 5e4bd956 0
+tag C659_register_0c4
+apbwerr 0c4 5ec2a92c 0
+tag C660_register_0c4
+apbwerr 0c4 e56efd23 0
+tag C661_register_0c8
+apbwerr 0c8 8a22739b 0
+tag C662_register_018
+apbwerr 018 eb4a6dc2 0
+tag C663_register_0c4
+apbwerr 0c4 292452b2 0
+tag C664_register_014
+apbwerr 014 2569aa45 0
+tag C665_register_0c4
+apbwerr 0c4 1b9e778d 0
+tag C666_register_018
+apbwerr 018 823647d0 0
+tag C667_register_018
+wait 4
+chka 0c0 fff7ffff 00001382
+chka 0cc fff7ffff 00001380
+tag C668_register_014
+wait 4
+chka 0c0 fff7ffff 00001382
+chka 0cc fff7ffff 00001380
+tag C669_register_014
+apbwerr 014 103f3569 0
+tag C670_register_0c8
+apbwerr 0c8 ca597dec 0
+tag C671_register_014
+apbw 0c0 65a4fe7e
+tag C672_register_0c4
+apbwerr 0c4 c92c3f45 0
+tag C673_register_0c4
+apbwerr 0c4 b56703d7 0
+tag C674_register_010
+pstrbw 4
+apbwerr 010 f3d05037 1
+pstrbw f
+tag C675_register_018
+apbwerr 018 484d4356 0
+tag C676_register_0c4
+apbw 0c0 43476c2a
+tag C677_register_010
+apbwerr 010 46f1f3c1 0
+tag C678_register_0c8
+chka 0c8 ffffffff 00597dec
+tag C679_register_0c4
+apbwerr 0c4 df9e5384 0
+tag C680_register_010
+wait 4
+chka 0c0 fff7ffff 00100180
+chka 0cc fff7ffff 00100180
+tag C681_register_0c4
+apbwerr 0c4 ed004c2c 0
+tag C682_register_014
+wait 4
+chka 0c0 fff7ffff 00100180
+chka 0cc fff7ffff 00000000
+tag C683_register_008
+apbwerr 008 5d2b5496 0
+tag C684_register_0c8
+apbwerr 0c8 fd41a332 0
+tag C685_register_014
+apbwerr 014 29ef95e9 0
+tag C686_register_0c4
+apbwerr 0c4 969e5481 0
+tag C687_register_0c8
+chka 0c8 ffffffff 0041a332
+tag C688_register_0c4
+apbwerr 0c4 f919c8b5 0
+tag C689_register_010
+apbwerr 010 96629599 0
+tag C690_register_010
+static 1 1
+pprot 2
+apbwerr 010 8198f9cc 1
+pprot 0
+static 0 1
+tag C691_register_008
+apbw 0c0 7555560a
+tag C692_register_010
+apbw 0c0 5c7e9452
+tag C693_register_018
+apbwerr 018 f6c9bcb7 0
+tag C694_register_0c4
+apbw 0c0 3842cbf3
+tag C695_register_0c8
+apbwerr 0c8 fb4dbafd 0
+tag C696_register_018
+apbwerr 018 40d924ad 0
+tag C697_register_0c4
+apbwerr 0c4 3ae72591 0
+tag C698_register_008
+chka 008 ffffffff 010b0400
+tag C699_register_008
+apbwerr 009 3343b7a4 1
+tag C700_register_018
+apbwerr 018 7d9062f5 0
+tag C701_register_0c4
+apbwerr 0c4 6458ce09 0
+tag C702_register_0c8
+apbwerr 0c8 98255bb4 0
+tag C703_register_010
+apbwerr 010 9f80be13 0
+tag C704_register_014
+apbwerr 016 94cd826d 1
+tag C705_register_0c4
+chka 0c4 ffffffff 0058ce09
+tag C706_register_018
+apbwerr 018 1ad21096 0
+tag C707_register_0c8
+chka 0c8 ffffffff 00255bb4
+tag C708_register_0c4
+apbwerr 0c7 6eb65112 1
+tag C709_register_0c4
+apbwerr 0c4 12f5b904 0
+tag C710_register_0c8
+apbwerr 0c8 b39da6e1 0
+tag C711_register_0c4
+wait 4
+chka 0c0 fff7ffff 00b4fdcd
+chka 0cc fff7ffff 00b4b904
+tag C712_register_0c4
+chka 0c4 ffffffff 00f5b904
+tag C713_register_0c4
+wait 4
+chka 0c0 fff7ffff 00b4fdcd
+chka 0cc fff7ffff 00b4b904
+tag C714_register_0c8
+apbw 0c0 e7bc5393
+tag C715_register_018
+chka 018 ffffffff 00020010
+tag C716_register_014
+chka 014 ffffffff 29ef01e9
+tag C717_register_014
+chka 014 ffffffff 29ef01e9
+tag C718_register_018
+chka 018 ffffffff 00020010
+tag C719_register_014
+apbwerr 014 9ac7640d 0
+tag C720_register_008
+apbw 0c0 7521269a
+tag C721_register_014
+apbwerr 014 71b435ff 0
+tag C722_register_010
+chka 010 ffffffff 00000013
+tag C723_register_014
+chka 014 ffffffff 71b401ff
+tag C724_register_010
+apbwerr 010 6ff6c730 0
+tag C725_register_008
+chka 008 ffffffff 010b0400
+tag C726_register_008
+apbwerr 008 8a85fefe 0
+tag C727_register_0c8
+apbwerr 0c8 60f4f163 0
+tag C728_register_008
+apbwerr 008 4f0f0da6 0
+tag C729_register_0c4
+wait 4
+chka 0c0 fff7ffff 0060d946
+chka 0cc fff7ffff 00609904
+tag C730_register_008
+apbwerr 008 14ecb492 0
+tag C731_register_014
+apbwerr 014 fd3244f2 0
+tag C732_register_0c8
+apbwerr 0c8 c7f30591 0
+tag C733_register_0c8
+apbwerr 0c8 68df8b22 0
+tag C734_register_0c4
+apbwerr 0c4 06f70355 0
+tag C735_register_0c8
+apbw 0c0 2ed80e5c
+tag C736_register_0c4
+apbw 0c0 a4096132
+tag C737_register_014
+apbwerr 014 60c5a316 0
+tag C738_register_018
+pstrbw 7
+apbwerr 018 f9196aa6 1
+pstrbw f
+tag C739_register_008
+apbwerr 009 685fa08a 1
+tag C740_register_0c4
+apbwerr 0c4 3da256de 0
+tag C741_register_0c8
+apbwerr 0c8 b69102e6 0
+tag C742_register_018
+apbwerr 018 9f332145 0
+tag C743_register_010
+apbw 0c0 4c9bf327
+tag C744_register_0c8
+apbw 0c0 5c2f66a9
+tag C745_register_008
+apbw 0c0 affb7c96
+tag C746_register_014
+apbwerr 014 2bbe8e6b 0
+tag C747_register_0c8
+apbwerr 0c8 fdf830f9 0
+tag C748_register_014
+apbwerr 014 578656a9 0
+tag C749_register_0c4
+chka 0c4 ffffffff 00a256de
+tag C750_register_0c4
+apbwerr 0c4 a55483e3 0
+tag C751_register_014
+wait 4
+chka 0c0 fff7ffff 00603059
+chka 0cc fff7ffff 00400041
+tag C752_register_014
+apbwerr 014 d78c860c 0
+tag C753_register_014
+apbw 0c0 a3821107
+tag C754_register_018
+apbwerr 018 3877202b 0
+tag C755_register_0c4
+apbw 0c0 bfd73c04
+tag C756_register_014
+apbwerr 014 c8cfb955 0
+tag C757_register_010
+apbwerr 010 98cfbb44 0
+tag C758_register_0c4
+chka 0c4 ffffffff 005483e3
+tag C759_register_010
+apbwerr 010 0c5f082a 0
+tag C760_register_008
+apbwerr 008 ac24ccc6 0
+tag C761_register_008
+apbwerr 008 b73facb8 0
+tag C762_register_008
+apbwerr 008 024b5a58 0
+tag C763_register_008
+chka 008 ffffffff 020b0a00
+tag C764_register_008
+chka 008 ffffffff 020b0a00
+tag C765_register_010
+chka 010 ffffffff 0000002a
+tag C766_register_014
+chka 014 ffffffff c8cf0155
+tag C767_register_014
+wait 4
+chka 0c0 fff7ffff 00200058
+chka 0cc fff7ffff 00000040
+tag C768_register_010
+apbwerr 010 0f4d2e33 0
+tag C769_register_010
+static 1 1
+pprot 2
+apbwerr 010 b3574c27 1
+pprot 0
+static 0 1
+tag C770_register_018
+apbwerr 018 53a1b5b2 0
+tag C771_register_018
+apbwerr 018 90030aec 0
+tag C772_register_010
+chka 010 ffffffff 00000033
+tag C773_register_010
+apbwerr 010 2d310b5d 0
+tag C774_register_014
+pstrbw 0
+apbwerr 014 19081ff0 1
+pstrbw f
+tag C775_register_014
+wait 4
+chka 0c0 fff7ffff 00200058
+chka 0cc fff7ffff 00000040
+tag C776_register_008
+wait 4
+chka 0c0 fff7ffff 00200058
+chka 0cc fff7ffff 00000040
+tag C777_register_010
+apbwerr 010 494697ae 0
+tag C778_register_014
+apbwerr 014 16da2a3a 0
+tag C779_register_018
+apbwerr 018 3a519f3c 0
+tag C780_register_0c8
+apbwerr 0c8 0eb4feae 0
+tag C781_register_010
+apbwerr 010 ba75fae0 0
+tag C782_register_008
+apbwerr 008 c9497dc4 0
+tag C783_register_0c8
+apbwerr 0c8 493e98e6 0
+tag C784_register_0c8
+apbwerr 0c8 6c3f81e6 0
+tag C785_register_010
+apbw 0c0 b953cdce
+tag C786_register_014
+apbw 0c0 53655c69
+tag C787_register_014
+apbwerr 014 c3b2cccf 0
+tag C788_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000210
+chka 0cc fff7ffff 00000200
+tag C789_register_0c8
+apbwerr 0c8 6d147d54 0
+tag C790_register_010
+wait 4
+chka 0c0 fff7ffff 00007e10
+chka 0cc fff7ffff 00000200
+tag C791_register_014
+pstrbw a
+apbwerr 014 9adc7681 1
+pstrbw f
+tag C792_register_008
+apbwerr 008 c5dddd34 0
+tag C793_register_018
+wait 4
+chka 0c0 fff7ffff 00007e10
+chka 0cc fff7ffff 00000200
+tag C794_register_014
+pstrbw 5
+apbwerr 014 ee4721d7 1
+pstrbw f
+tag C795_register_014
+apbwerr 014 5d473c86 0
+tag C796_register_014
+apbwerr 014 f5463276 0
+tag C797_register_018
+chka 018 ffffffff 00010710
+tag C798_register_010
+apbwerr 010 4d5dd136 0
+tag C799_register_0c4
+apbwerr 0c4 8c6c6764 0
+tag C800_register_0c8
+apbw 0c0 2abbfcc2
+tag C801_register_018
+chka 018 ffffffff 00010710
+tag C802_register_010
+apbwerr 010 d00a2b41 0
+tag C803_register_0c4
+apbwerr 0c4 5b1fb582 0
+tag C804_register_0c8
+apbwerr 0c8 46fbfb30 0
+tag C805_register_018
+apbwerr 018 6da8ec24 0
+tag C806_register_010
+chka 010 ffffffff 00000041
+tag C807_register_018
+pstrbw 2
+apbwerr 018 d8445118 1
+pstrbw f
+tag C808_register_0c8
+apbwerr 0c8 af63336b 0
+tag C809_register_010
+chka 010 ffffffff 00000041
+tag C810_register_008
+apbw 0c0 3110ddfe
+tag C811_register_0c8
+apbwerr 0c8 f66418a4 0
+tag C812_register_014
+chka 014 ffffffff f5460076
+tag C813_register_014
+wait 4
+chka 0c0 fff7ffff 00e70a85
+chka 0cc fff7ffff 00070080
+tag C814_register_0c4
+chka 0c4 ffffffff 001fb582
+tag C815_register_014
+apbwerr 014 1ed3879d 0
+tag C816_register_010
+apbwerr 012 085a75c6 1
+tag C817_register_0c4
+apbw 0c0 cc60a1c9
+tag C818_register_010
+apbwerr 010 d67645dc 0
+tag C819_register_014
+apbwerr 014 67281434 0
+tag C820_register_010
+apbwerr 010 0ca8fab1 0
+tag C821_register_010
+apbwerr 013 b29e753a 1
+tag C822_register_008
+apbwerr 008 f9cf9b42 0
+tag C823_register_010
+apbwerr 010 819394ee 0
+tag C824_register_014
+apbwerr 014 3a6338ee 0
+tag C825_register_008
+apbwerr 008 82bcde54 0
+tag C826_register_0c4
+pstrbw 9
+apbwerr 0c4 8a19de64 1
+pstrbw f
+tag C827_register_0c4
+apbw 0c0 dcdaf77c
+tag C828_register_018
+chka 018 ffffffff 00080400
+tag C829_register_010
+chka 010 ffffffff 000000ee
+tag C830_register_010
+apbwerr 010 12fc0ebb 0
+tag C831_register_014
+apbwerr 014 c353bd86 0
+tag C832_register_010
+apbwerr 010 354fc5f4 0
+tag C833_register_008
+apbwerr 008 5ce5d224 0
+tag C834_register_010
+apbwerr 010 5c3e8ccb 0
+tag C835_register_008
+chka 008 ffffffff 00050200
+tag C836_register_0c8
+wait 4
+chka 0c0 fff7ffff 00050800
+chka 0cc fff7ffff 00050000
+tag C837_register_018
+chka 018 ffffffff 00080400
+tag C838_register_0c4
+apbwerr 0c4 933bad5e 0
+tag C839_register_0c8
+wait 4
+chka 0c0 fff7ffff 00050800
+chka 0cc fff7ffff 00010800
+tag C840_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 04983bde 1
+pprot 0
+static 0 1
+tag C841_register_010
+apbwerr 010 7af9100c 0
+tag C842_register_0c4
+apbwerr 0c4 0d684a44 0
+tag C843_register_014
+chka 014 ffffffff c3530186
+tag C844_register_010
+chka 010 ffffffff 0000000c
+tag C845_register_014
+chka 014 ffffffff c3530186
+tag C846_register_0c4
+chka 0c4 ffffffff 00684a44
+tag C847_register_0c4
+apbwerr 0c4 c8a11043 0
+tag C848_register_0c4
+apbwerr 0c4 5686e719 0
+tag C849_register_018
+wait 4
+chka 0c0 fff7ffff 00050800
+chka 0cc fff7ffff 00040000
+tag C850_register_008
+static 1 1
+pprot 2
+apbwerr 008 a55361fc 1
+pprot 0
+static 0 1
+tag C851_register_014
+apbwerr 014 2e23561a 0
+tag C852_register_014
+apbwerr 014 43331459 0
+tag C853_register_014
+wait 4
+chka 0c0 fff7ffff 00050800
+chka 0cc fff7ffff 00040000
+tag C854_register_018
+apbwerr 018 031169af 0
+tag C855_register_014
+apbwerr 014 4a70c70a 0
+tag C856_register_008
+apbwerr 008 6e3d28e8 0
+tag C857_register_0c4
+apbwerr 0c4 5b411160 0
+tag C858_register_0c8
+apbw 0c0 7e80af8e
+tag C859_register_0c4
+apbwerr 0c4 4182fb37 0
+tag C860_register_0c8
+apbwerr 0c8 248f9d3b 0
+tag C861_register_014
+apbwerr 014 5b5b3414 0
+tag C862_register_0c4
+apbw 0c0 b2465489
+tag C863_register_010
+apbwerr 010 7301e56c 0
+tag C864_register_010
+wait 4
+chka 0c0 fff7ffff 00818112
+chka 0cc fff7ffff 00808112
+tag C865_register_0c8
+apbwerr 0c8 bafd78e2 0
+tag C866_register_0c8
+apbwerr 0c8 bdba0fb4 0
+tag C867_register_008
+apbwerr 008 81d32bd8 0
+tag C868_register_018
+chka 018 ffffffff 00010101
+tag C869_register_014
+pstrbw 2
+apbwerr 014 cb8b5d57 1
+pstrbw f
+tag C870_register_0c4
+apbw 0c0 65cdde4f
+tag C871_register_008
+apbwerr 008 b9765604 0
+tag C872_register_0c4
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00022110
+tag C873_register_010
+chka 010 ffffffff 0000006c
+tag C874_register_008
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00022110
+tag C875_register_014
+apbwerr 014 b00c3046 0
+tag C876_register_0c8
+chka 0c8 ffffffff 00ba0fb4
+tag C877_register_008
+apbwerr 008 df252e30 0
+tag C878_register_014
+apbwerr 014 2278c42c 0
+tag C879_register_018
+pstrbw 5
+apbwerr 018 0b897e21 1
+pstrbw f
+tag C880_register_0c4
+apbwerr 0c4 cee67e9e 0
+tag C881_register_010
+chka 010 ffffffff 0000006c
+tag C882_register_008
+chka 008 ffffffff 03050e00
+tag C883_register_0c4
+apbwerr 0c4 a788bce4 0
+tag C884_register_010
+chka 010 ffffffff 0000006c
+tag C885_register_018
+static 1 1
+pprot 2
+apbwerr 018 1f93484b 1
+pprot 0
+static 0 1
+tag C886_register_014
+apbwerr 014 fdcd9d48 0
+tag C887_register_010
+apbwerr 010 2e33d87a 0
+tag C888_register_0c8
+chka 0c8 ffffffff 00ba0fb4
+tag C889_register_010
+chka 010 ffffffff 0000007a
+tag C890_register_018
+chka 018 ffffffff 00010101
+tag C891_register_014
+apbwerr 014 9d9830d7 0
+tag C892_register_0c4
+apbwerr 0c5 978feb91 1
+tag C893_register_014
+chka 014 ffffffff 9d9800d7
+tag C894_register_008
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00002080
+tag C895_register_008
+apbwerr 008 b695458a 0
+tag C896_register_0c8
+chka 0c8 ffffffff 00ba0fb4
+tag C897_register_0c4
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00002080
+tag C898_register_0c4
+apbwerr 0c4 d5d676d8 0
+tag C899_register_010
+apbwerr 010 b8d5ad41 0
+tag C900_register_008
+apbwerr 008 63372b56 0
+tag C901_register_010
+apbwerr 010 2e96b4da 0
+tag C902_register_018
+apbwerr 018 da574974 0
+tag C903_register_0c4
+apbwerr 0c4 31a49cd3 0
+tag C904_register_0c4
+apbwerr 0c4 63c5b89c 0
+tag C905_register_014
+pstrbw c
+apbwerr 014 c69f9da3 1
+pstrbw f
+tag C906_register_010
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00002090
+tag C907_register_010
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00002090
+tag C908_register_0c4
+apbwerr 0c4 abf6e6e2 0
+tag C909_register_008
+static 1 1
+pprot 2
+apbwerr 008 8cd262ee 1
+pprot 0
+static 0 1
+tag C910_register_010
+apbwerr 010 51aa0055 0
+tag C911_register_018
+apbwerr 018 beff8904 0
+tag C912_register_008
+apbwerr 008 bf461af0 0
+tag C913_register_018
+apbwerr 018 68cd19f8 0
+tag C914_register_018
+apbwerr 018 18955b0b 0
+tag C915_register_010
+apbwerr 010 dda438ce 0
+tag C916_register_018
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00322080
+tag C917_register_0c8
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00322080
+tag C918_register_010
+apbwerr 010 59964812 0
+tag C919_register_010
+chka 010 ffffffff 00000012
+tag C920_register_010
+wait 4
+chka 0c0 fff7ffff 00322190
+chka 0cc fff7ffff 00322080
+tag C921_register_010
+apbwerr 010 1a5b09d8 0
+tag C922_register_018
+apbwerr 018 26d60a8d 0
+tag C923_register_014
+chka 014 ffffffff 9d9800d7
+tag C924_register_014
+apbwerr 014 63351346 0
+tag C925_register_018
+apbw 0c0 4d3aacf7
+tag C926_register_0c8
+apbw 0c0 a4c050ed
+tag C927_register_0c4
+apbwerr 0c4 d966009a 0
+tag C928_register_014
+apbwerr 014 7d4614f6 0
+tag C929_register_010
+apbwerr 010 756fe900 0
+tag C930_register_008
+chka 008 ffffffff 03060a00
+tag C931_register_014
+apbwerr 014 d2f8b954 0
+tag C932_register_018
+apbwerr 01b 8f1b1e21 1
+tag C933_register_014
+apbw 0c0 51deec8d
+tag C934_register_0c4
+chka 0c4 ffffffff 0066009a
+tag C935_register_014
+chka 014 ffffffff d2f80154
+tag C936_register_0c4
+pstrbw 3
+apbwerr 0c4 2a846be0 1
+pstrbw f
+tag C937_register_0c4
+apbwerr 0c4 98305efe 0
+tag C938_register_010
+apbwerr 010 52294e6c 0
+tag C939_register_0c4
+apbw 0c0 540a3d84
+tag C940_register_018
+apbwerr 01a 5822f194 1
+tag C941_register_014
+chka 014 ffffffff d2f80154
+tag C942_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C943_register_014
+pstrbw 6
+apbwerr 014 50440b2d 1
+pstrbw f
+tag C944_register_0c8
+apbwerr 0c8 c60db63b 0
+tag C945_register_010
+apbwerr 010 a6bd2070 0
+tag C946_register_014
+chka 014 ffffffff d2f80154
+tag C947_register_0c4
+wait 4
+chka 0c0 fff7ffff 0005b00b
+chka 0cc fff7ffff 0000100a
+tag C948_register_010
+apbwerr 010 9c81fe8f 0
+tag C949_register_014
+apbwerr 014 b5f3e008 0
+tag C950_register_014
+apbwerr 014 0103376f 0
+tag C951_register_014
+apbwerr 014 686853ae 0
+tag C952_register_010
+apbwerr 010 ca75495e 0
+tag C953_register_0c8
+wait 4
+chka 0c0 fff7ffff 0005b00b
+chka 0cc fff7ffff 0000100a
+tag C954_register_014
+apbwerr 014 6fdfa20f 0
+tag C955_register_014
+chka 014 ffffffff 6fdf000f
+tag C956_register_0c8
+chka 0c8 ffffffff 000db63b
+tag C957_register_010
+apbwerr 010 2a2ca711 0
+tag C958_register_0c4
+apbwerr 0c4 f7dda4ed 0
+tag C959_register_010
+apbwerr 010 95bf5094 0
+tag C960_register_0c4
+apbwerr 0c4 2240a87f 0
+tag C961_register_014
+chka 014 ffffffff 6fdf000f
+tag C962_register_0c8
+chka 0c8 ffffffff 000db63b
+tag C963_register_010
+apbwerr 010 c7779d9a 0
+tag C964_register_010
+apbwerr 010 b16abe90 0
+tag C965_register_018
+chka 018 ffffffff 00060201
+tag C966_register_0c8
+apbwerr 0c8 886b8efc 0
+tag C967_register_018
+chka 018 ffffffff 00060201
+tag C968_register_010
+apbwerr 010 234b790a 0
+tag C969_register_014
+wait 4
+chka 0c0 fff7ffff 0067b8cf
+chka 0cc fff7ffff 0040a84f
+tag C970_register_008
+apbwerr 008 07a2eca2 0
+tag C971_register_0c4
+chka 0c4 ffffffff 0040a87f
+tag C972_register_0c8
+apbwerr 0c8 b06e1d51 0
+tag C973_register_008
+apbw 0c0 4dd4d5a8
+tag C974_register_008
+apbwerr 008 84db8bc6 0
+tag C975_register_010
+apbwerr 010 1b1b9ce1 0
+tag C976_register_008
+wait 4
+chka 0c0 fff7ffff 00232847
+chka 0cc fff7ffff 00002847
+tag C977_register_008
+apbwerr 008 ee306b36 0
+tag C978_register_0c4
+chka 0c4 ffffffff 0040a87f
+tag C979_register_018
+chka 018 ffffffff 00060201
+tag C980_register_018
+apbwerr 018 59514ddd 0
+tag C981_register_018
+apbwerr 018 5e384ff9 0
+tag C982_register_0c4
+pstrbw 1
+apbwerr 0c4 321564c4 1
+pstrbw f
+tag C983_register_010
+apbwerr 010 055643c1 0
+tag C984_register_010
+chka 010 ffffffff 000000c1
+tag C985_register_0c4
+apbwerr 0c4 186a6ff0 0
+tag C986_register_008
+apbwerr 008 d20bad46 0
+tag C987_register_0c4
+apbwerr 0c4 6e209fd6 0
+tag C988_register_014
+apbwerr 014 dc1afea1 0
+tag C989_register_010
+chka 010 ffffffff 000000c1
+tag C990_register_014
+pstrbw 5
+apbwerr 014 c769bdd2 1
+pstrbw f
+tag C991_register_0c4
+apbw 0c0 819de2e0
+tag C992_register_018
+apbwerr 018 eb68eb29 0
+tag C993_register_0c4
+apbwerr 0c4 0f6076ad 0
+tag C994_register_014
+apbwerr 014 dca460ec 0
+tag C995_register_010
+chka 010 ffffffff 000000c1
+tag C996_register_018
+apbwerr 019 ce2126ba 1
+tag C997_register_014
+apbwerr 014 49c878ac 0
+tag C998_register_008
+chka 008 ffffffff 020b0d00
+tag C999_register_018
+apbwerr 018 cbe18ccf 0
+tag C1000_register_0c4
+apbwerr 0c4 7844082b 0
+tag C1001_register_0c4
+chka 0c4 ffffffff 0044082b
+tag C1002_register_010
+chka 010 ffffffff 000000c1
+tag C1003_register_0c8
+apbwerr 0cb a4a69148 1
+tag C1004_register_0c4
+apbwerr 0c7 3de627d5 1
+tag C1005_register_018
+chka 018 ffffffff 00010401
+tag C1006_register_014
+apbwerr 014 113776e9 0
+tag C1007_register_010
+chka 010 ffffffff 000000c1
+tag C1008_register_0c8
+apbwerr 0c8 189ef42a 0
+tag C1009_register_014
+apbwerr 014 e80564c2 0
+tag C1010_register_010
+apbwerr 010 a779bfa6 0
+tag C1011_register_0c4
+apbwerr 0c4 832aa567 0
+tag C1012_register_018
+pstrbw 1
+apbwerr 018 3c0653ca 1
+pstrbw f
+tag C1013_register_014
+chka 014 ffffffff e80500c2
+tag C1014_register_0c4
+apbwerr 0c4 4c58dfb6 0
+tag C1015_register_018
+chka 018 ffffffff 00010401
+tag C1016_register_0c4
+apbwerr 0c4 e8aef34f 0
+tag C1017_register_0c4
+chka 0c4 ffffffff 00aef34f
+tag C1018_register_014
+pstrbw 5
+apbwerr 014 de8725a7 1
+pstrbw f
+tag C1019_register_018
+apbwerr 018 0e0321fe 0
+tag C1020_register_014
+chka 014 ffffffff e80500c2
+tag C1021_register_0c8
+apbwerr 0c8 4bb33fcc 0
+tag C1022_register_0c4
+chka 0c4 ffffffff 00aef34f
+tag C1023_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 65d64407 1
+pprot 0
+static 0 1
+tag C1024_register_0c8
+chka 0c8 ffffffff 00b33fcc
+tag C1025_register_0c8
+chka 0c8 ffffffff 00b33fcc
+tag C1026_register_018
+apbw 0c0 387ec319
+tag C1027_register_014
+apbwerr 014 fe3ef57b 0
+tag C1028_register_010
+chka 010 ffffffff 000000a6
+tag C1029_register_008
+wait 4
+chka 0c0 fff7ffff 008128e6
+chka 0cc fff7ffff 00802046
+tag C1030_register_014
+apbw 0c0 8a8cc613
+tag C1031_register_014
+apbwerr 014 8078b101 0
+tag C1032_register_010
+static 1 1
+pprot 2
+apbwerr 010 d9d54865 1
+pprot 0
+static 0 1
+tag C1033_register_008
+apbwerr 008 bac9bc56 0
+tag C1034_register_0c4
+pstrbw 5
+apbwerr 0c4 8abfbd03 1
+pstrbw f
+tag C1035_register_010
+apbw 0c0 03bf8ab9
+tag C1036_register_0c4
+apbwerr 0c4 44c7bf25 0
+tag C1037_register_0c4
+wait 4
+chka 0c0 fff7ffff 00002044
+chka 0cc fff7ffff 00002004
+tag C1038_register_018
+apbwerr 018 a5872d74 0
+tag C1039_register_014
+apbw 0c0 807c1771
+tag C1040_register_0c8
+apbwerr 0c8 66c4cc7b 0
+tag C1041_register_008
+apbwerr 008 527e850e 0
+tag C1042_register_0c4
+chka 0c4 ffffffff 00c7bf25
+tag C1043_register_0c8
+chka 0c8 ffffffff 00c4cc7b
+tag C1044_register_018
+apbwerr 018 7f943543 0
+tag C1045_register_0c4
+apbwerr 0c4 dfb0008e 0
+tag C1046_register_0c8
+apbwerr 0c8 2b6bedfd 0
+tag C1047_register_008
+chka 008 ffffffff 021e0500
+tag C1048_register_008
+apbwerr 008 879fe888 0
+tag C1049_register_014
+apbw 0c0 33553349
+tag C1050_register_010
+chka 010 ffffffff 000000a6
+tag C1051_register_010
+apbwerr 010 5a569c28 0
+tag C1052_register_0c8
+wait 4
+chka 0c0 fff7ffff 0022c0b6
+chka 0cc fff7ffff 00200086
+tag C1053_register_014
+chka 014 ffffffff 80780101
+tag C1054_register_0c4
+wait 4
+chka 0c0 fff7ffff 0022c0b6
+chka 0cc fff7ffff 00200086
+tag C1055_register_0c4
+apbwerr 0c4 eedf77f7 0
+tag C1056_register_008
+apbwerr 008 f71047b6 0
+tag C1057_register_014
+wait 4
+chka 0c0 fff7ffff 0022c0b6
+chka 0cc fff7ffff 000240b6
+tag C1058_register_018
+wait 4
+chka 0c0 fff7ffff 0022c0b6
+chka 0cc fff7ffff 000240b6
+tag C1059_register_010
+apbwerr 010 add056e5 0
+tag C1060_register_008
+pstrbw d
+apbwerr 008 fb26beca 1
+pstrbw f
+tag C1061_register_018
+apbwerr 01a 6a1f1951 1
+tag C1062_register_014
+chka 014 ffffffff 80780101
+tag C1063_register_010
+apbw 0c0 3abdcf22
+tag C1064_register_008
+apbwerr 008 de1f35fa 0
+tag C1065_register_018
+apbwerr 018 37b7473a 0
+tag C1066_register_010
+apbwerr 010 b0e0fc1a 0
+tag C1067_register_0c8
+chka 0c8 ffffffff 006bedfd
+tag C1068_register_018
+chka 018 ffffffff 00070710
+tag C1069_register_0c4
+apbwerr 0c4 4feb6a7b 0
+tag C1070_register_014
+apbw 0c0 b38b5678
+tag C1071_register_014
+static 1 1
+pprot 2
+apbwerr 014 e5ef78a7 1
+pprot 0
+static 0 1
+tag C1072_register_010
+apbw 0c0 b08647ca
+tag C1073_register_0c8
+apbwerr 0c8 08f608be 0
+tag C1074_register_018
+chka 018 ffffffff 00070710
+tag C1075_register_008
+apbwerr 008 db6e8e54 0
+tag C1076_register_018
+chka 018 ffffffff 00070710
+tag C1077_register_014
+apbw 0c0 6fa7d630
+tag C1078_register_010
+chka 010 ffffffff 0000001a
+tag C1079_register_010
+apbwerr 010 932f65c2 0
+tag C1080_register_008
+apbwerr 008 5bc5dd9c 0
+tag C1081_register_0c8
+chka 0c8 ffffffff 00f608be
+tag C1082_register_0c8
+wait 4
+chka 0c0 fff7ffff 00100006
+chka 0cc fff7ffff 00000002
+tag C1083_register_018
+chka 018 ffffffff 00070710
+tag C1084_register_008
+chka 008 ffffffff 03050d00
+tag C1085_register_010
+apbwerr 010 0f86cef3 0
+tag C1086_register_014
+apbwerr 014 6e17b154 0
+tag C1087_register_0c8
+apbwerr 0c8 99249375 0
+tag C1088_register_014
+chka 014 ffffffff 6e170154
+tag C1089_register_014
+chka 014 ffffffff 6e170154
+tag C1090_register_008
+apbwerr 008 f1867a80 0
+tag C1091_register_010
+chka 010 ffffffff 000000f3
+tag C1092_register_014
+apbwerr 017 e6ee6fc8 1
+tag C1093_register_008
+chka 008 ffffffff 01060a00
+tag C1094_register_008
+apbw 0c0 74452a44
+tag C1095_register_014
+apbw 0c0 48ba31db
+tag C1096_register_010
+wait 4
+chka 0c0 fff7ffff 00008000
+chka 0cc fff7ffff 00000000
+tag C1097_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 0723d4a2 1
+pprot 0
+static 0 1
+tag C1098_register_018
+chka 018 ffffffff 00070710
+tag C1099_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 7df15324 1
+pprot 0
+static 0 1
+tag C1100_register_010
+chka 010 ffffffff 000000f3
+tag C1101_register_008
+apbwerr 008 1583c996 0
+tag C1102_register_010
+chka 010 ffffffff 000000f3
+tag C1103_register_018
+apbwerr 018 9c5cda72 0
+tag C1104_register_008
+apbwerr 008 0add8d84 0
+tag C1105_register_008
+apbwerr 008 0b9bc638 0
+tag C1106_register_0c4
+apbwerr 0c4 4ed1637e 0
+tag C1107_register_008
+chka 008 ffffffff 031b0600
+tag C1108_register_014
+wait 4
+chka 0c0 fff7ffff 00008000
+chka 0cc fff7ffff 00000000
+tag C1109_register_010
+wait 4
+chka 0c0 fff7ffff 00008000
+chka 0cc fff7ffff 00000000
+tag C1110_register_0c4
+apbwerr 0c4 9a5ed158 0
+tag C1111_register_010
+static 1 1
+pprot 2
+apbwerr 010 a26741a7 1
+pprot 0
+static 0 1
+tag C1112_register_0c8
+apbwerr 0c8 f4e4f844 0
+tag C1113_register_014
+wait 4
+chka 0c0 fff7ffff 00c0e800
+chka 0cc fff7ffff 0040c000
+tag C1114_register_0c8
+apbwerr 0c8 013a7a74 0
+tag C1115_register_0c8
+chka 0c8 ffffffff 003a7a74
+tag C1116_register_0c8
+apbw 0c0 25c608fe
+tag C1117_register_010
+wait 4
+chka 0c0 fff7ffff 0010e200
+chka 0cc fff7ffff 0010c000
+tag C1118_register_014
+apbwerr 014 23426759 0
+tag C1119_register_010
+wait 4
+chka 0c0 fff7ffff 0010e200
+chka 0cc fff7ffff 0010c000
+tag C1120_register_0c4
+apbwerr 0c4 62d5bceb 0
+tag C1121_register_0c8
+apbwerr 0c8 09e70660 0
+tag C1122_register_018
+apbwerr 018 ca41a523 0
+tag C1123_register_008
+apbw 0c0 4f90a6ce
+tag C1124_register_010
+apbw 0c0 4a2819ea
+tag C1125_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 a6d5cc3e 1
+pprot 0
+static 0 1
+tag C1126_register_018
+apbwerr 018 118d101a 0
+tag C1127_register_008
+wait 4
+chka 0c0 fff7ffff 00454000
+chka 0cc fff7ffff 00450000
+tag C1128_register_0c4
+chka 0c4 ffffffff 00d5bceb
+tag C1129_register_0c4
+chka 0c4 ffffffff 00d5bceb
+tag C1130_register_010
+chka 010 ffffffff 000000f3
+tag C1131_register_008
+apbwerr 008 3e4ec068 0
+tag C1132_register_014
+apbwerr 014 9b408c66 0
+tag C1133_register_014
+pstrbw e
+apbwerr 014 439d24ad 1
+pstrbw f
+tag C1134_register_014
+apbwerr 014 0c2a9d90 0
+tag C1135_register_008
+wait 4
+chka 0c0 fff7ffff 00454000
+chka 0cc fff7ffff 00450000
+tag C1136_register_018
+apbwerr 018 13b08589 0
+tag C1137_register_014
+chka 014 ffffffff 0c2a0190
+tag C1138_register_008
+apbwerr 008 dea93a02 0
+tag C1139_register_008
+apbwerr 008 31d657dc 0
+tag C1140_register_0c8
+pstrbw 9
+apbwerr 0c8 9f88ce7b 1
+pstrbw f
+tag C1141_register_0c8
+wait 4
+chka 0c0 fff7ffff 00454000
+chka 0cc fff7ffff 00450000
+tag C1142_register_008
+apbwerr 008 ba880bac 0
+tag C1143_register_008
+chka 008 ffffffff 02080b00
+tag C1144_register_018
+apbwerr 018 8839cdbf 0
+tag C1145_register_008
+apbwerr 008 100d805c 0
+tag C1146_register_008
+wait 4
+chka 0c0 fff7ffff 00454000
+chka 0cc fff7ffff 00450000
+tag C1147_register_0c4
+apbwerr 0c4 8a068a2c 0
+tag C1148_register_014
+apbwerr 014 0206899c 0
+tag C1149_register_0c4
+apbwerr 0c4 4249dc01 0
+tag C1150_register_0c4
+apbwerr 0c4 676e6446 0
+tag C1151_register_0c4
+chka 0c4 ffffffff 006e6446
+tag C1152_register_014
+apbwerr 014 c27faae7 0
+tag C1153_register_018
+chka 018 ffffffff 00090511
+tag C1154_register_0c4
+apbwerr 0c4 069006ef 0
+tag C1155_register_0c4
+apbwerr 0c4 51311cea 0
+tag C1156_register_010
+apbwerr 010 659b13c1 0
+tag C1157_register_008
+wait 4
+chka 0c0 fff7ffff 00454000
+chka 0cc fff7ffff 00010000
+tag C1158_register_0c4
+chka 0c4 ffffffff 00311cea
+tag C1159_register_008
+apbw 0c0 08cfadaa
+tag C1160_register_010
+chka 010 ffffffff 000000c1
+tag C1161_register_018
+chka 018 ffffffff 00090511
+tag C1162_register_008
+apbwerr 008 4de10240 0
+tag C1163_register_0c8
+apbwerr 0c8 4cb08bdf 0
+tag C1164_register_0c4
+apbwerr 0c4 91cf4a30 0
+tag C1165_register_014
+apbwerr 014 8557d988 0
+tag C1166_register_0c8
+chka 0c8 ffffffff 00b08bdf
+tag C1167_register_010
+apbwerr 010 7afcf100 0
+tag C1168_register_010
+apbwerr 010 d74f8421 0
+tag C1169_register_018
+wait 4
+chka 0c0 fff7ffff 0010c99f
+chka 0cc fff7ffff 00004810
+tag C1170_register_010
+wait 4
+chka 0c0 fff7ffff 0010c99f
+chka 0cc fff7ffff 00004810
+tag C1171_register_008
+apbw 0c0 6e1a30ca
+tag C1172_register_018
+apbwerr 019 f117d587 1
+tag C1173_register_0c4
+chka 0c4 ffffffff 00cf4a30
+tag C1174_register_008
+apbwerr 00a a9a17938 1
+tag C1175_register_010
+apbwerr 010 56808dd3 0
+tag C1176_register_0c4
+chka 0c4 ffffffff 00cf4a30
+tag C1177_register_0c8
+apbwerr 0c8 d1260da5 0
+tag C1178_register_0c4
+apbwerr 0c4 f39711fd 0
+tag C1179_register_018
+apbwerr 018 6771b6da 0
+tag C1180_register_014
+apbwerr 014 cd618f42 0
+tag C1181_register_0c4
+apbwerr 0c4 e6f94823 0
+tag C1182_register_0c4
+wait 4
+chka 0c0 fff7ffff 0006cd35
+chka 0cc fff7ffff 00004821
+tag C1183_register_0c8
+wait 4
+chka 0c0 fff7ffff 0006cd35
+chka 0cc fff7ffff 00004821
+tag C1184_register_014
+apbwerr 014 6b636419 0
+tag C1185_register_0c4
+chka 0c4 ffffffff 00f94823
+tag C1186_register_018
+pstrbw a
+apbwerr 018 a02d7882 1
+pstrbw f
+tag C1187_register_010
+chka 010 ffffffff 000000d3
+tag C1188_register_008
+wait 4
+chka 0c0 fff7ffff 0006cd35
+chka 0cc fff7ffff 00004821
+tag C1189_register_008
+apbwerr 008 96e3bb70 0
+tag C1190_register_0c4
+apbw 0c0 d81c39ed
+tag C1191_register_014
+apbwerr 014 2ac7de89 0
+tag C1192_register_018
+chka 018 ffffffff 00010610
+tag C1193_register_018
+apbw 0c0 7d4085b7
+tag C1194_register_0c8
+apbwerr 0c8 f5de29c7 0
+tag C1195_register_0c4
+apbwerr 0c4 496970f6 0
+tag C1196_register_014
+apbwerr 014 159f41a5 0
+tag C1197_register_014
+chka 014 ffffffff 159f01a5
+tag C1198_register_010
+apbwerr 010 bd76668a 0
+tag C1199_register_008
+apbwerr 008 5f398076 0
+tag C1200_register_018
+chka 018 ffffffff 00010610
+tag C1201_register_018
+wait 4
+chka 0c0 fff7ffff 00d26042
+chka 0cc fff7ffff 00406042
+tag C1202_register_018
+chka 018 ffffffff 00010610
+tag C1203_register_008
+chka 008 ffffffff 03190000
+tag C1204_register_008
+pstrbw 0
+apbwerr 008 08b5f7f8 1
+pstrbw f
+tag C1205_register_008
+apbwerr 008 44cc02d2 0
+tag C1206_register_014
+apbwerr 014 7a344a7a 0
+tag C1207_register_0c4
+apbw 0c0 565f49eb
+tag C1208_register_008
+chka 008 ffffffff 000c0200
+tag C1209_register_010
+wait 4
+chka 0c0 fff7ffff 00802000
+chka 0cc fff7ffff 00002000
+tag C1210_register_014
+apbw 0c0 eb9558a0
+tag C1211_register_0c8
+apbwerr 0c8 70c3083d 0
+tag C1212_register_0c4
+apbwerr 0c4 2730d940 0
+tag C1213_register_010
+apbwerr 010 651faaa8 0
+tag C1214_register_008
+apbwerr 008 01334050 0
+tag C1215_register_018
+chka 018 ffffffff 00010610
+tag C1216_register_0c4
+apbwerr 0c4 d6682354 0
+tag C1217_register_018
+apbwerr 018 eff69750 0
+tag C1218_register_014
+chka 014 ffffffff 7a34007a
+tag C1219_register_018
+apbwerr 018 0a63ef16 0
+tag C1220_register_0c4
+wait 4
+chka 0c0 fff7ffff 00012038
+chka 0cc fff7ffff 00002010
+tag C1221_register_018
+apbwerr 018 6d11e936 0
+tag C1222_register_014
+apbwerr 014 90948c4b 0
+tag C1223_register_008
+apbwerr 008 d508bae4 0
+tag C1224_register_0c8
+apbw 0c0 2978ee1a
+tag C1225_register_018
+apbwerr 018 8b1677e2 0
+tag C1226_register_0c4
+apbw 0c0 ba879ba9
+tag C1227_register_0c4
+chka 0c4 ffffffff 00682354
+tag C1228_register_018
+apbw 0c0 491b3e6d
+tag C1229_register_014
+pstrbw d
+apbwerr 014 74e90665 1
+pstrbw f
+tag C1230_register_018
+chka 018 ffffffff 00060700
+tag C1231_register_010
+apbwerr 010 8b71cce6 0
+tag C1232_register_0c8
+apbw 0c0 39bd3aa2
+tag C1233_register_014
+apbwerr 014 a84e2025 0
+tag C1234_register_008
+apbwerr 008 e06b1722 0
+tag C1235_register_018
+apbwerr 018 ff0d6409 0
+tag C1236_register_0c4
+apbwerr 0c4 04059075 0
+tag C1237_register_010
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1238_register_010
+apbwerr 010 62658d23 0
+tag C1239_register_008
+apbwerr 008 18459f6c 0
+tag C1240_register_018
+chka 018 ffffffff 000d0401
+tag C1241_register_018
+apbw 0c0 0ed26b73
+tag C1242_register_014
+apbwerr 014 78eba5e9 0
+tag C1243_register_0c8
+chka 0c8 ffffffff 00c3083d
+tag C1244_register_0c4
+apbwerr 0c4 56bfff0e 0
+tag C1245_register_014
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1246_register_0c8
+apbwerr 0c8 15265ec8 0
+tag C1247_register_010
+wait 4
+chka 0c0 fff7ffff 002456c0
+chka 0cc fff7ffff 00245600
+tag C1248_register_0c4
+apbwerr 0c4 6d692884 0
+tag C1249_register_018
+apbw 0c0 ba62a63f
+tag C1250_register_0c8
+apbwerr 0c8 443b9e12 0
+tag C1251_register_010
+apbwerr 010 0d8732e8 0
+tag C1252_register_014
+apbwerr 016 f79f8f1f 1
+tag C1253_register_008
+chka 008 ffffffff 00050f00
+tag C1254_register_014
+chka 014 ffffffff 78eb01e9
+tag C1255_register_010
+apbwerr 010 b826a9a4 0
+tag C1256_register_0c8
+apbwerr 0c8 344f67df 0
+tag C1257_register_018
+apbwerr 01a 3baf699a 1
+tag C1258_register_0c4
+chka 0c4 ffffffff 00692884
+tag C1259_register_0c8
+apbwerr 0c8 340c23b1 0
+tag C1260_register_014
+apbwerr 014 bfcefa58 0
+tag C1261_register_010
+chka 010 ffffffff 000000a4
+tag C1262_register_018
+apbwerr 018 c7b39983 0
+tag C1263_register_008
+chka 008 ffffffff 00050f00
+tag C1264_register_014
+apbwerr 014 36a65d9b 0
+tag C1265_register_018
+apbwerr 018 96d8b096 0
+tag C1266_register_014
+apbwerr 014 dbf8c179 0
+tag C1267_register_014
+pstrbw 5
+apbwerr 014 e67c861f 1
+pstrbw f
+tag C1268_register_008
+chka 008 ffffffff 00050f00
+tag C1269_register_010
+pstrbw b
+apbwerr 010 8e605210 1
+pstrbw f
+tag C1270_register_018
+apbwerr 019 1740ea9f 1
+tag C1271_register_008
+apbwerr 008 47509896 0
+tag C1272_register_010
+apbw 0c0 66fa572e
+tag C1273_register_0c8
+chka 0c8 ffffffff 000c23b1
+tag C1274_register_0c8
+static 1 1
+pprot 2
+apbwerr 0c8 eb9c15ef 1
+pprot 0
+static 0 1
+tag C1275_register_0c8
+apbwerr 0c8 626169ab 0
+tag C1276_register_008
+apbw 0c0 769eb19c
+tag C1277_register_010
+apbwerr 010 bbee3b12 0
+tag C1278_register_014
+apbwerr 014 9a89196f 0
+tag C1279_register_008
+chka 008 ffffffff 03100800
+tag C1280_register_0c8
+apbwerr 0c8 5852340e 0
+tag C1281_register_0c8
+wait 4
+chka 0c0 fff7ffff 00735c47
+chka 0cc fff7ffff 00610804
+tag C1282_register_008
+chka 008 ffffffff 03100800
+tag C1283_register_014
+chka 014 ffffffff 9a89016f
+tag C1284_register_0c4
+apbwerr 0c4 e2246d2e 0
+tag C1285_register_0c8
+apbw 0c0 b1c01af4
+tag C1286_register_0c8
+apbwerr 0c8 d020a21c 0
+tag C1287_register_0c8
+apbwerr 0c8 afbc92e0 0
+tag C1288_register_0c8
+chka 0c8 ffffffff 00bc92e0
+tag C1289_register_018
+apbw 0c0 db933aed
+tag C1290_register_0c4
+static 1 1
+pprot 2
+apbwerr 0c4 047b57e5 1
+pprot 0
+static 0 1
+tag C1291_register_008
+pstrbw 8
+apbwerr 008 c66ab30c 1
+pstrbw f
+tag C1292_register_0c4
+apbwerr 0c4 f8e23c35 0
+tag C1293_register_014
+apbwerr 014 bc003cde 0
+tag C1294_register_008
+apbwerr 008 f0a7157a 0
+tag C1295_register_014
+chka 014 ffffffff bc0000de
+tag C1296_register_018
+wait 4
+chka 0c0 fff7ffff 0024c412
+chka 0cc fff7ffff 00200410
+tag C1297_register_0c4
+chka 0c4 ffffffff 00e23c35
+tag C1298_register_0c4
+wait 4
+chka 0c0 fff7ffff 0024c412
+chka 0cc fff7ffff 00200410
+tag C1299_register_014
+apbw 0c0 08f081ef
+tag C1300_register_018
+chka 018 ffffffff 00080010
+tag C1301_register_018
+pstrbw 2
+apbwerr 018 52f14880 1
+pstrbw f
+tag C1302_register_018
+apbwerr 018 fca90219 0
+tag C1303_register_0c4
+wait 4
+chka 0c0 fff7ffff 00044410
+chka 0cc fff7ffff 00000410
+tag C1304_register_010
+chka 010 ffffffff 00000012
+tag C1305_register_008
+chka 008 ffffffff 00070500
+tag C1306_register_0c4
+apbwerr 0c4 644ebd97 0
+tag C1307_register_018
+apbw 0c0 cdc47a43
+tag C1308_register_0c8
+apbw 0c0 28dab399
+tag C1309_register_0c8
+pstrbw 4
+apbwerr 0c8 63623ab5 1
+pstrbw f
+tag C1310_register_008
+apbwerr 008 02420a56 0
+tag C1311_register_008
+wait 4
+chka 0c0 fff7ffff 00000400
+chka 0cc fff7ffff 00000400
+tag C1312_register_008
+chka 008 ffffffff 02020a00
+tag C1313_register_018
+apbwerr 018 3cd6a48b 0
+tag C1314_register_008
+apbwerr 008 1bb8668a 0
+tag C1315_register_008
+apbw 0c0 943ba0fe
+tag C1316_register_0c8
+apbwerr 0c8 40938da5 0
+tag C1317_register_018
+apbwerr 018 58c85e0c 0
+tag C1318_register_008
+apbwerr 008 cc412b50 0
+tag C1319_register_018
+static 1 1
+pprot 2
+apbwerr 018 9d389161 1
+pprot 0
+static 0 1
+tag C1320_register_0c4
+wait 4
+chka 0c0 fff7ffff 00030d05
+chka 0cc fff7ffff 00020d05
+tag C1321_register_0c4
+chka 0c4 ffffffff 004ebd97
+tag C1322_register_010
+apbwerr 010 9ad0c809 0
+tag C1323_register_018
+wait 4
+chka 0c0 fff7ffff 00030d05
+chka 0cc fff7ffff 00020d05
+tag C1324_register_0c4
+chka 0c4 ffffffff 004ebd97
+tag C1325_register_0c4
+wait 4
+chka 0c0 fff7ffff 00030d05
+chka 0cc fff7ffff 00020d05
+tag C1326_register_0c8
+wait 4
+chka 0c0 fff7ffff 00030d05
+chka 0cc fff7ffff 00020d05
+tag C1327_register_008
+wait 4
+chka 0c0 fff7ffff 00030d05
+chka 0cc fff7ffff 00020d05
+tag C1328_register_008
+chka 008 ffffffff 00010b00
+tag C1329_register_0c8
+apbwerr 0c8 47fac1ea 0
+tag C1330_register_0c4
+apbwerr 0c4 eebb1464 0
+tag C1331_register_0c4
+apbwerr 0c6 c8da380c 1
+tag C1332_register_018
+apbwerr 018 cff9bc02 0
+tag C1333_register_0c8
+apbwerr 0c8 a4233b0b 0
+tag C1334_register_0c8
+apbw 0c0 827c2491
+tag C1335_register_0c4
+wait 4
+chka 0c0 fff7ffff 00035b4e
+chka 0cc fff7ffff 00031044
+tag C1336_register_008
+apbwerr 008 b59b21ee 0
+tag C1337_register_018
+apbwerr 018 6e50a982 0
+tag C1338_register_0c8
+apbwerr 0c8 1d249fb5 0
+tag C1339_register_014
+apbwerr 014 d26ca801 0
+tag C1340_register_010
+apbwerr 010 9ed7cb37 0
+tag C1341_register_010
+chka 010 ffffffff 00000037
+tag C1342_register_0c4
+apbwerr 0c4 b53f6560 0
+tag C1343_register_018
+apbwerr 018 20930b91 0
+tag C1344_register_018
+chka 018 ffffffff 00030311
+tag C1345_register_0c4
+apbwerr 0c4 40156a8d 0
+tag C1346_register_008
+chka 008 ffffffff 011b0100
+tag C1347_register_0c4
+apbwerr 0c4 fa1cffe4 0
+tag C1348_register_010
+apbwerr 010 bc54fee9 0
+tag C1349_register_010
+apbwerr 010 41a4f76e 0
+tag C1350_register_008
+static 1 1
+pprot 2
+apbwerr 008 c5b18ddc 1
+pprot 0
+static 0 1
+tag C1351_register_0c4
+apbwerr 0c4 c3c2f073 0
+tag C1352_register_018
+apbwerr 018 ccad3a3c 0
+tag C1353_register_014
+apbwerr 014 1bc332e4 0
+tag C1354_register_018
+apbwerr 018 1d5ecc83 0
+tag C1355_register_0c8
+apbwerr 0c8 849cc16f 0
+tag C1356_register_0c8
+apbwerr 0c9 3767d29f 1
+tag C1357_register_010
+apbwerr 010 d65fb723 0
+tag C1358_register_0c8
+apbwerr 0c8 bf377a35 0
+tag C1359_register_014
+chka 014 ffffffff 1bc300e4
+tag C1360_register_008
+apbwerr 008 ec5bef76 0
+tag C1361_register_018
+pstrbw 8
+apbwerr 018 9890e999 1
+pstrbw f
+tag C1362_register_008
+apbwerr 008 e8ca1de6 0
+tag C1363_register_010
+chka 010 ffffffff 00000023
+tag C1364_register_0c8
+pstrbw 6
+apbwerr 0c8 12b45910 1
+pstrbw f
+tag C1365_register_0c8
+apbwerr 0c8 fc64e15e 0
+tag C1366_register_014
+apbw 0c0 c429bad3
+tag C1367_register_010
+apbwerr 010 012ab29d 0
+tag C1368_register_018
+apbwerr 018 546c720e 0
+tag C1369_register_0c8
+apbw 0c0 57d2a1dc
+tag C1370_register_0c4
+apbw 0c0 41e07c89
+tag C1371_register_018
+apbw 0c0 469eb22a
+tag C1372_register_014
+chka 014 ffffffff 1bc300e4
+tag C1373_register_018
+apbwerr 018 78d5d7c0 0
+tag C1374_register_014
+apbw 0c0 b78dcc59
+tag C1375_register_008
+apbwerr 008 87f7269c 0
+tag C1376_register_008
+apbwerr 008 c112cb5a 0
+tag C1377_register_010
+apbw 0c0 89144f86
+tag C1378_register_018
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1379_register_018
+chka 018 ffffffff 00050700
+tag C1380_register_018
+apbwerr 018 9647b81f 0
+tag C1381_register_010
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1382_register_0c8
+pstrbw 1
+apbwerr 0c8 7e66941e 1
+pstrbw f
+tag C1383_register_018
+pstrbw e
+apbwerr 018 a57ec823 1
+pstrbw f
+tag C1384_register_010
+pstrbw 7
+apbwerr 010 a8d5bcf8 1
+pstrbw f
+tag C1385_register_010
+chka 010 ffffffff 0000009d
+tag C1386_register_0c4
+apbw 0c0 dc4d8bb3
+tag C1387_register_014
+apbwerr 014 238a1c66 0
+tag C1388_register_014
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1389_register_014
+chka 014 ffffffff 238a0066
+tag C1390_register_014
+chka 014 ffffffff 238a0066
+tag C1391_register_014
+apbwerr 014 809f46bd 0
+tag C1392_register_0c4
+apbwerr 0c4 4c8cfdf8 0
+tag C1393_register_014
+apbwerr 014 435c5868 0
+tag C1394_register_014
+static 1 1
+pprot 2
+apbwerr 014 42472479 1
+pprot 0
+static 0 1
+tag C1395_register_018
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1396_register_0c8
+wait 4
+chka 0c0 fff7ffff 00000000
+chka 0cc fff7ffff 00000000
+tag C1397_register_0c8
+apbwerr 0c8 e2d57a76 0
+tag C1398_register_018
+apbwerr 018 9534e4ce 0
+tag C1399_register_010
+static 1 1
+pprot 2
+apbwerr 010 51251e1b 1
+pprot 0
+static 0 1
+tag C1400_register_008
+chka 008 ffffffff 01120b00
+tag C1401_register_008
+apbwerr 008 1bdaf75c 0
+tag C1402_register_0c4
+chka 0c4 ffffffff 008cfdf8
+tag C1403_register_010
+pstrbw 3
+apbwerr 010 5829abea 1
+pstrbw f
+tag C1404_register_0c4
+apbwerr 0c4 6f3ec545 0
+tag C1405_register_0c8
+apbwerr 0c8 156b7e23 0
+tag C1406_register_008
+apbwerr 008 a716db4a 0
+tag C1407_register_018
+apbwerr 018 e47ea420 0
+tag C1408_register_0c8
+apbwerr 0c8 ab935d03 0
+tag C1409_register_0c4
+wait 4
+chka 0c0 fff7ffff 00b31f21
+chka 0cc fff7ffff 00320501
+tag C1410_register_018
+apbwerr 018 2a3a97bf 0
+tag C1411_register_008
+apbwerr 008 63efe9f2 0
+tag C1412_register_0c4
+chka 0c4 ffffffff 003ec545
+tag C1413_register_008
+apbwerr 008 6fa7b3ea 0
+tag C1414_register_008
+static 1 1
+pprot 2
+apbwerr 008 55680348 1
+pprot 0
+static 0 1
+tag C1415_register_018
+chka 018 ffffffff 000a0711
+tag C1416_register_0c4
+apbwerr 0c4 82e8720b 0
+tag C1417_register_0c8
+apbwerr 0c8 cbd13f5f 0
+tag C1418_register_0c8
+apbwerr 0c8 a780cebd 0
+tag C1419_register_010
+apbw 0c0 3c465131
+tag C1420_register_0c4
+apbwerr 0c6 fca869a7 1
+tag C1421_register_008
+wait 4
+chka 0c0 fff7ffff 00b1aecc
+chka 0cc fff7ffff 00a02208
+tag C1422_register_0c8
+apbwerr 0c8 4172179e 0
+tag C1423_register_008
+apbwerr 008 4293f932 0
+tag C1424_register_008
+apbwerr 008 40ac8124 0
+tag C1425_register_018
+chka 018 ffffffff 000a0711
+tag C1426_register_008
+apbwerr 008 0dcdb280 0
+tag C1427_register_018
+apbwerr 018 4121ba4f 0
+tag C1428_register_0c4
+apbwerr 0c4 0aca0267 0
+tag C1429_register_0c8
+apbwerr 0c8 028b0a4e 0
+tag C1430_register_0c4
+chka 0c4 ffffffff 00ca0267
+tag C1431_register_0c8
+apbwerr 0c8 18c8726b 0
+tag C1432_register_014
+apbwerr 014 b262889c 0
+tag C1433_register_010
+apbwerr 010 c7ca1fbf 0
+tag C1434_register_0c8
+chka 0c8 ffffffff 00c8726b
+tag C1435_register_018
+chka 018 ffffffff 00010201
+tag C1436_register_008
+apbwerr 008 67f8f8fe 0
+tag C1437_register_0c8
+apbwerr 0c8 011523bd 0
+tag C1438_register_0c4
+apbwerr 0c4 9debeaec 0
+tag C1439_register_010
+apbwerr 010 ead97a3a 0
+tag C1440_register_018
+chka 018 ffffffff 00010201
+tag C1441_register_010
+apbwerr 010 9c89c508 0
+tag C1442_register_018
+chka 018 ffffffff 00010201
+tag C1443_register_0c8
+chka 0c8 ffffffff 001523bd
+tag C1444_register_0c4
+chka 0c4 ffffffff 00ebeaec
+tag C1445_register_018
+apbwerr 018 4adeb712 0
+tag C1446_register_0c4
+apbwerr 0c4 f8de865a 0
+tag C1447_register_0c8
+apbwerr 0c8 a1e84b66 0
+tag C1448_register_014
+apbwerr 014 b98ebebb 0
+tag C1449_register_014
+chka 014 ffffffff b98e00bb
+tag C1450_register_010
+chka 010 ffffffff 00000008
+tag C1451_register_008
+apbwerr 008 2b31957e 0
+tag C1452_register_0c8
+apbwerr 0c8 29ad75ce 0
+tag C1453_register_0c8
+chka 0c8 ffffffff 00ad75ce
+tag C1454_register_010
+apbwerr 010 41ec84a9 0
+tag C1455_register_010
+chka 010 ffffffff 000000a9
+tag C1456_register_008
+apbw 0c0 dd2bf410
+tag C1457_register_010
+apbw 0c0 f06a727a
+tag C1458_register_018
+apbwerr 018 d9e3f8a9 0
+tag C1459_register_014
+apbwerr 014 dba0b43b 0
+tag C1460_register_014
+chka 014 ffffffff dba0003b
+tag C1461_register_014
+wait 4
+chka 0c0 fff7ffff 00940985
+chka 0cc fff7ffff 00940000
+tag C1462_register_018
+chka 018 ffffffff 00030001
+tag C1463_register_0c4
+apbwerr 0c4 63c673ce 0
+tag C1464_register_008
+apbwerr 008 134a26a4 0
+tag C1465_register_018
+apbwerr 018 dd0c999c 0
+tag C1466_register_014
+apbwerr 014 564c438d 0
+tag C1467_register_008
+wait 4
+chka 0c0 fff7ffff 00940985
+chka 0cc fff7ffff 00840184
+tag C1468_register_0c4
+chka 0c4 ffffffff 00c673ce
+tag C1469_register_018
+apbwerr 018 5ddb6c6c 0
+tag C1470_register_0c4
+apbw 0c0 c299325e
+tag C1471_register_010
+apbw 0c0 dcaa5fcc
+tag C1472_register_018
+apbwerr 018 189b8fdf 0
+tag C1473_register_008
+apbwerr 00b 293c3254 1
+tag C1474_register_014
+pstrbw 6
+apbwerr 014 9184ee95 1
+pstrbw f
+tag C1475_register_0c8
+apbwerr 0c8 d6f7b197 0
+tag C1476_register_018
+apbwerr 018 9ba81a06 0
+tag C1477_register_010
+apbwerr 010 3aac4314 0
+tag C1478_register_0c8
+chka 0c8 ffffffff 00f7b197
+tag C1479_register_0c8
+apbwerr 0c8 9e8e5ab5 0
+tag C1480_register_008
+chka 008 ffffffff 030a0600
+tag C1481_register_0c4
+apbwerr 0c4 c51344fc 0
+tag C1482_register_010
+apbwerr 010 f153100c 0
+tag C1483_register_018
+chka 018 ffffffff 00080200
+tag C1484_register_008
+chka 008 ffffffff 030a0600
+tag C1485_register_010
+apbw 0c0 1e978f97
+tag C1486_register_014
+static 1 1
+pprot 2
+apbwerr 014 8e975bd2 1
+pprot 0
+static 0 1
+tag C1487_register_008
+apbwerr 008 49141652 0
+tag C1488_register_010
+apbwerr 010 4fd2a6fa 0
+tag C1489_register_0c8
+chka 0c8 ffffffff 008e5ab5
+tag C1490_register_008
+apbw 0c0 96e4b35e
+tag C1491_register_018
+apbwerr 018 cf73bd51 0
+tag C1492_register_010
+apbwerr 010 317e8e9b 0
+tag C1493_register_010
+chka 010 ffffffff 0000009b
+tag C1494_register_018
+chka 018 ffffffff 00030511
+tag C1495_register_010
+chka 010 ffffffff 0000009b
+tag C1496_register_018
+apbwerr 018 12a04a96 0
+tag C1497_register_0c8
+apbwerr 0c8 e6647066 0
+tag C1498_register_010
+chka 010 ffffffff 0000009b
+tag C1499_register_010
+chka 010 ffffffff 0000009b
+rstb 6
+static 0 1
+end

@@ -34,3 +34,21 @@ Each bug was injected alone into a copy of the RTL (`work/mut/`, deleted afterwa
 | L01 length limit never raised | REQ-FUNC-009 | CAUGHT | scoreboard (16 fails, first in LIMIT_sha256_context_freed) |
 
 Caught: 25 of 28.
+
+## Campaign on the RTL of 2026-12-29 (v0.7)
+
+68 planted bugs, each alone in a private copy of the RTL, run in the regression suite named below with all checks of the regression. The table above is of 2026-11-10 and is kept as history; M08 and F07, not caught then, are caught now.
+
+| Result | Number | Bugs |
+|---|---|---|
+| CAUGHT | 65 | all that are not named below |
+| SURVIVED | 3 | F03, K06, M11 |
+| Not run or not decided | 0 | |
+
+| Survivor | Why no check fires | Status |
+|---|---|---|
+| F03 gate not used when the read address is accepted | The gate is tested a second time in every read beat (`w_r_late`), so the read still gets SLVERR and zero and no word leaves the FIFO. Only the cycle of the error event moves, which the specification does not fix. Without the second test, or without both, `fault_gate64` and `review_dma64` fail | Redundant logic; an engineer has to accept it as equivalent |
+| K06 no random bits in chi | The statistic looks at one register at a time and the refresh word already masks each register (max abs t = 1.99, limit 4.5) | Limit of the method: the need for these bits is not shown by any test |
+| M11 abort or clear does not lower the input request in its own cycle | The request falls one cycle later because the context is free, inside the 2 cycles of OP-006 | An engineer has to accept it as equivalent |
+
+**Weak test found by F03.** With both gate tests removed (F03e), `fault_dup64` and `fsafe_par64` still passed: their gate tests read an empty output FIFO, which returns SLVERR and zero without any gate, or the lock was set as well. Only one test (PB-04 in `review_dma64`) saw the bug. The new suite `fault_gate64` (TEST-054) reads a digest that waits in the FIFO. The RTL passes it; no RTL change was needed.

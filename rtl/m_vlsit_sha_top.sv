@@ -206,7 +206,7 @@ module m_vlsit_sha_top #(
   localparam logic [31:0] LPARA_CAP_S512 = (LPARA_EN_512 != 32'd0) ? PARA_S512_UNR : 32'd0,
   localparam logic [31:0] LPARA_CAP_KEC = (LPARA_EN_KEC != 32'd0) ? PARA_KEC_UNR : 32'd0,
   localparam logic [31:0] LPARA_CAP_FON = ((LPARA_FDUP | LPARA_FPAR) != 32'd0) ? LPARA_FON : 32'd0,
-  localparam logic [31:0] LPARA_SQW = 32'd1441 + 8 * PARA_CTX_N + 5 * LPARA_CTX_W + 2 * LPARA_STW,
+  localparam logic [31:0] LPARA_SQW = 32'd1442 + 8 * PARA_CTX_N + 5 * LPARA_CTX_W + 2 * LPARA_STW,
   localparam logic [31:0] LPARA_OPW = 32'd3 + 4 * LPARA_CTX_W + PARA_AXI_DW,
   localparam logic [31:0] LPARA_AXW = 32'd16 + 2 * LPARA_CTX_W + 2 * PARA_AXI_IDW + 2 * PARA_AXI_DW
 ) (
@@ -328,6 +328,7 @@ module m_vlsit_sha_top #(
   logic        w_dma_act;
   logic [8:0]  w_dma_dvld;
   logic        w_dma_pad_ok;
+  logic        w_dma_pad_end;
   logic [LPARA_CTX_W-1:0] w_dma_pad_ctx;
   logic [4:0]  w_err_ctx;
   logic [3:0]  w_err_kind;
@@ -379,6 +380,7 @@ module m_vlsit_sha_top #(
   logic [PARA_CTX_N-1:0]   w_ctx_abs;
   logic [PARA_CTX_N-1:0]   w_clr_ctx;
   logic                    w_dma_clr;
+  logic                    w_dma_cclr;
   logic [LPARA_CTX_W-1:0]  w_len_ctx;
   logic [5:0]              w_opt_bad;
   logic                    w_reg_wr_en;
@@ -393,7 +395,6 @@ module m_vlsit_sha_top #(
   logic                    w_perm_ev;
   logic [LPARA_CTX_W-1:0]  w_perm_ctx;
   logic [LPARA_CTX_W-1:0]  w_lvl_ctx;
-  logic                    w_in_push_sel;
   logic                    w_in_abs_sel;
 
   // Interconnect declarations: context memory and cores
@@ -746,6 +747,7 @@ module m_vlsit_sha_top #(
     .i_out_pop_data (w_out_pop_data),
     .i_out_empty    (w_out_empty),
     .i_pad_ok       (w_dma_pad_ok),
+    .i_pad_end      (w_dma_pad_end),
     .i_pad_ctx      (w_dma_pad_ctx),
     .i_lock         (w_lock),
     .i_gate         (w_gate),
@@ -838,6 +840,7 @@ module m_vlsit_sha_top #(
       .i_out_pop_data (w_out_pop_data),
       .i_out_empty    (w_out_empty),
       .i_pad_ok       (w_dma_pad_ok),
+      .i_pad_end      (w_dma_pad_end),
       .i_pad_ctx      (w_dma_pad_ctx),
       .i_lock         (w_lock),
       .i_gate         (w_gate),
@@ -1036,6 +1039,7 @@ module m_vlsit_sha_top #(
     .i_out_full    (w_out_full),
     .o_clr_ctx     (w_clr_ctx),
     .o_dma_clr     (w_dma_clr),
+    .o_dma_cclr    (w_dma_cclr),
     .o_push_flag   (w_push_flag),
     .o_ctx_alg     (w_ctx_alg),
     .i_done_ev     (w_done_ev),
@@ -1111,6 +1115,7 @@ module m_vlsit_sha_top #(
     logic [LPARA_CTX_W-1:0]        w_b_in_pop_ctx;
     logic [PARA_CTX_N-1:0]         w_b_clr_ctx;
     logic                          w_b_dma_clr;
+    logic                          w_b_dma_cclr;
     logic [PARA_CTX_N-1:0]         w_b_push_flag;
     logic [PARA_CTX_N-1:0][3:0]    w_b_ctx_alg;
     logic                          w_b_wra_en;
@@ -1186,6 +1191,7 @@ module m_vlsit_sha_top #(
       .i_out_full    (w_out_full),
       .o_clr_ctx     (w_b_clr_ctx),
       .o_dma_clr     (w_b_dma_clr),
+      .o_dma_cclr    (w_b_dma_cclr),
       .o_push_flag   (w_b_push_flag),
       .o_ctx_alg     (w_b_ctx_alg),
       .i_done_ev     (w_done_ev),
@@ -1252,6 +1258,7 @@ module m_vlsit_sha_top #(
       .i_in_pop_ctx  (w_in_pop_ctx),
       .i_clr_ctx     (w_clr_ctx),
       .i_dma_clr     (w_dma_clr),
+      .i_dma_cclr    (w_dma_cclr),
       .i_push_flag   (w_push_flag),
       .i_ctx_alg     (w_ctx_alg),
       .i_wra_en      (w_wra_en),
@@ -1304,6 +1311,7 @@ module m_vlsit_sha_top #(
       .i_in_pop_ctx  (w_b_in_pop_ctx),
       .i_clr_ctx     (w_b_clr_ctx),
       .i_dma_clr     (w_b_dma_clr),
+      .i_dma_cclr    (w_b_dma_cclr),
       .i_push_flag   (w_b_push_flag),
       .i_ctx_alg     (w_b_ctx_alg),
       .i_wra_en      (w_b_wra_en),
@@ -1825,9 +1833,12 @@ module m_vlsit_sha_top #(
       .i_burst       (w_dmac_burst),
       .i_tmo         (w_dmac_tmo),
       .i_clr         (w_dma_clr),
+      .i_cclr        (w_dma_cclr),
       .i_in_abs      (w_in_abs_sel),
       .i_in_lvl      (w_in_lvl),
-      .i_in_push_ev  (w_in_push_sel),
+      .i_ctx_abs     (w_ctx_abs),
+      .i_in_push_en  (w_in_push_en),
+      .i_in_push_ctx (w_in_push_ctx),
       .i_out_act     (w_out_act),
       .i_out_lvl     (w_out_lvl),
       .i_ctx         (w_lvl_ctx),
@@ -1841,26 +1852,29 @@ module m_vlsit_sha_top #(
       .o_act         (w_dma_act),
       .o_dvld        (w_dma_dvld),
       .o_pad_ok      (w_dma_pad_ok),
+      .o_pad_end     (w_dma_pad_end),
       .o_pad_ctx     (w_dma_pad_ctx),
       .o_ev_tmo      (w_ev_tmo),
       .o_ev_cfg      (w_ev_cfg_dma)
     );
   end else begin : gen_no_dma
-    logic w_unused_beat;
+    logic [2:0] w_unused_dma;
 
-    // Absent option: DMA requests and status tied low without DMA; the beat event has no load.
-    assign w_unused_beat = w_out_beat;
+    // Absent option: DMA requests and status tied low without DMA; the beat event and the
+    // DMA clears have no load.
+    assign w_unused_dma  = {w_out_beat, w_dma_clr, w_dma_cclr};
     assign o_dma_in_req  = 1'b0;
     assign o_dma_out_req = 1'b0;
     assign w_dma_act     = 1'b0;
     assign w_dma_dvld    = 9'd0;
     assign w_dma_pad_ok  = 1'b0;
+    assign w_dma_pad_end = 1'b0;
     assign w_dma_pad_ctx = '0;
     assign w_ev_tmo      = 1'b0;
     assign w_ev_cfg_dma  = 1'b0;
   end
 
-  // Selected-context glue: level select, word events of the selected context, the configuration
+  // Selected-context glue: level select, acceptance of the selected context, the configuration
   // event OR and the entropy request of a build without the entropy input (always 0).
   m_vlsit_sha_sel #(
     .PARA_CTX_N (PARA_CTX_N),
@@ -1870,10 +1884,7 @@ module m_vlsit_sha_top #(
     .o_opt_bad      (w_opt_bad),
     .i_ctxsel       (w_ctrl_ctxsel),
     .o_lvl_ctx      (w_lvl_ctx),
-    .i_in_push_en   (w_in_push_en),
-    .i_in_push_ctx  (w_in_push_ctx),
     .i_ctx_abs      (w_ctx_abs),
-    .o_in_push_sel  (w_in_push_sel),
     .o_in_abs_sel   (w_in_abs_sel),
     .i_ev_cfg       (w_ev_cfg),
     .i_ev_cfg_dma   (w_ev_cfg_dma),

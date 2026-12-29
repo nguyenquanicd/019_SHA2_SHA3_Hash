@@ -81,8 +81,14 @@ pprot 2
 apbwerr 010 00000005 0
 pprot 0
 static 0 0
-pstrbw 3
+pstrbw e
 apbwerr 010 00000006 0
+tag APB_partial_write_other_lanes
+chka 010 000000ff 00000005
+pstrbw 1
+apbwerr 010 00000006 0
+tag APB_partial_write_own_lane
+chka 010 000000ff 00000006
 pstrbw f
 apbwerr 009 00000001 0
 static 0 1

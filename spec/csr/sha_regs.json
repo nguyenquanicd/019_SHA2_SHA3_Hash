@@ -390,7 +390,7 @@
      "bits": "[11:8]",
      "type": "ro",
      "reset": "0x0",
-     "description": "Context state. State of the selected context.\n\nUsage: Read it after an error to see where the message stopped.\n\nValues:\n0x0 free (reset value);\n0x1 absorbing message words;\n0x2 padding and last blocks;\n0x3 digest ready;\n0x4 squeezing output (SHAKE);\n0xF locked by a fault.\n\nUnit: none\n\nLimits: none"
+     "description": "Context state. State of the selected context.\n\nUsage: Read it after an error to see where the message stopped.\n\nValues:\n0x0 free (reset value);\n0x1 absorbing message words;\n0x2 padding and last blocks;\n0x3 digest ready;\n0x4 squeezing output (SHAKE);\n0xF fault: a block of this context failed the duplicate or recompute compare (the lock of the IP is reported by the field locked).\n\nUnit: none\n\nLimits: none"
     }
    ]
   },

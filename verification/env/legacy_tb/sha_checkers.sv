@@ -110,10 +110,28 @@ module sha_checkers #(
   input  wire                     i_mk_start,
   input  wire                     i_seeded,
   input  wire                     i_ev_ent,
-  input  wire                     i_ent_req
+  input  wire                     i_ent_req,
+  input  wire                     i_mk_use,        // the round of this cycle takes random bits
+  input  wire                     i_mk_use_seeded,
+  // DMA reference (6.3, DEC-057): configuration, selected context and the word events of every context
+  input  wire                     i_dma_en,
+  input  wire  [8:0]              i_dma_burst,
+  input  wire  [15:0]             i_dma_tmo,
+  input  wire  [4:0]              i_dma_sel,
+  input  wire  [15:0]             i_dma_in_lvl,
+  input  wire  [15:0]             i_dma_out_lvl,
+  input  wire                     i_dma_out_act,
+  input  wire  [31:0]             i_dma_depth,
+  input  wire                     i_dma_push,
+  input  wire  [3:0]              i_dma_push_ctx,
+  input  wire                     i_dma_pop,
+  input  wire                     i_dma_beat,
+  input  wire  [3:0]              i_dma_pop_ctx,
+  input  wire                     i_dma_wipe,
+  input  wire                     i_dma_kill       // abort or clear of the selected context is taken
 );
 
-  localparam integer NA = 112;
+  localparam integer NA = 120;
   localparam integer WB = DW / 8;
   localparam integer LWB = $clog2(WB);
 
@@ -251,6 +269,12 @@ module sha_checkers #(
     reg_a(104, 10, "MASK-04 a masked block starts only when the random bit source is seeded (ERR-006)");
     reg_a(105, 10, "MASK-05 the entropy-starved event is raised only while the source is not seeded (6.4)");
     reg_a(106, 7, "RST-03 o_ent_req is 0 during reset (spec 7.3)");
+    reg_a(110, 5, "DMA-01 the input request rises within 3 cycles while its condition holds (6.3, DEC-057)");
+    reg_a(111, 5, "DMA-02 the output request rises within 3 cycles while a whole burst is waiting (6.3, DEC-057)");
+    reg_a(112, 5, "DMA-03 the output request rises within 8 cycles after the burst timer when words are left (6.3)");
+    reg_a(113, 5, "DMA-04 an input request rises only with room for the burst and no open burst of another context (DEC-057)");
+    reg_a(114, 5, "DMA-05 an output request rises only with words that are not promised and no open burst of another context (DEC-057)");
+    reg_a(115, 10, "MASK-06 every round of a masked block uses random bits of a seeded source (DEC-056)");
     reg_a(95, 9, "FLT-01 a write burst accepted while the IP is locked gets SLVERR (DEC-034, ERR-005)");
     reg_a(96, 9, "FLT-02 a read burst accepted while locked or gated gets SLVERR and data 0 (DEC-034, REQ-SEC-002)");
     reg_a(97, 9, "FLT-03 the responses of sha_sec.resp are active one cycle after the fault event (OP-011)");
@@ -348,7 +372,8 @@ module sha_checkers #(
   logic              w_data_done;         // last write beat accepted, response not yet given
   logic              r_open;
   logic              wstrb_bad;           // a beat of the open burst had a partial strobe
-  logic              abs_l;               // the context of the open write burst was absorbing
+  logic              abs_l;               // the context of the open write burst is absorbing at this beat (ERR-001)
+  logic              abs_miss;            // a beat of the burst came while the context took no words
   integer            w_resp_wait, r_wait;
   logic              wr_legal_hdr, rd_legal_hdr;
   logic              r_known;
@@ -387,7 +412,7 @@ module sha_checkers #(
         awlen_l = i_awlen; awid_l = i_awid; awaddr_l = i_awaddr; awsize_l = i_awsize; awburst_l = i_awburst;
         w_open = 1'b1; wcnt = 0; wstrb_bad = 1'b0; w_data_done = 1'b0; wr_gate_l = i_lock;
         ctx_w = i_awaddr[15:12]; isdig_w = i_awaddr[11];
-        abs_l = (ctx_w < CTXN) ? i_ctx_abs[ctx_w[3:0]] : 1'b0;
+        abs_l = 1'b0; abs_miss = 1'b0;
       end
       if (i_arvalid && i_arready) begin
         arlen_l = i_arlen; arid_l = i_arid; araddr_l = i_araddr; arsize_l = i_arsize; arburst_l = i_arburst;
@@ -401,6 +426,8 @@ module sha_checkers #(
       // write beat
       if (i_wvalid && i_wready) begin
         chk(48, w_open, i_wlast == (wcnt == awlen_l));
+        abs_l = (ctx_w < CTXN) ? i_ctx_abs[ctx_w[3:0]] : 1'b0;
+        if (!abs_l) abs_miss = 1'b1;
         chk(74, wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}}), i_push_en === 1'b1);
         chk(75, w_open && !(wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}})), i_push_en === 1'b0);
         if (i_wstrb != {(DW/8){1'b1}}) wstrb_bad = 1'b1;
@@ -427,8 +454,8 @@ module sha_checkers #(
         chk(66, awburst_l != 2'b10 && awsize_l < LWB[2:0] && !isdig_w && (ctx_w < CTXN), i_bresp == 2'b10);
         chk(67, wr_legal_hdr && wstrb_bad, i_bresp == 2'b10);
         chk(68, !(ctx_w < CTXN), i_bresp == 2'b10);
-        chk(69, wr_legal_hdr && !wstrb_bad && abs_l && !wr_gate_l, i_bresp == 2'b00);
-        chk(73, wr_legal_hdr && !wstrb_bad && !abs_l && !wr_gate_l, i_bresp == 2'b10);
+        chk(69, wr_legal_hdr && !wstrb_bad && !abs_miss && !wr_gate_l, i_bresp == 2'b00);
+        chk(73, wr_legal_hdr && !wstrb_bad && abs_miss && !wr_gate_l, i_bresp == 2'b10);
         w_open = 1'b0; w_data_done = 1'b0;
       end
       if (i_rvalid && i_rready) begin
@@ -518,6 +545,7 @@ module sha_checkers #(
           // the soft reset sweeps one context per cycle: context k is zero k cycles later (DEC-038)
           z_cnt[k] = 4 + ((z_srst_win > 0) ? k : 0);
         end
+        if (i_ctx_cst[4*k +: 4] != 4'd0) z_cnt[k] = 0;     // the initial value of the next message replaced the zero
         if (z_cnt[k] == 1) chk(86, 1'b1, i_ctx_mem_zero[k]);
         z_prev_free[k] = (i_ctx_cst[4*k +: 4] == 4'd0);
       end
@@ -548,6 +576,60 @@ module sha_checkers #(
 
 
   // ------------------------------------------------------------------------------------------------
+  // Reference of the DMA requests (class 5), clock i_clk: words and beats of the open bursts of every context
+  integer pr_in [0:15];
+  integer pr_out [0:15];
+  integer bt_out [0:15];
+  integer own_i, own_o, sel_d, c_in, c_full, c_tmo, lvl_d, avl, wtmo;
+  bit     sh_o [0:15];                             // a short burst of the context is open (DEC-059)
+  bit     ok_i, ok_o, oth_i, oth_o, cond_i, cond_f, cond_w, cond_i_d, cond_f_d, cond_w_d, mode_t, ri_d, ro_d;
+  always @(posedge i_clk) begin : p_dma_ref
+    ok_i = i_dma_en && (i_dma_burst != 0) && (i_dma_burst <= 256) && (i_dma_burst <= i_dma_depth) && !i_lock;
+    ok_o = ok_i;
+    oth_i = 0; oth_o = 0;
+    for (int k = 0; k < 16; k++) if (k != i_dma_sel) begin
+      if (pr_in[k] != 0) oth_i = 1;
+      if (pr_out[k] != 0 || bt_out[k] != 0) oth_o = 1;
+    end
+    if (sh_o[i_dma_sel[3:0]] && bt_out[i_dma_sel[3:0]] != 0) oth_o = 1;
+    avl = (i_dma_sel < CTXN) ? (i_dma_out_lvl - pr_out[i_dma_sel[3:0]]) : 0;
+    cond_i = ok_i && (i_dma_sel < CTXN) && i_ctx_abs[i_dma_sel[$clog2(CTXN > 1 ? CTXN : 2)-1:0]] && !oth_i
+             && (i_dma_depth - i_dma_in_lvl >= pr_in[i_dma_sel[3:0]] + i_dma_burst);
+    cond_f = ok_o && i_dma_out_act && !oth_o && (avl >= i_dma_burst);
+    cond_w = ok_o && i_dma_out_act && !oth_o && (avl > 0) && (i_dma_tmo != 0);
+    if (i_rst_n !== 1'b1 || i_dma_wipe) begin
+      for (int k = 0; k < 16; k++) begin pr_in[k] = 0; pr_out[k] = 0; bt_out[k] = 0; sh_o[k] = 0; end
+      c_in = 0; c_full = 0; c_tmo = 0; own_i = 0; own_o = 0; mode_t = 0; wtmo = 0;
+    end else begin
+      c_in   = (cond_i && !i_dma_in_req && !i_dma_in_ack && (sel_d == i_dma_sel) && !i_dma_kill) ? c_in + 1 : 0;
+      c_full = (cond_f && !i_dma_out_req && !i_dma_out_ack && (sel_d == i_dma_sel) && !i_dma_kill) ? c_full + 1 : 0;
+      c_tmo  = (cond_w && !i_dma_out_req && !i_dma_out_ack && (sel_d == i_dma_sel) && (lvl_d == i_dma_out_lvl) && !i_dma_kill) ? c_tmo + 1 : 0;
+      chk(110, cond_i && !i_dma_in_ack, c_in <= 3);
+      chk(111, cond_f && !i_dma_out_ack, c_full <= 3);
+      chk(112, cond_w && !i_dma_out_ack, c_tmo <= i_dma_tmo + 8);
+      chk(113, i_dma_in_req && !ri_d, cond_i_d);
+      chk(114, i_dma_out_req && !ro_d, cond_f_d || cond_w_d);
+      if (i_dma_in_req && !ri_d) own_i = sel_d;
+      if (i_dma_out_req && !ro_d) begin own_o = sel_d; mode_t = !cond_f_d; wtmo = 0; end
+      if (i_dma_out_req && mode_t && (own_o == i_dma_sel)) wtmo = (avl > i_dma_burst) ? i_dma_burst : avl;
+      if (i_dma_in_req && i_dma_in_ack) pr_in[own_i] += i_dma_burst;
+      if (i_dma_push && pr_in[i_dma_push_ctx] > 0) pr_in[i_dma_push_ctx]--;
+      if (i_dma_beat && bt_out[i_dma_pop_ctx] > 0) bt_out[i_dma_pop_ctx]--;
+      if (i_dma_out_req && i_dma_out_ack) begin
+        pr_out[own_o] += mode_t ? wtmo : i_dma_burst;
+        bt_out[own_o] += i_dma_burst;
+        if (mode_t) sh_o[own_o] = 1;
+      end
+      if (i_dma_pop && pr_out[i_dma_pop_ctx] > 0) pr_out[i_dma_pop_ctx]--;
+      for (int k = 0; k < 16; k++) if (bt_out[k] == 0) sh_o[k] = 0;
+      for (int k = 0; k < 16; k++) if (k >= CTXN || !i_ctx_abs[k % CTXN]) pr_in[k] = 0;
+      if (i_dma_kill && i_dma_sel < 16) begin pr_in[i_dma_sel[3:0]] = 0; pr_out[i_dma_sel[3:0]] = 0; bt_out[i_dma_sel[3:0]] = 0; end
+    end
+    ri_d = i_dma_in_req; ro_d = i_dma_out_req; cond_i_d = cond_i; cond_f_d = cond_f; cond_w_d = cond_w;
+    sel_d = i_dma_sel; lvl_d = i_dma_out_lvl;
+  end
+
+  // ------------------------------------------------------------------------------------------------
   // Fault responses (class 9), clock i_clk
   logic        f_awl, f_arl, f_ev_d, f_lock_d, f_gate_d, f_alarm_d, f_srst_d;
   logic [3:0]  f_resp_d;
@@ -572,6 +654,7 @@ module sha_checkers #(
     chk(103, i_mk_plain_run, i_mk_s1z);
     chk(104, i_mk_start, i_seeded);
     chk(105, i_ev_ent, !i_seeded);
+    chk(115, i_mk_use, i_mk_use_seeded);
     f_ev_d = i_ev_flt; f_lock_d = i_lock; f_gate_d = i_gate; f_resp_d = i_sec_resp; f_alarm_d = i_alarm; f_srst_d = i_srst_ack;
   end
 
