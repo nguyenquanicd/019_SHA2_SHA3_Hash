@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Version / date | 0.3 / 2026-12-27 |
+| Version / date | 0.4 / 2026-12-29 |
 | Target | ASIL B |
-| Source specification | spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.6 |
+| Source specification | spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.7 |
 | Development | Safety Element out of Context (SEooC) |
 | Selected configuration | CFG-2 As built, PARA_ASIL_TARGET = 1 |
 | Result | PASS (estimate), score 100.0 |
@@ -12,26 +12,26 @@
 | Evidence level | ESTIMATE |
 | Diagrams | vlsit_sha2_sha3_hash_safety.drawio |
 | FMEDA workbook | vlsit_sha2_sha3_hash_fmeda.xlsx |
+| Safety manual | vlsit_sha2_sha3_hash_safety_manual.md |
 
 > This document supports an ISO 26262:2018 safety case. It is not a certificate, a confirmation review or a functional safety assessment. Failure rates or coverages are assumptions, so the verdict compares configurations and is not sign-off evidence.
 
 ## Tóm tắt tiếng Việt (Vietnamese summary)
 
-**Mức mục tiêu ASIL B, RTL với `PARA_ASIL_TARGET` = 1. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng, độ bao phủ và kích thước khối là giả định.**
+**Mức mục tiêu ASIL B, RTL v0.7 với `PARA_ASIL_TARGET` = 1. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng lấy từ số liệu đã công bố của công nghệ khác, độ bao phủ là giả định, kích thước khối lấy từ tổng hợp với thư viện 45 nm miễn phí.**
 
-- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 97.9 %, SPFM transient 99.1 %, LFM 95.4 %, PMHF 0.150 FIT.
-- Cơ chế mới đã có trong RTL: mã phát hiện lỗi (SM-19). REC-07 đã sửa: mỗi khối giám sát lỗi dùng tín hiệu soft reset của sequencer riêng.
-- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **ĐẠT**. SPFM permanent 95.4 %, SPFM transient 98.2 %, LFM 95.5 %, PMHF 0.316 FIT.
-- Để so sánh, bản an toàn trước thay đổi này (`PARA_ASIL_TARGET` = 0, bật mọi tùy chọn): **KHÔNG ĐẠT**. SPFM permanent 89.5 %, SPFM transient 96.4 %, LFM 92.6 %, PMHF 0.637 FIT.
-- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu chỉ đạt 90 %, kết quả là **ĐẠT** (SPFM permanent 93.9 %). Cần fault injection để xác nhận.
-- Mã phát hiện lỗi SM-19 phải đạt ít nhất 65.3 % độ bao phủ thì cấu hình này mới đạt (giả định 99 %).
-- Cấu hình phân tích: đủ 12 thuật toán (SHA-2, SHA-3, SHAKE), một context, bus 64 bit. Masking và bus 32/128 bit chưa được phân tích.
+- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 98.3 %, SPFM transient 99.1 %, LFM 95.1 %, PMHF 0.528 FIT.
+- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **ĐẠT**. SPFM permanent 96.5 %, SPFM transient 97.0 %, LFM 95.1 %, PMHF 0.610 FIT.
+- SM-19 phải đạt ít nhất 69.2 % độ bao phủ thì cấu hình này mới đạt (đang dùng 99 %).
+- Để so sánh, `PARA_ASIL_TARGET` = 0 với mọi tùy chọn: **KHÔNG ĐẠT**. SPFM permanent 89.1 %, SPFM transient 96.1 %, LFM 92.7 %, PMHF 2.558 FIT.
+- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu tất cả chỉ đạt 90 %, kết quả là **ĐẠT** (SPFM permanent 94.2 %). Cần fault injection để xác nhận.
+- Cấu hình phân tích: đủ 12 thuật toán (SHA-2, SHA-3, SHAKE), một context, bus 64 bit. Masking, SRAM cho context và bus 32/128 bit chưa được phân tích.
 
 ## 1. Scope and element description
 
-The element is the hash accelerator with `PARA_ASIL_TARGET` = 1, all twelve algorithms (SHA-2, SHA-3 and SHAKE), one context and a 64-bit data bus. Masking and the 32-bit and 128-bit buses are not analysed (OI-02). Security properties are not part of this analysis.
+The element is the hash accelerator with `PARA_ASIL_TARGET` = 1, all twelve algorithms (SHA-2, SHA-3 and SHAKE), one context and a 64-bit data bus. Masking, a context memory in SRAM and the 32-bit and 128-bit buses are not analysed (OI-02). Security properties are not part of this analysis.
 
-Block sizes are estimates from the RTL text, not synthesis results: about 504 thousand gate equivalents including the storage bits. This build was not synthesized. For the SHA-2 build with one context the same method gave 16 to 18 % more than its netlist. The scan value of the sequencer compare vector (219752 gates) is replaced by a count of its bits, because the scan multiplied the width of the whole vector by its number of terms.
+Block sizes come from a synthesis of this build with its hierarchy kept (Yosys, free 45 nm library FreePDK45, before placement): about 541 thousand gate equivalents including the storage bits. A synthesis for the real library gives other absolute sizes.
 
 This analysis describes the RTL below `m_vlsit_sha_top` (38 files, inventory `m_vlsit_sha_top_rtl_inventory.json`). Blocks, sizes and mechanisms come from the RTL; CFG-2 is the design as built.
 
@@ -111,41 +111,41 @@ This analysis describes the RTL below `m_vlsit_sha_top` (38 files, inventory `m_
 | CPU | APB manager (software) | - | configures the IP, polls status | - | - | - | external |
 | SYS | System fault manager | - | receives o_alarm and o_irq | - | - | - | external |
 | TOP | m_vlsit_sha_top | - | hash IP | - | - | - | yes |
-| GLUE | top glue, u_sel | TOP | wiring, event selection | 57 | 0 | 0 | yes |
-| RST | u_rst_core, u_rst_apb | TOP | reset release of both clock domains | 1086 | 12 | 0 | yes |
-| CSR | u_csr | TOP | APB4 registers: control, length, security, self-test, status | 10838 | 494 | 0 | yes |
-| AXI | u_axi_sub | TOP | AXI4 subordinate: message and digest windows | 2905 | 219 | 0 | yes |
+| GLUE | top glue, u_sel | TOP | wiring, event selection | 24 | 0 | 0 | yes |
+| RST | u_rst_core, u_rst_apb | TOP | reset release of both clock domains | 22 | 4 | 0 | yes |
+| CSR | u_csr | TOP | APB4 registers: control, length, security, self-test, status | 6641 | 494 | 0 | yes |
+| AXI | u_axi_sub | TOP | AXI4 subordinate: message and digest windows | 2123 | 185 | 0 | yes |
 | INF | u_in_fifo | TOP | FIFO for message words | - | - | - | yes |
-| INC | in fifo control | INF | pointers, level, clear, order counters | 5054 | 90 | 0 | yes |
-| INM | in fifo storage | INF | words with check bits | 7956 | 78 | 4992 | yes |
+| INC | in fifo control | INF | pointers, level, clear, order counters | 1556 | 74 | 0 | yes |
+| INM | in fifo storage | INF | words with check bits | 31651 | 78 | 4992 | yes |
 | OUTF | u_out_fifo | TOP | FIFO for digest words | - | - | - | yes |
-| OUTC | out fifo control | OUTF | pointers, level, clear, order counters | 4929 | 84 | 0 | yes |
-| OUTM | out fifo storage | OUTF | words with check bits | 4212 | 78 | 2496 | yes |
-| SEQ | u_seq | TOP | context sequencer, block assembly, padding | 62127 | 2957 | 0 | yes |
-| C256 | u_core256 | TOP | SHA-224/256 core | 18822 | 1064 | 0 | yes |
-| C512 | u_core512 | TOP | SHA-384/512 core | 37398 | 2120 | 0 | yes |
-| KEC | u_keccak | TOP | Keccak-f[1600] core of SHA-3 and SHAKE | 28785 | 1657 | 0 | yes |
-| CTX | u_ctxmem | TOP | hash state with check bits | 26666 | 1953 | 0 | yes |
-| OUTP | u_outp | TOP | digest word selection | 5079 | 10 | 0 | yes |
-| DMA | u_dma | TOP | DMA request handshake | 3421 | 145 | 0 | yes |
-| IRQ | u_irq | TOP | raw events, interrupt, alarm flag | 620 | 47 | 0 | yes |
-| SEQB | u_seq_b | TOP | duplicate sequencer | 62127 | 2957 | 0 | yes |
-| SIG | u_sig, u_sig_b | TOP | compare vectors of both sequencers | 13962.0 | 0 | 0 | yes |
-| C256B | u_core256_b | TOP | duplicate SHA-256 core | 18822 | 1064 | 0 | yes |
-| C512B | u_core512_b | TOP | duplicate SHA-512 core | 37398 | 2120 | 0 | yes |
-| KECB | u_keccak_b | TOP | duplicate Keccak core | 28785 | 1657 | 0 | yes |
-| FLT | u_fault | TOP | compares, fault event, lock, gate, alarm | 31287 | 1604 | 0 | yes |
-| FLTB | u_fault_b | TOP | second fault logic | 31287 | 1604 | 0 | yes |
+| OUTC | out fifo control | OUTF | pointers, level, clear, order counters | 1420 | 70 | 0 | yes |
+| OUTM | out fifo storage | OUTF | words with check bits | 15889 | 78 | 2496 | yes |
+| SEQ | u_seq | TOP | context sequencer, block assembly, padding | 49425 | 2956 | 0 | yes |
+| C256 | u_core256 | TOP | SHA-224/256 core | 23668 | 1064 | 0 | yes |
+| C512 | u_core512 | TOP | SHA-384/512 core | 48439 | 2120 | 0 | yes |
+| KEC | u_keccak | TOP | Keccak-f[1600] core of SHA-3 and SHAKE | 47114 | 1657 | 0 | yes |
+| CTX | u_ctxmem | TOP | hash state with check bits | 20393 | 1953 | 0 | yes |
+| OUTP | u_outp | TOP | digest word selection | 4873 | 9 | 0 | yes |
+| DMA | u_dma | TOP | DMA request handshake | 4127 | 146 | 0 | yes |
+| IRQ | u_irq | TOP | raw events, interrupt, alarm flag | 558 | 47 | 0 | yes |
+| SEQB | u_seq_b | TOP | duplicate sequencer | 37515 | 2870 | 0 | yes |
+| SIG | u_sig, u_sig_b | TOP | compare vectors of both sequencers | 13875 | 0 | 0 | yes |
+| C256B | u_core256_b | TOP | duplicate SHA-256 core | 18446 | 1032 | 0 | yes |
+| C512B | u_core512_b | TOP | duplicate SHA-512 core | 38174 | 2056 | 0 | yes |
+| KECB | u_keccak_b | TOP | duplicate Keccak core | 41274 | 1607 | 0 | yes |
+| FLT | u_fault | TOP | compares, fault event, lock, gate, alarm | 29731 | 4 | 0 | yes |
+| FLTB | u_fault_b | TOP | second fault logic | 29731 | 4 | 0 | yes |
 | OUTPB | u_outp_b (level 2 only) | TOP | duplicate digest selection, compare vectors | 5761 | 10 | 0 | yes |
 | AXIB | u_axi_sub_b (level 2 only) | TOP | duplicate AXI subordinate, compare vectors | 5861 | 219 | 0 | yes |
 | FCHK | fifo control check (level 2 only) | TOP | second clear control and level, predicted flags, compare | 1040 | 36 | 0 | yes |
-| EDC | u_edc_* | TOP | check bit generators of both FIFOs and of the context memory | 15328 | 0 | 0 | yes |
+| EDC | u_edc_* | TOP | check bit generators of both FIFOs and of the context memory | 42780 | 0 | 0 | yes |
 | CSRB | register copy (planned) | TOP | copy of the safety-relevant fields, compare | 900 | 60 | 0 | yes |
 | WDG | result watchdog (planned) | TOP | limits the time without progress of a message | 450 | 34 | 0 | yes |
 
 ## 2. Assumptions and Assumptions of Use
 
-An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: PASS (estimate), SPFM permanent 95.4 %, SPFM transient 98.2 %, LFM 95.5 %, PMHF 0.316 FIT.
+An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: PASS (estimate), SPFM permanent 96.5 %, SPFM transient 97.0 %, LFM 95.1 %, PMHF 0.610 FIT.
 
 | ID | Topic | Status | Assumption |
 |---|---|---|---|
@@ -256,21 +256,48 @@ Parity counts as 60 % in general. Rows for a single upset of a stored bit use 90
 | SM-13 | Reset monitor | AOU-03 | The SoC monitors clock and reset of the IP within 0.1 ms with at least 90 % coverage and tests the monitors at power-up. |
 | SM-14 | Register read-back | AOU-04 | Software reads back the configuration after the write and before the digest is used. |
 
+### Evidence of the coverage
+
+A mechanism that runs only at start-up or on demand gets no credit for transient faults.
+
+| ID | Name | Runs | DC permanent | DC transient | DC latent | Method | Formula or basis | Campaigns | Confidence |
+|---|---|---|---|---|---|---|---|---|---|
+| SM-01 | Duplicate hash cores | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, hardware redundancy with compare: high | FI-01 | literature |
+| SM-02 | Duplicate sequencer | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, hardware redundancy with compare: high | FI-02 | literature |
+| SM-03 | Core register parity | not stated | 60.00 % | 60.00 % | 60.00 % | not stated | ISO 26262-5 Annex D, one-bit redundancy: low | FI-03 | literature |
+| SM-04 | Sequencer parity | not stated | 60.00 % | 60.00 % | 60.00 % | not stated | ISO 26262-5 Annex D, one-bit redundancy: low | FI-04 | literature |
+| SM-05 | Context memory parity | not stated | 60.00 % | 60.00 % | 60.00 % | not stated | ISO 26262-5 Annex D, one-bit redundancy: low | - | literature |
+| SM-06 | FIFO word parity | not stated | 60.00 % | 60.00 % | 60.00 % | not stated | ISO 26262-5 Annex D, one-bit redundancy: low | - | literature |
+| SM-07 | Recompute of each block | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | ISO 26262-5 Annex D, time redundancy: medium, transient faults only | - | literature |
+| SM-08 | Fault reaction | not stated | 0.00 % | 0.00 % | 0.00 % | not stated | reaction path; takes no coverage of its own | - | literature |
+| SM-09 | Second fault logic | not stated | 0.00 % | 0.00 % | 90.00 % | not stated | redundant detection logic, tested separately by sha_ftst bits 1 and 3: medium | - | literature |
+| SM-10 | Self-test of the checkers | not stated | 0.00 % | 0.00 % | 60.00 % | not stated | one bit position of each checker: low | FI-07 | literature |
+| SM-11 | Result timeout | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | timeout: medium | - | literature |
+| SM-12 | Clock monitor | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | clock monitor with independent reference: medium | - | literature |
+| SM-13 | Reset monitor | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | reset monitor: medium | - | literature |
+| SM-14 | Register read-back | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | read-back of configuration: medium | - | literature |
+| SM-15 | Duplicate digest selection | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, hardware redundancy: high | - | literature |
+| SM-16 | FIFO control check | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, hardware redundancy: high | - | literature |
+| SM-17 | Duplicate AXI subordinate | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, hardware redundancy: high | - | literature |
+| SM-18 | Register copy | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, compared copy: high | - | literature |
+| SM-19 | Error detecting code | not stated | 99.00 % | 99.00 % | 99.00 % | not stated | ISO 26262-5 Annex D, EDC: high; enumeration: all errors of 1 to 3 bits in a lane found, 1.66 % of the errors of 4 bits missed | FI-05, FI-06 | literature |
+| SM-20 | Result watchdog | not stated | 90.00 % | 90.00 % | 90.00 % | not stated | watchdog: medium | - | literature |
+
 ### Error injection for software tests in silicon
 
 Software uses these controls on the real chip to prove that each mechanism still detects an error and that its alarm arrives. Scope `detector`: the error enters before the check. Scope `alarm`: only the alarm is forced, so the detector stays untested.
 
 | ID | Mechanism | State | Scope | Software control | Injected error | Expected reaction | Return to normal | Guard against unintended use | Hardware, evidence or reason |
 |---|---|---|---|---|---|---|---|---|---|
-| SM-01 | Duplicate hash cores | partial | detector | sha_ftst.sel bit 0 (first), 1 (second fault logic) | inverts bit 0 of the duplicate result before the compare | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1727, m_vlsit_sha_fault.sv:189, m_vlsit_sha_fault.sv:192 |
-| SM-02 | Duplicate sequencer | partial | detector | sha_ftst.sel bit 2 (first), 3 (second fault logic) | inverts bit 0 of the duplicate compare vector | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1727, m_vlsit_sha_fault.sv:207 |
+| SM-01 | Duplicate hash cores | partial | detector | sha_ftst.sel bit 0 (first), 1 (second fault logic) | inverts bit 0 of the duplicate result before the compare | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1735, m_vlsit_sha_fault.sv:189, m_vlsit_sha_fault.sv:192 |
+| SM-02 | Duplicate sequencer | partial | detector | sha_ftst.sel bit 2 (first), 3 (second fault logic) | inverts bit 0 of the duplicate compare vector | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1735, m_vlsit_sha_fault.sv:207 |
 | SM-03 | Core register parity | implemented | detector | sha_ftst.sel bit 5 | inverts one computed parity bit | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_core256.sv:322 |
-| SM-04 | Sequencer parity | implemented | detector | sha_ftst.sel bit 9, 10, 11 | inverts one computed parity bit of the table, the buffer or the slot | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_seq.sv:1081, m_vlsit_sha_seq.sv:1086, m_vlsit_sha_seq.sv:1088 |
+| SM-04 | Sequencer parity | implemented | detector | sha_ftst.sel bit 9, 10, 11 | inverts one computed parity bit of the table, the buffer or the slot | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_seq.sv:1096, m_vlsit_sha_seq.sv:1101, m_vlsit_sha_seq.sv:1103 |
 | SM-05 | Context memory parity | implemented | detector | sha_ftst.sel bit 6 | inverts one computed parity bit | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_ctxmem.sv:228 |
 | SM-06 | FIFO word parity | implemented | detector | sha_ftst.sel bit 7 (input), 8 (output) | inverts one computed parity bit | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_ctx_fifo.sv:200 |
 | SM-07 | Recompute of each block | implemented | detector | sha_ftst.sel bit 4 | inverts one bit of the stored first result | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_fault.sv:247 |
 | SM-08 | Fault reaction | not applicable | - | - | - | - | - | - | every self-test of the other mechanisms runs through this path; the test of sha_ftst bits 0 to 17 replaces an own injection |
-| SM-09 | Second fault logic | implemented | detector | sha_ftst.sel bit 1, 3 | inverts one bit at the compare of the second copy only | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1791 |
+| SM-09 | Second fault logic | implemented | detector | sha_ftst.sel bit 1, 3 | inverts one bit at the compare of the second copy only | sha_irq_raw.flt, sha_sts.locked, o_alarm, digest read returns SLVERR | write 0 to sha_ftst, then soft reset | control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported | m_vlsit_sha_top.sv:1799 |
 | SM-10 | Self-test of the checkers | not applicable | - | - | - | - | - | - | it is the test itself; its result is read by software |
 | SM-11 | Result timeout | by the integrator | - | - | - | software error | - | - | AOU-02 |
 | SM-12 | Clock monitor | by the integrator | - | - | - | system fault manager | - | - | AOU-03 |
@@ -306,16 +333,16 @@ Software test sequence, for each row: bring the element into the state that the 
 
 | ID | Name | State in the RTL | Evidence | Note |
 |---|---|---|---|---|
-| SM-01 | Duplicate hash cores | implemented | m_vlsit_sha_top.sv:1338, m_vlsit_sha_fault.sv:188, m_vlsit_sha_fault.sv:256, m_vlsit_sha_top.sv:1378, m_vlsit_sha_fault.sv:195 |  |
-| SM-02 | Duplicate sequencer | implemented | m_vlsit_sha_top.sv:1141, m_vlsit_sha_fault.sv:207, m_vlsit_sha_fault.sv:256 |  |
-| SM-03 | Core register parity | implemented | m_vlsit_sha_core256.sv:300, m_vlsit_sha_core256.sv:321, m_vlsit_sha_top.sv:1812, m_vlsit_sha_keccak.sv:230, m_vlsit_sha_keccak.sv:244 |  |
-| SM-04 | Sequencer parity | implemented | m_vlsit_sha_seq.sv:1033, m_vlsit_sha_seq.sv:1074, m_vlsit_sha_top.sv:1812 |  |
+| SM-01 | Duplicate hash cores | implemented | m_vlsit_sha_top.sv:1346, m_vlsit_sha_fault.sv:188, m_vlsit_sha_fault.sv:256, m_vlsit_sha_top.sv:1386, m_vlsit_sha_fault.sv:195 |  |
+| SM-02 | Duplicate sequencer | implemented | m_vlsit_sha_top.sv:1146, m_vlsit_sha_fault.sv:207, m_vlsit_sha_fault.sv:256 |  |
+| SM-03 | Core register parity | implemented | m_vlsit_sha_core256.sv:300, m_vlsit_sha_core256.sv:321, m_vlsit_sha_top.sv:1820, m_vlsit_sha_keccak.sv:230, m_vlsit_sha_keccak.sv:244 |  |
+| SM-04 | Sequencer parity | implemented | m_vlsit_sha_seq.sv:1048, m_vlsit_sha_seq.sv:1089, m_vlsit_sha_top.sv:1820 |  |
 | SM-05 | Context memory parity | implemented | m_vlsit_sha_ctxmem.sv:199, m_vlsit_sha_ctxmem.sv:227 | built only with PARA_ASIL_TARGET = 0, so not part of this build; SM-19 replaces it |
 | SM-06 | FIFO word parity | implemented | m_vlsit_sha_ctx_fifo.sv:199, m_vlsit_sha_ctx_fifo.sv:222 | built only with PARA_ASIL_TARGET = 0, so not part of this build; SM-19 replaces it |
 | SM-07 | Recompute of each block | implemented | m_vlsit_sha_fault.sv:282, m_vlsit_sha_fault.sv:248, m_vlsit_sha_fault.sv:256 | off after reset (sha_sec.fredo = 0); one compare only |
 | SM-08 | Fault reaction | implemented | m_vlsit_sha_fault.sv:273, m_vlsit_sha_fault.sv:294, m_vlsit_sha_irq.sv:120 |  |
-| SM-09 | Second fault logic | implemented | m_vlsit_sha_top.sv:1757, m_vlsit_sha_top.sv:1728 | each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1696, m_vlsit_sha_top.sv:1760) |
-| SM-10 | Self-test of the checkers | implemented | m_vlsit_csr_sha.sv:144, m_vlsit_sha_top.sv:1727, m_vlsit_sha_top.sv:1791 |  |
+| SM-09 | Second fault logic | implemented | m_vlsit_sha_top.sv:1765, m_vlsit_sha_top.sv:1736 | each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1704, m_vlsit_sha_top.sv:1768) |
+| SM-10 | Self-test of the checkers | implemented | m_vlsit_csr_sha.sv:144, m_vlsit_sha_top.sv:1735, m_vlsit_sha_top.sv:1799 |  |
 | SM-11 | Result timeout | external | - |  |
 | SM-12 | Clock monitor | external | - |  |
 | SM-13 | Reset monitor | external | - |  |
@@ -324,7 +351,7 @@ Software test sequence, for each row: bring the element into the state that the 
 | SM-16 | FIFO control check | absent | - |  |
 | SM-17 | Duplicate AXI subordinate | absent | - |  |
 | SM-18 | Register copy | absent | - |  |
-| SM-19 | Error detecting code | implemented | m_vlsit_sha_ctx_fifo.sv:192, m_vlsit_sha_ctxmem.sv:227, m_vlsit_sha_top.sv:1812 |  |
+| SM-19 | Error detecting code | implemented | m_vlsit_sha_ctx_fifo.sv:192, m_vlsit_sha_ctxmem.sv:227, m_vlsit_sha_top.sv:1820 |  |
 | SM-20 | Result watchdog | absent | - |  |
 
 ### Answers to the findings of the RTL scan
@@ -476,17 +503,19 @@ Software test sequence, for each row: bring the element into the state that the 
 
 The duplicates share clock, reset, registers and the FIFO word. A layout separation of the duplicates is not proven.
 
-| ID | Initiator | Elements | Coupling mechanism | Measure | Residual |
-|---|---|---|---|---|---|
-| DFI-01 | Common clock | u_seq/u_seq_b, cores, u_fault/u_fault_b | same clock, no delay between the copies | clock monitor outside (AOU-03) | a glitch hits both copies in the same way |
-| DFI-02 | Common reset | both copies | one reset synchronizer (user decision, DEC-048) | reset monitor outside (AOU-03) | accepted by the user |
-| DFI-03 | Common soft reset | u_fault, u_fault_b, alarm flag | each copy takes the acknowledge of its own sequencer; the alarm clears only when both agree | DEC-049, TEST-032 | a wrong soft reset command from the register block hits both |
-| DFI-04 | Common input | u_seq, u_seq_b | register fields, FIFO word, state word | SM-19 for the words; REC-04 for the registers | open for the registers |
-| DFI-05 | Merging and placement | all duplicates | synthesis or layout | no merge, distance between the copies (AOU-06) | to be shown on the netlist |
+| ID | Class | Initiator | Redundancy | Elements | Coupling | Avoid or control | Mechanisms | Measure checked against the same initiator | Verification | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DFI-01 | - | Common clock | - | u_seq/u_seq_b, cores, u_fault/u_fault_b | same clock, no delay between the copies | clock monitor outside (AOU-03) | - | - | - | a glitch hits both copies in the same way |
+| DFI-02 | - | Common reset | - | both copies | one reset synchronizer (user decision, DEC-048) | reset monitor outside (AOU-03) | - | - | - | accepted by the user |
+| DFI-03 | - | Common soft reset | - | u_fault, u_fault_b, alarm flag | each copy takes the acknowledge of its own sequencer; the alarm clears only when both agree | DEC-049, TEST-032 | - | - | - | a wrong soft reset command from the register block hits both |
+| DFI-04 | - | Common input | - | u_seq, u_seq_b | register fields, FIFO word, state word | SM-19 for the words; REC-04 for the registers | - | - | - | open for the registers |
+| DFI-05 | - | Merging and placement | - | all duplicates | synthesis or layout | no merge, distance between the copies (AOU-06) | - | - | - | to be shown on the netlist |
 
 ## 8. FMEDA results
 
-The shares of failure modes follow the flop counts and the logic function of each block and are those of the SHA-2 analysis (version 0.2). The Keccak core uses the same rows as the SHA-2 cores. The rates and the coverage values did not change. A systematic fault of the design is not part of an FMEDA.
+The shares of failure modes follow the flop counts and the logic function of each block and did not change against version 0.3. New in version 0.4: published failure rates instead of assumed ones, and block sizes from synthesis instead of the RTL text. The rates were fixed before any result was calculated. SM-19 stays at 99 % at this level, so no layout rule is needed. A systematic fault of the design is not part of an FMEDA: see REC-10 and REC-11.
+
+Published sources: ISO 26262-11:2018, 4.6.2.1.1; soft error rate of flip-flops, https://www-vlsi.es.kit.ac.jp/thesis/papers/pdfs/TNS_2011_12_yamamoto.pdf ; share of alpha particles and of combinational logic, https://past.date-conference.com/date17/files/proceedings/2014/pdffiles/02.7_1.pdf ; upsets of several flip-flops, https://jaxa.repo.nii.ac.jp/record/4328/files/61889034.pdf .
 
 Limits for ASIL B: SPFM >= 90 %, LFM >= 60 %, PMHF < 10 FIT (10 % share of the item target).
 
@@ -494,43 +523,130 @@ Selected configuration, failure modes ranked by residual failure rate:
 
 | Row | Block | Type | Failure mode | Lambda (FIT) | DC RF | Residual (FIT) |
 |---|---|---|---|---|---|---|
-| FM-037 | INM | transient | data bit wrong | 2.07758 | 99.00 % | 0.020776 |
-| FM-022 | AXI | transient | digest bit wrong | 0.03395 | 0.00 % | 0.016973 |
-| FM-058 | SEQ | transient | block bit wrong | 1.31587 | 99.00 % | 0.013159 |
-| FM-050 | OUTM | transient | data bit wrong | 1.05478 | 99.00 % | 0.010548 |
-| FM-070 | C512 | transient | register bit wrong | 1.00700 | 99.00 % | 0.010070 |
-| FM-082 | OUTP | permanent | wrong digest word | 0.00914 | 0.00 % | 0.009142 |
-| FM-080 | CTX | transient | state bit wrong | 0.80073 | 99.00 % | 0.008007 |
-| FM-075 | KEC | transient | register bit wrong | 0.78707 | 99.00 % | 0.007871 |
-| FM-023 | AXI | transient | beat lost, repeated or from a wrong window | 0.00767 | 0.00 % | 0.007665 |
-| FM-090 | DMA | transient | zero word returned as OKAY | 0.00580 | 0.00 % | 0.005800 |
-| FM-089 | DMA | transient | request lost | 0.05220 | 90.00 % | 0.005220 |
-| FM-065 | C256 | transient | register bit wrong | 0.50540 | 99.00 % | 0.005054 |
-| FM-084 | OUTP | transient | word skipped or repeated | 0.00400 | 0.00 % | 0.004000 |
-| FM-014 | CSR | transient | done or status wrong | 0.03705 | 90.00 % | 0.003705 |
-| FM-017 | AXI | permanent | data bit wrong | 0.00291 | 0.00 % | 0.002905 |
+| FM-037 | INM | transient | data bit wrong | 8.17540 | 99.00 % | 0.081754 |
+| FM-022 | AXI | transient | digest bit wrong | 0.11275 | 0.00 % | 0.056375 |
+| FM-058 | SEQ | transient | block bit wrong | 5.17223 | 99.00 % | 0.051722 |
+| FM-082 | OUTP | permanent | wrong digest word | 0.04535 | 0.00 % | 0.045348 |
+| FM-050 | OUTM | transient | data bit wrong | 4.15057 | 99.00 % | 0.041506 |
+| FM-070 | C512 | transient | register bit wrong | 3.95952 | 99.00 % | 0.039595 |
+| FM-080 | CTX | transient | state bit wrong | 3.14847 | 99.00 % | 0.031485 |
+| FM-075 | KEC | transient | register bit wrong | 3.09478 | 99.00 % | 0.030948 |
+| FM-023 | AXI | transient | beat lost, repeated or from a wrong window | 0.02546 | 0.00 % | 0.025460 |
+| FM-090 | DMA | transient | zero word returned as OKAY | 0.02296 | 0.00 % | 0.022963 |
+| FM-089 | DMA | transient | request lost | 0.20667 | 90.00 % | 0.020667 |
+| FM-065 | C256 | transient | register bit wrong | 1.98723 | 99.00 % | 0.019872 |
+| FM-014 | CSR | transient | done or status wrong | 0.14568 | 90.00 % | 0.014568 |
+| FM-084 | OUTP | transient | word skipped or repeated | 0.01416 | 0.00 % | 0.014155 |
+| FM-017 | AXI | permanent | data bit wrong | 0.01098 | 0.00 % | 0.010976 |
 
 The complete tables are in the workbook.
 
+### Result of each safety goal (CFG-2)
+
+| Goal | Text | ASIL | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Limits (SPFM, LFM, PMHF) | Unused allowance | Own modes controlled | Verdict | Failed gates |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| SG-01 | The IP shall not return a wrong digest without an indication. | B | 98.33 % | 99.14 % | 95.12 % | 0.5282 | >= 90 %, >= 60 %, < 10 FIT | 83.30 % | 98.29 % | PASS | - |
+| SG-02 | The IP shall not lose or delay a result without an indication. | B | 99.61 % | 99.66 % | 99.64 % | 0.0651 | >= 90 %, >= 60 %, < 10 FIT | 96.15 % | 95.08 % | PASS | - |
+
+Each safety goal is judged on its own and the weakest one decides. A goal counts all failure modes of the blocks that can violate it; modes without effect on it are safe faults. `Own modes controlled` leaves these safe faults out: a low value next to a PASS means that the logic of this goal is weak and only small compared with its blocks. `Unused allowance` is the part of the permitted uncovered failure rate that is still free.
+
+### Result of each block (CFG-2)
+
+A block without protection stays visible here, also when the total passes.
+
+| Block | Name | SPFM perm. | SPFM trans. | Residual (FIT) | Part of all residual | Note |
+|---|---|---|---|---|---|---|
+| AXI | u_axi_sub | 28.50 % | 76.80 % | 0.100076 | 17.02 % | weak |
+| INM | in fifo storage | 99.18 % | 99.18 % | 0.086236 | 14.67 % | - |
+| SEQ | u_seq | 99.03 % | 99.00 % | 0.063072 | 10.72 % | - |
+| OUTP | u_outp | 9.00 % | 18.00 % | 0.060361 | 10.26 % | weak |
+| DMA | u_dma | 82.50 % | 84.80 % | 0.051097 | 8.69 % | below the target |
+| C512 | u_core512 | 99.00 % | 99.00 % | 0.046688 | 7.94 % | - |
+| OUTM | out fifo storage | 99.18 % | 99.18 % | 0.043752 | 7.44 % | - |
+| KEC | u_keccak | 99.00 % | 99.00 % | 0.037448 | 6.37 % | - |
+| CTX | u_ctxmem | 99.10 % | 99.18 % | 0.033382 | 5.67 % | - |
+| CSR | u_csr | 93.70 % | 97.23 % | 0.031228 | 5.31 % | - |
+| C256 | u_core256 | 99.00 % | 99.00 % | 0.023366 | 3.97 % | - |
+| IRQ | u_irq | 95.00 % | 96.50 % | 0.003523 | 0.59 % | - |
+| INC | in fifo control | 97.35 % | 97.90 % | 0.003482 | 0.59 % | - |
+| OUTC | out fifo control | 97.35 % | 97.90 % | 0.003279 | 0.55 % | - |
+| RST | u_rst_core, u_rst_apb | 90.00 % | 90.00 % | 0.000809 | 0.13 % | - |
+| GLUE | top glue, u_sel | 90.00 % | - | 0.000025 | 0.00 % | - |
+| SEQB | u_seq_b | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| SIG | u_sig, u_sig_b | 100.00 % | - | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| C256B | u_core256_b | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| C512B | u_core512_b | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| KECB | u_keccak_b | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| FLT | u_fault | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| FLTB | u_fault_b | 100.00 % | 100.00 % | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+| EDC | u_edc_* | 100.00 % | - | 0.000000 | 0.00 % | mechanism, counted in the LFM |
+
+### Sensitivity of the verdict (CFG-2)
+
+Verdict of CFG-2 with other inputs:
+
+| Changed input | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Weakest goal | Verdict |
+|---|---|---|---|---|---|---|
+| As modelled | 98.33 % | 99.14 % | 95.12 % | 0.5282 | SG-01 | PASS |
+| Equal shares for all failure modes of a block | 98.69 % | 99.03 % | 94.08 % | 0.5662 | SG-01 | PASS |
+| No safe faults | 98.33 % | 99.01 % | 82.18 % | 0.5999 | SG-01 | PASS |
+| All base failure rates doubled | 98.33 % | 99.14 % | 95.12 % | 1.0567 | SG-01 | PASS |
+
+Coverage of one mechanism that may be lost, as a fraction of its value, while every gate still passes. A mechanism that decides the verdict needs evidence first:
+
+| Mechanism | Name | Coverage that may be lost | Meaning | Coverage method |
+|---|---|---|---|---|
+| SM-19 | Error detecting code | 30.17 % | - | not stated |
+| SM-01 | Duplicate hash cores | 38.18 % | - | not stated |
+| SM-02 | Duplicate sequencer | none is needed | - | not stated |
+| SM-03 | Core register parity | none is needed | - | not stated |
+| SM-04 | Sequencer parity | none is needed | - | not stated |
+| SM-08 | Fault reaction | none is needed | - | not stated |
+| SM-09 | Second fault logic | none is needed | - | not stated |
+| SM-10 | Self-test of the checkers | none is needed | - | not stated |
+| SM-11 | Result timeout | none is needed | - | not stated |
+| SM-12 | Clock monitor | none is needed | - | not stated |
+| SM-13 | Reset monitor | none is needed | - | not stated |
+| SM-14 | Register read-back | none is needed | - | not stated |
+
+### Base failure rates
+
+| Item | Value and source |
+|---|---|
+| Method | published values: reliability handbook model for permanent faults, beam measurements for soft errors |
+| Technology | 45 nm bulk CMOS assumed (free library); the flip-flop measurement is 65 nm |
+| Mission profile | motor control profile of ISO 26262-11, Figure 16; rate for each operating hour |
+| Junction temperature (C) | 58.27, 86.27 and 111.27 (ambient temperature of the profile plus 26.27) |
+| Confidence level | not stated by the sources; expected values |
+| Soft error conditions | ground level, 1.2 V class core supply, standard package materials; no derating for altitude or voltage |
+| Package | not included; belongs to the integrator |
+| Scaling to the target conditions | no scaling from 65 nm to 45 nm; FIT/Mbit is counted with 2^20 bits |
+| Transients of combinational logic | In the processor of Ebrahimi et al. (DATE 2014, 45 nm) combinational logic gave well below 1 % of all soft errors; no published rate for each gate was found |
+| logic_permanent_per_mgate = 10.34 FIT | ISO 26262-11:2018, 4.6.2.1.1 and Table 2 (former IEC TR 62380): 3.4e-6 FIT for each transistor, 4 transistors for each gate, 10 years after 1998, 1.7 FIT for the process; motor control profile, operating hours only (factor 2.91). The process term is charged to this IP in full (upper bound). (literature) |
+| memory_permanent_per_mbit = 46.07 FIT | Same model; the storage is built from flip-flops of 4.25 gates (literature) |
+| flop_transient_per_mflop = 1966 FIT | R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude (literature) |
+| memory_transient_per_mbit = 2062 FIT | R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude. The storage is built from flip-flops. (literature) |
+| Rate from the die model | 10.337 FIT for logic_permanent_per_mgate |
+
 ## 9. Safety score of each configuration
 
-As built (CFG-2): PASS (estimate), SPFM permanent 97.9 %, SPFM transient 99.1 %, LFM 95.4 %, PMHF 0.150 FIT. For the IP alone: PASS (estimate), SPFM permanent 95.4 %, SPFM transient 98.2 %, LFM 95.5 %, PMHF 0.316 FIT.
+As built (CFG-2): PASS (estimate), SPFM permanent 98.3 %, SPFM transient 99.1 %, LFM 95.1 %, PMHF 0.528 FIT. For the IP alone: PASS (estimate), SPFM permanent 96.5 %, SPFM transient 97.0 %, LFM 95.1 %, PMHF 0.610 FIT.
 
-With recompute (CFG-3): PASS (estimate), SPFM permanent 97.9 %, SPFM transient 99.1 %, LFM 95.4 %, PMHF 0.150 FIT.
+With recompute (CFG-3): PASS (estimate), SPFM permanent 98.3 %, SPFM transient 99.1 %, LFM 95.1 %, PMHF 0.528 FIT.
 
-Reference, the build without a level and with all options (CFG-1): FAIL (estimate), SPFM permanent 89.5 %, SPFM transient 96.4 %, LFM 92.6 %, PMHF 0.637 FIT.
+Reference, the build without a level and with all options (CFG-1): FAIL (estimate), SPFM permanent 89.1 %, SPFM transient 96.1 %, LFM 92.7 %, PMHF 2.558 FIT.
 
-Sensitivity: with 90 % instead of 99 % coverage of every compare and of the code the as-built result is PASS (estimate), SPFM permanent 93.9 %, transient 94.3 %.
+Sensitivity: with 90 % coverage of every compare and of the code the result is PASS (estimate), SPFM permanent 94.2 %, transient 93.7 %.
 
-The build passes as long as the code of the memories (SM-19) reaches at least 65.3 % coverage, all other values unchanged; 99 % is assumed.
+The build passes as long as SM-19 reaches at least 69.2 % coverage, all other values unchanged; used: 99 %.
 
-| Config | Name | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Area | Score | Verdict | Failed gates | Worst row | At integration | Element alone |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| CFG-0 | No mechanism | 8.06 % | 12.66 % | 70.38 % | 8.5585 | 0.00 % | 63.3 | FAIL (estimate) | SPFM permanent, SPFM transient | FM-037 | - | same |
-| CFG-1 | PARA_ASIL_TARGET = 0, all options | 89.47 % | 96.37 % | 92.56 % | 0.6370 | 84.44 % | 98.5 | FAIL (estimate) | SPFM permanent | FM-037 | SM-11, SM-12, SM-13, SM-14 | FAIL (estimate), 92.9 |
-| CFG-2 | As built, PARA_ASIL_TARGET = 1 | 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | PASS (estimate) | - | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
-| CFG-3 | As built with recompute | 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | PASS (estimate) | - | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
-| CFG-4 | Further mechanisms | 97.92 % | 99.13 % | 95.40 % | 0.1487 | 90.73 % | 100.0 | PASS (estimate) | - | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
+| Config | Name | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Area | Score | Verdict | Failed gates | Weakest goal | Worst row | At integration | Element alone |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CFG-0 | No mechanism | 10.64 % | 14.14 % | 86.01 % | 33.7759 | 0.00 % | 42.2 | FAIL (estimate) | SPFM permanent, SPFM transient, PMHF | SG-01 | FM-037 | - | same |
+| CFG-1 | PARA_ASIL_TARGET = 0, all options | 89.09 % | 96.09 % | 92.74 % | 2.5576 | 72.04 % | 97.5 | FAIL (estimate) | SPFM permanent | SG-01 | FM-037 | SM-11, SM-12, SM-13, SM-14 | FAIL (estimate), 96.4 |
+| CFG-2 | As built, PARA_ASIL_TARGET = 1 | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | PASS (estimate) | - | SG-01 | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
+| CFG-3 | As built with recompute | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | PASS (estimate) | - | SG-01 | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
+| CFG-4 | Further mechanisms | 98.34 % | 99.16 % | 95.12 % | 0.5233 | 87.27 % | 100.0 | PASS (estimate) | - | SG-01 | FM-037 | SM-11, SM-12, SM-13, SM-14 | PASS (estimate), 100.0 |
 
 > **Note:** Mechanisms under `At integration` are implemented outside this element, by the integrator, and are credited in the metrics, score and verdict. The credit is valid only when the integrator fulfils the named Assumption of Use; `Element alone` shows the result without it. Their hardware, failure rate and area are not in this FMEDA.
 
@@ -551,27 +667,59 @@ A configuration passes only when every gate passes. The score ranks configuratio
 | CFG-3 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-07, SM-11, SM-12, SM-13, SM-14 | also PARA_FAULT_REDO = 1 and sha_sec.fredo = 1 |
 | CFG-4 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-11, SM-12, SM-13, SM-14, SM-18, SM-20 | register copy and watchdog, not in the RTL |
 
+### Least hardware for ASIL B
+
+Designs that reach every gate:
+
+| Design | Aim | Mechanisms | Area | Latency (cycles) | Unused allowance | Weakest goal | Verdict | Proof |
+|---|---|---|---|---|---|---|---|---|
+| Selected: CFG-2 | choice of the user | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-11, SM-12, SM-13, SM-14 | 86.80 % | 0 | 83.30 % | SG-01 | PASS | - |
+| Smallest area | least added area that passes | SM-01, SM-04, SM-08, SM-09, SM-19 | 69.07 % | 0 | 15.26 % | SG-01 | PASS | proven minimum |
+| Balanced | least added area that keeps 25 % of every allowance unused | SM-01, SM-04, SM-08, SM-09, SM-15, SM-19 | 71.06 % | 0 | 25.00 % | SG-01 | PASS | proven minimum |
+| Largest margin | largest margin that was found | SM-01, SM-02, SM-08, SM-09, SM-10, SM-11, SM-14, SM-15, SM-18, SM-19 | 89.10 % | 0 | 87.79 % | SG-01 | PASS | best found |
+
+The search obeys every gate of every goal, the fault tolerant time, the alarm path, `requires` and `excludes`, the measures against dependent failures, and the limits in `optimize`. It cannot know a reason that is missing in the model: a mechanism that serves availability, debug or a customer requirement belongs in `optimize.must`.
+
+What each mechanism of CFG-2 buys:
+
+| Mechanism | Name | Added kgate | Latency (cycles) | Power | Verification effort | Residual FIT it removes | FIT per kgate | What fails without it |
+|---|---|---|---|---|---|---|---|---|
+| SM-01 | Duplicate hash cores | 97.89 | - | - | - | 2.357338 | 0.024081 | SPFM permanent |
+| SM-02 | Duplicate sequencer | 51.39 | - | - | - | 1.099004 | 0.021386 | NOT NEEDED by a gate |
+| SM-19 | Error detecting code | 42.78 | - | - | - | 16.361668 | 0.382461 | SPFM permanent, SPFM transient, PMHF |
+| SM-08 | Fault reaction | 29.73 | - | - | - | 0.000000 | 0.000000 | alarm path |
+| SM-09 | Second fault logic | 29.73 | - | - | - | 0.000000 | 0.000000 | alarm path |
+| SM-03 | Core register parity | 0.00 | - | - | - | 0.000000 | no gates | NOT NEEDED by a gate |
+| SM-04 | Sequencer parity | 0.00 | - | - | - | 0.000000 | no gates | NOT NEEDED by a gate |
+| SM-10 | Self-test of the checkers | 0.00 | - | - | - | 0.000000 | no gates | NOT NEEDED by a gate |
+| SM-11 | Result timeout | 0.00 | - | - | - | 0.523093 | no gates | NOT NEEDED by a gate |
+| SM-12 | Clock monitor | 0.00 | - | - | - | 0.000000 | no gates | NOT NEEDED by a gate |
+| SM-13 | Reset monitor | 0.00 | - | - | - | 0.000102 | no gates | NOT NEEDED by a gate |
+| SM-14 | Register read-back | 0.00 | - | - | - | 0.082048 | no gates | NOT NEEDED by a gate |
+
 ## 10. Verification and fault injection plan
 
-No fault injection campaign was run. The regression of the delivered RTL passes (85 of 85 suites). For this extension directed faults were simulated in a build with all algorithms, 4 contexts and DMA, at level 1 and level 2 with a 64-bit bus and at level 1 with a 32-bit bus: 7 cases in which the state, the message words or the digest words of context 0 appear in context 1 while both contexts have made the same progress, and 5 cases with one wrong bit in the Keccak core, one of them while SHAKE only squeezes. Each case gave the fault event, the lock, the alarm and no digest word, and the hash after the soft reset was right. These tests are not part of the delivered regression. They prove the function of the mechanisms, not their coverage. The builds with 16 contexts were not simulated with faults.
+No fault injection campaign was run. The regression of the delivered RTL passes (101 of 101 suites, 26 of them for the safety levels), with directed faults for each mechanism (TEST-032 to TEST-037, TEST-051, TEST-054). In the campaign of 2026-12-29, 65 of 68 planted bugs are caught; the three others are explained in the mutation report. For this extension directed faults were simulated in a build with all algorithms, 4 contexts and DMA, at level 1 and level 2 with a 64-bit bus and at level 1 with a 32-bit bus: 7 cases in which the state, the message words or the digest words of context 0 appear in context 1 while both contexts have made the same progress, and 5 cases with one wrong bit in the Keccak core, one of them while SHAKE only squeezes. Each case gave the fault event, the lock, the alarm and no digest word, and the hash after the soft reset was right. These tests are not part of the delivered regression. They prove the function of the mechanisms, not their coverage. The builds with 16 contexts were not simulated with faults.
 
-| ID | Target | Fault model | Mechanism | Pass criterion |
-|---|---|---|---|---|
-| FI-01 | u_core256, u_core512, u_keccak | bit flip and stuck-at | SM-01 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-02 | u_seq | bit flip and stuck-at | SM-02 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-03 | cores, build without duplicate | one and two bit flips | SM-03 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-04 | u_seq buffers, build without duplicate | one and two bit flips | SM-04 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-05 | u_ctxmem | one to four bit flips, lost write | SM-19 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-06 | u_in_fifo, u_out_fifo storage and pointers | one to four bit flips, pointer upset | SM-19 | fault event within the detection time and measured coverage not below the FMEDA value |
-| FI-07 | u_fault, u_fault_b | stuck-at in the compares | SM-10 | fault event within the detection time and measured coverage not below the FMEDA value |
+| ID | Target | Fault model | Level | Mechanism | Faults / fault list | Faults needed | Confidence | Workload | Observation points | Diagnostic points | Window (ms) | Pass criterion | Measured coverage |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| FI-01 | u_core256, u_core512, u_keccak | bit flip and stuck-at | - | SM-01 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-02 | u_seq | bit flip and stuck-at | - | SM-02 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-03 | cores, build without duplicate | one and two bit flips | - | SM-03 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-04 | u_seq buffers, build without duplicate | one and two bit flips | - | SM-04 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-05 | u_ctxmem | one to four bit flips, lost write | - | SM-19 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-06 | u_in_fifo, u_out_fifo storage and pointers | one to four bit flips, pointer upset | - | SM-19 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+| FI-07 | u_fault, u_fault_b | stuck-at in the compares | - | SM-10 | - / - | - | - | - | - | - | - | fault event within the detection time and measured coverage not below the FMEDA value | not run |
+
+The coverage counts detected faults against all dangerous faults; safe faults are left out. The model may claim at most the lower bound.
 
 ## 11. Open issues
 
-The foundry failure rates replace the assumed values before any use of the absolute numbers.
+The foundry failure rates replace the published values before any use of the absolute numbers.
 
 | ID | Issue | Owner | Impact |
 |---|---|---|---|
-| OI-01 | All failure rates are assumptions. | foundry contact | absolute failure rates are not usable for sign-off |
+| OI-01 | The failure rates are published values for other processes (ISO 26262-11 model, 65 nm flip-flop measurements), not foundry data. | foundry contact | the absolute failure rates are not usable for sign-off |
 | OI-02 | The scan covers all twelve algorithms with one context. Masking (PARA_MASK = 1) and buses of 32 and 128 bits are not analysed; 2 to 15 contexts lie between the two analysed builds. | user | those builds need their own scan |
 
 ## 12. Improvement recommendations
@@ -582,15 +730,16 @@ The effect is that of the recommendation alone, added to CFG-2.
 
 | ID | Priority | Finding | Change | Mechanisms | Blocks | Effect | Alternative | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| REC-04 | should | Algorithm, tail length and mode are single flops read by both sequencers, so both agree on a wrong value. | Add a compared copy of the safety-relevant fields. | SM-18 | u_csr | 0.1500 -> 0.1487 FIT, score 100.0 -> 100.0, area 90.56 % | software read-back only (SM-14) | fault injection in the registers | proposed |
+| REC-11 | must | (Implemented in this RTL.) When a core and its duplicate reported done in different cycles, the fault event came, but the block was stored and the done event was set. It was a systematic fault of the design; the digest value was right in this case. | The sequencer remembers a mismatch in any cycle of the block and drops the block (reg_be_mm in m_vlsit_sha_seq.sv). DEC-061. | SM-01 | u_seq | not visible in the metrics | compare the done signals only | TEST-051 (fault_skew64 and three more suites) | done |
+| REC-04 | should | Algorithm, tail length and mode are single flops read by both sequencers, so both agree on a wrong value. | Add a compared copy of the safety-relevant fields. | SM-18 | u_csr | 0.5282 -> 0.5233 FIT, score 100.0 -> 100.0, area 87.11 % | software read-back only (SM-14) | fault injection in the registers | proposed |
 | REC-05 | should | (Implemented in this RTL.) One parity bit for each 32 bits misses every even number of wrong bits and a wrong address. | Use an error detecting code with the address for ASIL D. | SM-19 | in fifo storage, out fifo storage, u_ctxmem | not visible in the metrics | one parity bit for each byte | fault injection with one and two flips | done |
 | REC-07 | should | (Implemented in this RTL.) The soft reset acknowledge of the first sequencer alone cleared and masked both fault logics and the alarm flag, although the sequencers are compared. | Connect the second fault logic to the soft reset acknowledge of the second sequencer, and clear the alarm flag only when both agree. | SM-09 | u_fault, u_fault_b, u_irq | not visible in the metrics | do not mask the sequencer compare with the soft reset | force o_ack_srst of u_seq to 1 and expect the alarm | done |
 | REC-08 | should | The self-test inverts one bit of each checker; the other bits of the wide compares are not tested. | Add a position field to sha_ftst and step through the compare groups. | SM-01, SM-02 | u_fault, u_fault_b | not visible in the metrics | logic built-in self-test at power-up | one mutant for each compare group | proposed |
-| REC-09 | should | The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:265). | Duplicate the padding flag and the beat counter behind it and compare them. | - | u_dma | not visible in the metrics | build without DMA (PARA_DMA = 0), or software compares the number of valid words with the digest length | fault injection in reg_pad and reg_left | proposed |
-| REC-01 | could | The digest word selection exists once (m_vlsit_sha_outp.sv); parity is removed before it and added after it, so a wrong word gets a valid parity bit. | Add a second output unit and compare word, context, push and done. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-15 | u_outp | 0.1500 -> 0.1368 FIT, score 100.0 -> 100.0, area 92.40 % | carry the lane parity of the context memory through the selection (byte-swapped words need byte parity) | fault injection in u_outp | proposed |
-| REC-02 | could | FIFO pointers and levels exist once and the parity does not contain the address; a lost or repeated word reaches both sequencers. | Add compared copies of pointers, level and clear control of both FIFOs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-16 | in fifo control, out fifo control | 0.1500 -> 0.1485 FIT, score 100.0 -> 100.0, area 90.61 % | sequence bit stored with each word | fault injection in the FIFO control | proposed |
-| REC-03 | could | The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:436). | Duplicate the subordinate and compare its outputs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-17 | u_axi_sub | 0.1500 -> 0.1208 FIT, score 100.0 -> 100.0, area 92.43 % | end-to-end code on WDATA and RDATA; needs new bus signals | fault injection in u_axi_sub | proposed |
-| REC-06 | could | A digest that never comes raises no fault inside the IP. | Add a watchdog on progress. | SM-20 | u_seq | 0.1500 -> 0.1500 FIT, score 100.0 -> 100.0, area 90.39 % | software timeout only (SM-11) | simulation with a stopped state machine | proposed |
+| REC-09 | should | The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:267). | Duplicate the padding flag and the beat counter behind it and compare them. | - | u_dma | not visible in the metrics | build without DMA (PARA_DMA = 0), or software compares the number of valid words with the digest length | fault injection in reg_pad and reg_left | proposed |
+| REC-01 | could | The digest word selection exists once (m_vlsit_sha_outp.sv); parity is removed before it and added after it, so a wrong word gets a valid parity bit. | Add a second output unit and compare word, context, push and done. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-15 | u_outp | 0.5282 -> 0.4693 FIT, score 100.0 -> 100.0, area 88.79 % | carry the lane parity of the context memory through the selection (byte-swapped words need byte parity) | fault injection in u_outp | proposed |
+| REC-02 | could | FIFO pointers and levels exist once and the parity does not contain the address; a lost or repeated word reaches both sequencers. | Add compared copies of pointers, level and clear control of both FIFOs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-16 | in fifo control, out fifo control | 0.5282 -> 0.5282 FIT, score 100.0 -> 100.0, area 87.16 % | sequence bit stored with each word | fault injection in the FIFO control | proposed |
+| REC-03 | could | The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:438). | Duplicate the subordinate and compare its outputs. Available with PARA_ASIL_TARGET = 2; the ASIL B gates pass without it. | SM-17 | u_axi_sub | 0.5282 -> 0.4320 FIT, score 100.0 -> 100.0, area 88.83 % | end-to-end code on WDATA and RDATA; needs new bus signals | fault injection in u_axi_sub | proposed |
+| REC-06 | could | A digest that never comes raises no fault inside the IP. | Add a watchdog on progress. | SM-20 | u_seq | 0.5282 -> 0.5282 FIT, score 100.0 -> 100.0, area 86.96 % | software timeout only (SM-11) | simulation with a stopped state machine | proposed |
 
 ### Effect of further mechanisms
 
@@ -598,20 +747,20 @@ Start: CFG-2 As built, PARA_ASIL_TARGET = 1
 
 | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Area | Score | Failed gates |
 |---|---|---|---|---|---|---|
-| 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | none |
+| 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | none |
 
 Each further mechanism alone:
 
 | Add | Name | SPFM perm. | SPFM trans. | LFM | PMHF (FIT) | Area | Score | Failed gates |
 |---|---|---|---|---|---|---|---|---|
-| SM-17 | Duplicate AXI subordinate | 98.32 % | 99.30 % | 95.40 % | 0.1208 | 92.43 % | 100.0 | none |
-| SM-15 | Duplicate digest selection | 98.82 % | 99.15 % | 95.41 % | 0.1368 | 92.40 % | 100.0 | none |
-| SM-16 | FIFO control check | 97.94 % | 99.13 % | 95.44 % | 0.1485 | 90.61 % | 100.0 | none |
-| SM-18 | Register copy | 97.92 % | 99.13 % | 95.42 % | 0.1487 | 90.56 % | 100.0 | none |
-| SM-05 | Context memory parity | 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | none |
-| SM-06 | FIFO word parity | 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | none |
-| SM-07 | Recompute of each block | 97.90 % | 99.12 % | 95.42 % | 0.1500 | 90.22 % | 100.0 | none |
-| SM-20 | Result watchdog | 97.90 % | 99.12 % | 95.40 % | 0.1500 | 90.39 % | 100.0 | none |
+| SM-17 | Duplicate AXI subordinate | 98.61 % | 99.31 % | 95.10 % | 0.4320 | 88.83 % | 100.0 | none |
+| SM-15 | Duplicate digest selection | 99.14 % | 99.17 % | 95.11 % | 0.4693 | 88.79 % | 100.0 | none |
+| SM-18 | Register copy | 98.34 % | 99.16 % | 95.12 % | 0.5233 | 87.11 % | 100.0 | none |
+| SM-05 | Context memory parity | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | none |
+| SM-06 | FIFO word parity | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | none |
+| SM-07 | Recompute of each block | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.80 % | 100.0 | none |
+| SM-20 | Result watchdog | 98.33 % | 99.14 % | 95.12 % | 0.5282 | 86.96 % | 100.0 | none |
+| SM-16 | FIFO control check | 98.33 % | 99.15 % | 95.11 % | 0.5282 | 87.16 % | 100.0 | none |
 
 CFG-2 reaches every gate (estimate).
 
@@ -619,16 +768,43 @@ Largest residual failure modes that remain at the end of the path:
 
 | Row | Block | Type | Failure mode | DC RF | Residual (FIT) |
 |---|---|---|---|---|---|
-| FM-037 | in fifo storage | transient | data bit wrong | 99.00 % | 0.020776 |
-| FM-022 | u_axi_sub | transient | digest bit wrong | 0.00 % | 0.016973 |
-| FM-058 | u_seq | transient | block bit wrong | 99.00 % | 0.013159 |
-| FM-050 | out fifo storage | transient | data bit wrong | 99.00 % | 0.010548 |
-| FM-070 | u_core512 | transient | register bit wrong | 99.00 % | 0.010070 |
-| FM-082 | u_outp | permanent | wrong digest word | 0.00 % | 0.009142 |
-| FM-080 | u_ctxmem | transient | state bit wrong | 99.00 % | 0.008007 |
-| FM-075 | u_keccak | transient | register bit wrong | 99.00 % | 0.007871 |
+| FM-037 | in fifo storage | transient | data bit wrong | 99.00 % | 0.081754 |
+| FM-022 | u_axi_sub | transient | digest bit wrong | 0.00 % | 0.056375 |
+| FM-058 | u_seq | transient | block bit wrong | 99.00 % | 0.051722 |
+| FM-082 | u_outp | permanent | wrong digest word | 0.00 % | 0.045348 |
+| FM-050 | out fifo storage | transient | data bit wrong | 99.00 % | 0.041506 |
+| FM-070 | u_core512 | transient | register bit wrong | 99.00 % | 0.039595 |
+| FM-080 | u_ctxmem | transient | state bit wrong | 99.00 % | 0.031485 |
+| FM-075 | u_keccak | transient | register bit wrong | 99.00 % | 0.030948 |
 
-## 13. Abbreviations
+## 13. Systematic faults and freedom from interference
+
+Random hardware metrics say nothing about design errors. These activities control them:
+
+| Activity | Status | Evidence or reason | Owner |
+|---|---|---|---|
+| Requirements are traced to design and tests | NOT STATED | - | - |
+| Robust design principles are kept: synchronous, modular, defined after reset | NOT STATED | - | - |
+| RTL coding rules are checked | NOT STATED | - | - |
+| Lint is clean or every finding is explained | NOT STATED | - | - |
+| Clock domain crossings are reviewed | NOT STATED | - | - |
+| Reset domain crossings are reviewed | NOT STATED | - | - |
+| Third-party macros are validated and used within their constraints | NOT STATED | - | - |
+| Functional verification covers every requirement | NOT STATED | - | - |
+| Code and functional coverage are closed | NOT STATED | - | - |
+| Timing constraints and timing are reviewed | NOT STATED | - | - |
+| Netlist is equivalent to the RTL, safety logic is not optimised away | NOT STATED | - | - |
+| Production test and its isolation in operation are reviewed | NOT STATED | - | - |
+| Equivalence, timing and clock crossings are checked again after test insertion and after layout | NOT STATED | - | - |
+| Physical independence is checked in the layout | NOT STATED | - | - |
+| Voltage drop, electromigration and crosstalk are signed off | NOT STATED | - | - |
+| Design rules and layout against schematic are clean | NOT STATED | - | - |
+| Manufacturing test coverage and screening of early failures are defined | NOT STATED | - | - |
+| Characterisation, error injection and qualification are done on silicon | NOT STATED | - | - |
+| Versions of specification, RTL, model and evidence are recorded | NOT STATED | - | - |
+| Confidence in the tools is assessed | NOT STATED | - | - |
+
+## 14. Abbreviations
 
 | Term | Meaning |
 |---|---|

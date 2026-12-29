@@ -165,4 +165,17 @@ Not changed: both cores, Keccak, sequencer, padding, digest selection, AXI subor
 
 Added on 2026-12-27: the analysis of all twelve algorithms with 1 and with 16 contexts, in `all_algorithms/`. It found REC-10, a missing context check of the DMA padding flag, which was fixed on the same day (DEC-055).
 
+Repeated on 2026-12-30 for RTL v0.7, with published failure rates and block sizes from synthesis (**estimate**, recompute not used). It replaces the results of the two ASIL rows above:
+
+| Build | SPFM permanent / transient | LFM | PMHF | Result | IP alone, without SM-11 to SM-14 |
+|---|---|---|---|---|---|
+| ASIL B, 2 contexts, SHA-256 and SHA3-256 | 98.3 % / 99.1 % | 96.4 % | 0.461 of 10 FIT | pass | pass |
+| ASIL B, 1 context, all algorithms | 98.3 % / 99.1 % | 95.1 % | 0.528 of 10 FIT | pass | pass |
+| ASIL B, 16 contexts, all algorithms | 98.8 % / 99.1 % | 97.3 % | 3.14 of 10 FIT | pass | pass |
+| ASIL D, 2 contexts, SHA-256 and SHA3-256 | 99.3 % / 99.6 % | 96.5 % | 0.191 of 1 FIT | pass | fail |
+| ASIL D, 1 context, all algorithms | 99.4 % / 99.6 % | 95.0 % | 0.233 of 1 FIT | pass | fail |
+| ASIL D, 16 contexts, all algorithms | 99.2 % / 99.8 % | 97.3 % | 0.564 of 1 FIT | pass | fail |
+
+At level 2 the error detecting code counts with 99.9 % for upsets of stored bits, under the layout rule of specification 17.3 (DEC-062). With 99 % the 16-context build fails (PMHF 2.79 FIT); the two others still pass. If every compare and code reaches only 90 %, all level 2 builds and the 16-context build of level 1 fail. In the analysis of 2026-12-27 the 16-context build of level 1 missed SG-02 for the IP alone (SPFM permanent 89.9 %, limit 90 %) and the documents did not say so; with the new sizes and rates it is 94.4 %.
+
 Not done: an analysis of masking, a fault injection campaign, foundry failure rates, layout timing, a commercial clock crossing tool.

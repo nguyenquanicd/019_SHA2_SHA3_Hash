@@ -50,4 +50,4 @@ Scope: RTL, specification, register workbook and tests of the SHA2 SHA3 Hash IP.
 ## 5. Limits
 
 - No formal proof was run by this project. The statements above come from simulation and code reading.
-- The synthesis results and the safety figures were made before these RTL changes and were not repeated.
+- The synthesis results and the safety figures were made before these RTL changes. Both were repeated on 2026-12-30 (specification 13 and `safety/`).

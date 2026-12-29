@@ -1,10 +1,10 @@
 {
  "meta": {
   "ip": "VLSIT_SHA2_SHA3_HASH",
-  "version": "0.3",
-  "date": "2026-12-27",
+  "version": "0.4",
+  "date": "2026-12-29",
   "asil": "D",
-  "source_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.6",
+  "source_spec": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md v0.7",
   "selected_config": "CFG-2",
   "source_rtl": {
    "top": "m_vlsit_sha_top",
@@ -158,29 +158,29 @@
   "lifetime_h_source": "assumed 10 000 operating hours",
   "area_overhead_limit": 1.0,
   "area_overhead_limit_source": "assumed; the duplicate alone costs about 0.8",
-  "gates_per_mem_bit": 6,
-  "gates_per_mem_bit_source": "FIFO storage is built from flops"
+  "gates_per_mem_bit": 4.25,
+  "gates_per_mem_bit_source": "flip-flop area of the free 45 nm library"
  },
  "fit_basis": {
   "logic_permanent_per_mgate": {
-   "value": 2.0,
-   "source": "assumed placeholder; replace with foundry data",
-   "confidence": "assumed"
+   "value": 15.07,
+   "source": "ISO 26262-11:2018, 4.6.2.1.1 and Table 2 (former IEC TR 62380): 3.4e-6 FIT for each transistor, 4 transistors for each gate, 10 years after 1998, 1.7 FIT for the process; motor control profile, operating hours only (factor 2.91). The process term is charged to this IP in full (upper bound).",
+   "confidence": "literature"
   },
   "memory_permanent_per_mbit": {
-   "value": 12.0,
-   "source": "assumed placeholder; replace with foundry data",
-   "confidence": "assumed"
+   "value": 67.16,
+   "source": "Same model; the storage is built from flip-flops of 4.25 gates",
+   "confidence": "literature"
   },
   "flop_transient_per_mflop": {
-   "value": 500.0,
-   "source": "assumed placeholder; replace with foundry data",
-   "confidence": "assumed"
+   "value": 1966.0,
+   "source": "R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude",
+   "confidence": "literature"
   },
   "memory_transient_per_mbit": {
-   "value": 524.0,
-   "source": "assumed placeholder; replace with foundry data",
-   "confidence": "assumed"
+   "value": 2062.0,
+   "source": "R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude. The storage is built from flip-flops.",
+   "confidence": "literature"
   }
  },
  "assumptions": [
@@ -231,6 +231,12 @@
    "topic": "Use of the digest",
    "status": "confirmed",
    "text": "Software uses a digest only after it has read sha_irq_raw.flt = 0 after the last beat (decision D-1 of the user, 2026-12-26)."
+  },
+  {
+   "id": "AOU-09",
+   "topic": "Layout of the stored bits",
+   "status": "open",
+   "text": "Layout rule for the storage of both FIFOs and of the context memory (flip-flops): two flip-flops of the same code word (32 data bits with their 7 check bits) are not placed as direct neighbours, side by side in one row or facing each other in the next row. The integrator checks it on the placed netlist. An SRAM macro (PARA_CTX_MEM = 1) is not covered by this analysis. Approved by the user on 2026-12-29 together with 99.9 % coverage of SM-19 for upsets of stored bits."
   }
  ],
  "malfunctions": [
@@ -550,11 +556,11 @@
     "m_vlsit_sha_top",
     "m_vlsit_sha_top.u_sel"
    ],
-   "gates": 57,
+   "gates": 23,
    "flops": 0,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "RST",
@@ -565,11 +571,11 @@
     "m_vlsit_sha_top.u_rst_core",
     "m_vlsit_sha_top.u_rst_apb"
    ],
-   "gates": 1086,
-   "flops": 12,
+   "gates": 22,
+   "flops": 4,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "CSR",
@@ -579,11 +585,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_csr"
    ],
-   "gates": 10838,
+   "gates": 6641,
    "flops": 494,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "AXI",
@@ -593,11 +599,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_axi_sub"
    ],
-   "gates": 2905,
-   "flops": 219,
+   "gates": 2123,
+   "flops": 185,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "INF",
@@ -617,11 +623,11 @@
     "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_wr",
     "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd"
    ],
-   "gates": 5395,
-   "flops": 100,
+   "gates": 1692,
+   "flops": 84,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "INM",
@@ -631,11 +637,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_in_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem"
    ],
-   "gates": 7956,
+   "gates": 31651,
    "flops": 78,
    "mem_bits": 4992,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "OUTF",
@@ -655,11 +661,11 @@
     "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_wr",
     "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_rd"
    ],
-   "gates": 5248,
-   "flops": 93,
+   "gates": 1524,
+   "flops": 79,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "OUTM",
@@ -669,11 +675,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_out_fifo.gen_fifo[0].u_fifo.u_vlsit_sfifo_mem"
    ],
-   "gates": 4212,
+   "gates": 15889,
    "flops": 78,
    "mem_bits": 2496,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "SEQ",
@@ -683,11 +689,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_seq/**"
    ],
-   "gates": 52281,
-   "flops": 2297,
+   "gates": 38653,
+   "flops": 2296,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "C256",
@@ -697,11 +703,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_c256.u_core256"
    ],
-   "gates": 18822,
+   "gates": 23668,
    "flops": 1064,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "C512",
@@ -711,11 +717,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_c512.u_core512"
    ],
-   "gates": 37398,
+   "gates": 48439,
    "flops": 2120,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "CTX",
@@ -725,11 +731,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_ctxmem"
    ],
-   "gates": 8765,
+   "gates": 7892,
    "flops": 627,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "OUTP",
@@ -739,11 +745,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_outp"
    ],
-   "gates": 5079,
-   "flops": 10,
+   "gates": 2288,
+   "flops": 9,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "DMA",
@@ -753,11 +759,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_dma.u_dma"
    ],
-   "gates": 3421,
-   "flops": 145,
+   "gates": 4127,
+   "flops": 146,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "IRQ",
@@ -767,11 +773,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_irq"
    ],
-   "gates": 620,
+   "gates": 558,
    "flops": 47,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed"
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured"
   },
   {
    "id": "SEQB",
@@ -781,11 +787,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_lane_b.u_seq_b/**"
    ],
-   "gates": 52281,
-   "flops": 2297,
+   "gates": 30532,
+   "flops": 2230,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-02"
   },
   {
@@ -797,11 +803,11 @@
     "m_vlsit_sha_top.gen_lane_b.u_sig",
     "m_vlsit_sha_top.gen_lane_b.u_sig_b"
    ],
-   "gates": 7434.0,
+   "gates": 7347,
    "flops": 0,
    "mem_bits": 0,
-   "size_basis": "bit count of the vector (1441 + 8 + 5 + 2 x 512) times 1.5 gates, two instances; the text estimate of the scan (117046) is not plausible",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-02"
   },
   {
@@ -812,11 +818,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_lane_b.gen_c256_b.u_core256_b"
    ],
-   "gates": 18822,
-   "flops": 1064,
+   "gates": 18446,
+   "flops": 1032,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-01"
   },
   {
@@ -827,11 +833,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_lane_b.gen_c512_b.u_core512_b"
    ],
-   "gates": 37398,
-   "flops": 2120,
+   "gates": 38174,
+   "flops": 2056,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-01"
   },
   {
@@ -842,11 +848,11 @@
    "rtl": [
     "m_vlsit_sha_top.u_fault"
    ],
-   "gates": 24260,
-   "flops": 518,
+   "gates": 12443,
+   "flops": 6,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-08"
   },
   {
@@ -857,11 +863,11 @@
    "rtl": [
     "m_vlsit_sha_top.gen_fault_b.u_fault_b"
    ],
-   "gates": 24260,
-   "flops": 518,
+   "gates": 12443,
+   "flops": 6,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-09"
   },
   {
@@ -874,11 +880,11 @@
     "m_vlsit_sha_top.gen_lane_b.gen_outp_b.u_outp_sig",
     "m_vlsit_sha_top.gen_lane_b.gen_outp_b.u_outp_sig_b"
    ],
-   "gates": 5761,
-   "flops": 10,
+   "gates": 2642,
+   "flops": 9,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-15"
   },
   {
@@ -891,11 +897,11 @@
     "m_vlsit_sha_top.gen_axi_b.u_axi_sig",
     "m_vlsit_sha_top.gen_axi_b.u_axi_sig_b"
    ],
-   "gates": 5861,
-   "flops": 219,
+   "gates": 2549,
+   "flops": 185,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-17"
   },
   {
@@ -907,11 +913,11 @@
     "m_vlsit_sha_top.u_in_fifo.gen_ctl.gen_clr_b[0].u_clr_b",
     "m_vlsit_sha_top.u_out_fifo.gen_ctl.gen_clr_b[0].u_clr_b"
    ],
-   "gates": 380,
+   "gates": 332,
    "flops": 17,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-16"
   },
   {
@@ -929,11 +935,11 @@
     "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_rd0",
     "m_vlsit_sha_top.u_ctxmem.gen_edc.u_edc_rd1"
    ],
-   "gates": 7372,
+   "gates": 14680,
    "flops": 0,
    "mem_bits": 0,
-   "size_basis": "RTL scan, text estimate",
-   "size_confidence": "assumed",
+   "size_basis": "synthesis with hierarchy, free 45 nm library (gscl45nm), cell area divided by a NAND2",
+   "size_confidence": "measured",
    "sm": "SM-19"
   },
   {
@@ -1296,13 +1302,13 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1727",
+     "m_vlsit_sha_top.sv:1735",
      "m_vlsit_sha_fault.sv:189",
      "m_vlsit_sha_fault.sv:192"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1338",
+    "m_vlsit_sha_top.sv:1346",
     "m_vlsit_sha_fault.sv:188",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1331,12 +1337,12 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1727",
+     "m_vlsit_sha_top.sv:1735",
      "m_vlsit_sha_fault.sv:207"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1141",
+    "m_vlsit_sha_top.sv:1146",
     "m_vlsit_sha_fault.sv:207",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1371,7 +1377,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_core256.sv:300",
     "m_vlsit_sha_core256.sv:321",
-    "m_vlsit_sha_top.sv:1812"
+    "m_vlsit_sha_top.sv:1820"
    ]
   },
   {
@@ -1398,15 +1404,15 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_seq.sv:1081",
-     "m_vlsit_sha_seq.sv:1086",
-     "m_vlsit_sha_seq.sv:1088"
+     "m_vlsit_sha_seq.sv:1096",
+     "m_vlsit_sha_seq.sv:1101",
+     "m_vlsit_sha_seq.sv:1103"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_seq.sv:1033",
-    "m_vlsit_sha_seq.sv:1074",
-    "m_vlsit_sha_top.sv:1812"
+    "m_vlsit_sha_seq.sv:1048",
+    "m_vlsit_sha_seq.sv:1089",
+    "m_vlsit_sha_top.sv:1820"
    ]
   },
   {
@@ -1557,14 +1563,14 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1791"
+     "m_vlsit_sha_top.sv:1799"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1757",
-    "m_vlsit_sha_top.sv:1728"
+    "m_vlsit_sha_top.sv:1765",
+    "m_vlsit_sha_top.sv:1736"
    ],
-   "rtl_note": "each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1696, m_vlsit_sha_top.sv:1760)"
+   "rtl_note": "each copy takes the soft reset acknowledge of its own sequencer (m_vlsit_sha_top.sv:1704, m_vlsit_sha_top.sv:1768)"
   },
   {
    "id": "SM-10",
@@ -1586,8 +1592,8 @@
    },
    "rtl_evidence": [
     "m_vlsit_csr_sha.sv:144",
-    "m_vlsit_sha_top.sv:1727",
-    "m_vlsit_sha_top.sv:1791"
+    "m_vlsit_sha_top.sv:1735",
+    "m_vlsit_sha_top.sv:1799"
    ]
   },
   {
@@ -1682,12 +1688,12 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1727",
+     "m_vlsit_sha_top.sv:1735",
      "m_vlsit_sha_fault.sv:223"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:1431",
+    "m_vlsit_sha_top.sv:1439",
     "m_vlsit_sha_fault.sv:223",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1722,7 +1728,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_ctx_fifo.sv:379",
     "m_vlsit_sha_ctx_fifo.sv:367",
-    "m_vlsit_sha_top.sv:1813"
+    "m_vlsit_sha_top.sv:1821"
    ]
   },
   {
@@ -1749,12 +1755,12 @@
     "guard": "control of the self-test: register sha_ftst, reset value 0; a set bit raises the fault event itself, so an unintended injection is always reported",
     "hardware": "one xor gate for each checker, counted in the block of the checker; register in u_csr",
     "evidence": [
-     "m_vlsit_sha_top.sv:1727",
+     "m_vlsit_sha_top.sv:1735",
      "m_vlsit_sha_fault.sv:224"
     ]
    },
    "rtl_evidence": [
-    "m_vlsit_sha_top.sv:799",
+    "m_vlsit_sha_top.sv:801",
     "m_vlsit_sha_fault.sv:224",
     "m_vlsit_sha_fault.sv:256"
    ]
@@ -1815,7 +1821,7 @@
    "rtl_evidence": [
     "m_vlsit_sha_ctx_fifo.sv:192",
     "m_vlsit_sha_ctxmem.sv:227",
-    "m_vlsit_sha_top.sv:1812"
+    "m_vlsit_sha_top.sv:1820"
    ]
   },
   {
@@ -3007,7 +3013,9 @@
      "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
     },
     {
-     "sm": "SM-19"
+     "sm": "SM-19",
+     "dc": 0.999,
+     "argument": "all errors of 1 to 3 bits of a code word are found; at most 11.1 % of the errors of 4 or more neighbouring bits are missed (4 of 36 runs of 4). In a neutron test of flip-flops 10 of 1561 upset events changed 4 or more flip-flops with an even number, which gives 99.93 % even when all of them lie in one code word; the layout rule AOU-09 keeps such groups out of one code word. To be confirmed by fault injection"
     }
    ],
    "sm_latent": [
@@ -3365,7 +3373,9 @@
      "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
     },
     {
-     "sm": "SM-19"
+     "sm": "SM-19",
+     "dc": 0.999,
+     "argument": "all errors of 1 to 3 bits of a code word are found; at most 11.1 % of the errors of 4 or more neighbouring bits are missed (4 of 36 runs of 4). In a neutron test of flip-flops 10 of 1561 upset events changed 4 or more flip-flops with an even number, which gives 99.93 % even when all of them lie in one code word; the layout rule AOU-09 keeps such groups out of one code word. To be confirmed by fault injection"
     }
    ],
    "sm_latent": [
@@ -4121,7 +4131,9 @@
      "argument": "one upset of one flop changes one bit of one 32-bit lane, which parity always detects; 10 % is kept for upsets of several neighbouring flops; to be confirmed by fault injection"
     },
     {
-     "sm": "SM-19"
+     "sm": "SM-19",
+     "dc": 0.999,
+     "argument": "all errors of 1 to 3 bits of a code word are found; at most 11.1 % of the errors of 4 or more neighbouring bits are missed (4 of 36 runs of 4). In a neutron test of flip-flops 10 of 1561 upset events changed 4 or more flip-flops with an even number, which gives 99.93 % even when all of them lie in one code word; the layout rule AOU-09 keeps such groups out of one code word. To be confirmed by fault injection"
     }
    ],
    "sm_latent": [
@@ -5513,7 +5525,7 @@
   {
    "id": "REC-03",
    "priority": "should",
-   "finding": "(Implemented in this RTL.) The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:436).",
+   "finding": "(Implemented in this RTL.) The AXI subordinate exists once; the held read beat has no code after the FIFO parity check (m_vlsit_sha_axi_sub.sv:438).",
    "change": "Duplicate the subordinate and compare its outputs.",
    "mechanisms": [
     "SM-17"
@@ -5616,7 +5628,7 @@
   {
    "id": "REC-09",
    "priority": "should",
-   "finding": "The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:265).",
+   "finding": "The DMA padding flag exists once; when a fault sets it and the digest FIFO is empty, a read returns zero words as OKAY (m_vlsit_sha_axi_sub.sv:267).",
    "change": "Duplicate the padding flag and the beat counter behind it and compare them.",
    "mechanisms": [],
    "blocks": [
@@ -5625,6 +5637,21 @@
    "alternative": "build without DMA (PARA_DMA = 0), or software compares the number of valid words with the digest length",
    "verification": "fault injection in reg_pad and reg_left",
    "status": "proposed"
+  },
+  {
+   "id": "REC-11",
+   "priority": "must",
+   "finding": "(Implemented in this RTL.) When a core and its duplicate reported done in different cycles, the fault event came, but the block was stored and the done event was set. It was a systematic fault of the design; the digest value was right in this case.",
+   "change": "The sequencer remembers a mismatch in any cycle of the block and drops the block (reg_be_mm in m_vlsit_sha_seq.sv). DEC-061.",
+   "mechanisms": [
+    "SM-01"
+   ],
+   "blocks": [
+    "SEQ"
+   ],
+   "alternative": "compare the done signals only",
+   "verification": "TEST-051 (fault_skew64 and three more suites)",
+   "status": "done"
   }
  ],
  "rtl_candidates": {
@@ -5726,30 +5753,76 @@
  "open_issues": [
   {
    "id": "OI-01",
-   "text": "All failure rates are assumptions.",
+   "text": "The failure rates are published values for other processes (ISO 26262-11 model, 65 nm flip-flop measurements), not foundry data.",
    "owner": "foundry contact",
-   "impact": "absolute failure rates are not usable for sign-off"
+   "impact": "the absolute failure rates are not usable for sign-off"
   },
   {
    "id": "OI-02",
    "text": "The scan covers SHA-2 with one context; All algorithms with 1 and with 16 contexts are analysed in `safety/all_algorithms/`; masking is not analysed.",
    "owner": "user",
    "impact": "a build with masking needs its own scan"
+  },
+  {
+   "id": "OI-03",
+   "text": "The 99.9 % coverage of SM-19 for stored bits rests on published multi-bit upset data of 65 nm flip-flops and on the layout rule AOU-09. No fault injection and no layout exists yet.",
+   "owner": "integrator",
+   "impact": "with 99 % coverage the result for many contexts changes, see the configuration section"
   }
  ],
  "sections": {
-  "summary_vi": "**Mức mục tiêu ASIL D, RTL với `PARA_ASIL_TARGET` = 2. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng, độ bao phủ và kích thước khối là giả định.**\n\n- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 99.2 %, SPFM transient 99.2 %, LFM 95.7 %, PMHF 0.088 FIT.\n- Cơ chế mới đã có trong RTL: mã phát hiện lỗi (SM-19), bản sao khối chọn digest (SM-15), kiểm tra điều khiển FIFO (SM-16), bản sao khối AXI (SM-17). REC-07 đã sửa: mỗi khối giám sát lỗi dùng tín hiệu soft reset của sequencer riêng.\n- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **KHÔNG ĐẠT**. SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT. Vì vậy AOU-02, AOU-03 và AOU-04 là điều kiện bắt buộc cho bên tích hợp.\n- Để so sánh, bản an toàn trước thay đổi này (`PARA_ASIL_TARGET` = 0, bật mọi tùy chọn): **KHÔNG ĐẠT**. SPFM permanent 87.9 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.564 FIT.\n- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu chỉ đạt 90 %, kết quả là **KHÔNG ĐẠT** (SPFM permanent 95.1 %). Cần fault injection để xác nhận.\n- Chỉ phân tích bản SHA-2 với một context. Bản đủ 12 thuật toán với 1 và 16 context có tài liệu riêng trong `safety/all_algorithms/`. Masking chưa được phân tích.",
-  "scope": "The element is the hash accelerator with `PARA_ASIL_TARGET` = 2, all SHA-2 algorithms and one context. SHA-3, SHAKE, masking and more than one context are not built in this configuration. All twelve algorithms with 1 and with 16 contexts have their own documents in `safety/all_algorithms/`; masking is not analysed (OI-02). Security properties are not part of this analysis.\n\nBlock sizes are estimates from the RTL text, not synthesis results of each block. Check of the total: the model has about 393 thousand gate equivalents including the FIFO storage, the FreePDK45 netlist of the same build has 332 thousand (cell area divided by the area of a NAND2 gate), so the model is about 18 % larger. The scan value of the sequencer compare vector (117046 gates) is replaced by a count of its bits (7434), because the scan multiplied the width of the whole vector by its number of terms.",
-  "assumptions": "An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: FAIL (estimate), SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT.",
+  "summary_vi": "**Mức mục tiêu ASIL D, RTL v0.7 với `PARA_ASIL_TARGET` = 2. Mọi kết quả là ƯỚC LƯỢNG (ESTIMATE): tỉ lệ hỏng lấy từ số liệu đã công bố của công nghệ khác, độ bao phủ là giả định, kích thước khối lấy từ tổng hợp với thư viện 45 nm miễn phí.**\n\n- RTL hiện tại (CFG-2, không dùng recompute): **ĐẠT**. SPFM permanent 99.3 %, SPFM transient 99.6 %, LFM 96.5 %, PMHF 0.191 FIT.\n- Riêng IP, không tính các cơ chế ở mức SoC và phần mềm (SM-11 đến SM-14): **KHÔNG ĐẠT**. SPFM permanent 96.0 %, SPFM transient 96.5 %, LFM 96.5 %, PMHF 0.533 FIT. Không đạt ở: SG-01: SPFM permanent; SG-02: SPFM permanent, SPFM transient. Vì vậy AOU-02, AOU-03 và AOU-04 là điều kiện bắt buộc cho bên tích hợp.\n- SM-19 dùng 99,9 % cho lỗi lật bit lưu trong FIFO và context memory, kèm quy tắc layout AOU-09 (duyệt ngày 2026-12-29). Nếu không theo quy tắc này và chỉ tính 99 %: **ĐẠT**, PMHF 0.311 FIT.\n- SM-19 phải đạt ít nhất 98.1 % độ bao phủ thì cấu hình này mới đạt (đang dùng 99,9 % cho lỗi lật bit lưu).\n- Để so sánh, `PARA_ASIL_TARGET` = 0 với mọi tùy chọn: **KHÔNG ĐẠT**. SPFM permanent 86.0 %, SPFM transient 95.6 %, LFM 92.6 %, PMHF 2.469 FIT.\n- Rủi ro chính: các bộ so sánh và mã phát hiện lỗi được giả định bao phủ 99 %. Nếu tất cả chỉ đạt 90 %, kết quả là **KHÔNG ĐẠT** (SPFM permanent 94.6 %). Cần fault injection để xác nhận.\n- Cấu hình phân tích: các thuật toán SHA-2, một context, bus 64 bit. Masking, SRAM cho context và bus 32/128 bit chưa được phân tích.",
+  "scope": "The element is the hash accelerator with `PARA_ASIL_TARGET` = 2, all SHA-2 algorithms, one context and a 64-bit data bus. Masking, a context memory in SRAM and the 32-bit and 128-bit buses are not analysed (OI-02). Security properties are not part of this analysis.\n\nBlock sizes come from a synthesis of this build with its hierarchy kept (Yosys, free 45 nm library FreePDK45, before placement): about 357 thousand gate equivalents including the storage bits. A synthesis for the real library gives other absolute sizes.",
+  "assumptions": "An Assumption of Use with status `open` must be confirmed by the integrator. CFG-2 is credited with SM-11 to SM-14, which are outside the IP. Without them: FAIL (estimate), SPFM permanent 96.0 %, SPFM transient 96.5 %, LFM 96.5 %, PMHF 0.533 FIT. Missed: SG-01: SPFM permanent; SG-02: SPFM permanent, SPFM transient.",
   "malfunctions": "Found with the guide words on the hash function, the result transfer and the completion report.",
   "safety_goals": "The goals are assumed goals of a Safety Element out of Context and were approved for this analysis on 2026-12-26. The target level can be selected with `PARA_ASIL_TARGET`: a second document set exists for ASIL B.",
   "requirements": "Requirements for mechanisms with the state `absent` describe hardware that this build does not have.",
   "mechanisms": "SM-05 and SM-06 (parity of the memories) exist in the RTL but are not built at this level; SM-19 replaces them. SM-18 and SM-20 are not in the RTL. SM-11 to SM-14 belong to software and SoC. In the route diagrams the span of SM-17 ends at the bus manager because the signals are covered up to the port; the compare itself is inside the IP, and one wrong beat can pass before the alarm (DEC-053).\n\nA pointer error of a FIFO is found by the order number in the code (SM-19), not by a copy of the pointers. The simulation moves the read pointer by one word in both directions and finds the fault (TEST-033).\n\nParity counts as 60 % in general. Rows for a single upset of a stored bit use 90 %, because one changed bit is always detected; the rest is kept for upsets of neighbouring bits. Fault injection must confirm this.",
   "dfa": "The duplicates share clock, reset, registers and the FIFO word. A layout separation of the duplicates is not proven.",
-  "fmeda": "The shares of failure modes follow the flop counts and the logic function of each block. Against version 0.1 three things changed, all because the RTL changed: the check bits are 7 of 39 stored bits instead of 1 of 33; the order counters of a FIFO are a row of their own; a lost or repeated FIFO word is credited to SM-19 as well as to SM-16. The rates and the coverage values are those of version 0.1.",
-  "configs": "As built (CFG-2): PASS (estimate), SPFM permanent 99.2 %, SPFM transient 99.2 %, LFM 95.7 %, PMHF 0.088 FIT. For the IP alone: FAIL (estimate), SPFM permanent 96.7 %, SPFM transient 98.1 %, LFM 95.8 %, PMHF 0.229 FIT.\n\nWith recompute (CFG-3): PASS (estimate), SPFM permanent 99.2 %, SPFM transient 99.2 %, LFM 95.7 %, PMHF 0.088 FIT.\n\nReference, the build without a level and with all options (CFG-1): FAIL (estimate), SPFM permanent 87.9 %, SPFM transient 95.6 %, LFM 92.8 %, PMHF 0.564 FIT.\n\nSensitivity: with 90 % instead of 99 % coverage of every compare and of the code the as-built result is FAIL (estimate), SPFM permanent 95.1 %, transient 94.1 %.",
-  "verification": "No fault injection campaign was run. The regression passes (85 of 85 suites, 23 of them for the safety levels), with directed faults for each new mechanism (TEST-032 to TEST-037), and 14 of 14 mutants without or with a wrong check are found. These simulations prove the function of the mechanisms in the RTL, not their coverage.",
-  "open_issues": "The foundry failure rates replace the assumed values before any use of the absolute numbers.",
+  "fmeda": "The shares of failure modes follow the flop counts and the logic function of each block and did not change against version 0.3. New in version 0.4: published failure rates instead of assumed ones, and block sizes from synthesis instead of the RTL text. The rates were fixed before any result was calculated. SM-19 counts as 99.9 % in the rows of upsets of stored bits (FM-037, FM-050, FM-075); this value was approved after its effect was known, and AOU-09 is its condition. A systematic fault of the design is not part of an FMEDA: see REC-10 and REC-11.\n\nPublished sources: ISO 26262-11:2018, 4.6.2.1.1; soft error rate of flip-flops, https://www-vlsi.es.kit.ac.jp/thesis/papers/pdfs/TNS_2011_12_yamamoto.pdf ; share of alpha particles and of combinational logic, https://past.date-conference.com/date17/files/proceedings/2014/pdffiles/02.7_1.pdf ; upsets of several flip-flops, https://jaxa.repo.nii.ac.jp/record/4328/files/61889034.pdf .",
+  "configs": "As built (CFG-2): PASS (estimate), SPFM permanent 99.3 %, SPFM transient 99.6 %, LFM 96.5 %, PMHF 0.191 FIT. For the IP alone: FAIL (estimate), SPFM permanent 96.0 %, SPFM transient 96.5 %, LFM 96.5 %, PMHF 0.533 FIT. Missed: SG-01: SPFM permanent; SG-02: SPFM permanent, SPFM transient.\n\nWith recompute (CFG-3): PASS (estimate), SPFM permanent 99.3 %, SPFM transient 99.6 %, LFM 96.5 %, PMHF 0.191 FIT.\n\nReference, the build without a level and with all options (CFG-1): FAIL (estimate), SPFM permanent 86.0 %, SPFM transient 95.6 %, LFM 92.6 %, PMHF 2.469 FIT.\n\nSensitivity: with 90 % coverage of every compare and of the code the result is FAIL (estimate), SPFM permanent 94.6 %, transient 93.8 %.\n\nWithout the layout rule AOU-09, with 99 % for SM-19 in all rows: PASS (estimate), SPFM permanent 99.3 %, SPFM transient 99.3 %, LFM 96.5 %, PMHF 0.311 FIT.\n\nThe build passes as long as SM-19 reaches at least 98.1 % coverage, all other values unchanged; used: 99.9 % for upsets of stored bits, 99 % for all other rows.",
+  "verification": "No fault injection campaign was run. The regression of the delivered RTL passes (101 of 101 suites, 26 of them for the safety levels), with directed faults for each mechanism (TEST-032 to TEST-037, TEST-051, TEST-054). In the campaign of 2026-12-29, 65 of 68 planted bugs are caught; the three others are explained in the mutation report. These simulations prove the function of the mechanisms, not their coverage.",
+  "open_issues": "The foundry failure rates replace the published values before any use of the absolute numbers.",
   "recommendations": "Recommendations with the state `done` are part of this RTL. The others are open; each needs a separate approval."
+ },
+ "base_rate": {
+  "method": "published values: reliability handbook model for permanent faults, beam measurements for soft errors",
+  "technology": "45 nm bulk CMOS assumed (free library); the flip-flop measurement is 65 nm",
+  "mission_profile": "motor control profile of ISO 26262-11, Figure 16; rate for each operating hour",
+  "junction_temp_c": "58.27, 86.27 and 111.27 (ambient temperature of the profile plus 26.27)",
+  "confidence_level": "not stated by the sources; expected values",
+  "soft_error_conditions": "ground level, 1.2 V class core supply, standard package materials; no derating for altitude or voltage",
+  "package": "not included; belongs to the integrator",
+  "scaling": "no scaling from 65 nm to 45 nm; FIT/Mbit is counted with 2^20 bits",
+  "set_reason": "In the processor of Ebrahimi et al. (DATE 2014, 45 nm) combinational logic gave well below 1 % of all soft errors; no published rate for each gate was found",
+  "die_model": {
+   "result_key": "logic_permanent_per_mgate",
+   "areas": [
+    {
+     "name": "one million gates, 4 transistors each",
+     "fit_per_transistor": 3.4e-06,
+     "transistors": 4000000.0
+    }
+   ],
+   "years_since_1998": 10,
+   "process_fit": 4.7672,
+   "arrhenius_k": 3481.4,
+   "reference_k": 328,
+   "phases": [
+    {
+     "tj_c": 58.27,
+     "hours": 0.02
+    },
+    {
+     "tj_c": 86.27,
+     "hours": 0.015
+    },
+    {
+     "tj_c": 111.27,
+     "hours": 0.023
+    }
+   ],
+   "off_hours": 0
+  }
  }
 }
