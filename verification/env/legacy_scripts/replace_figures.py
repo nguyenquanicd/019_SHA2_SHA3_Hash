@@ -3,7 +3,7 @@ The sketches are kept in figures/spec_sketch/. Run after wf_tool.py. All simulat
 import glob, json, os, shutil, subprocess, sys
 IP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IP = os.path.dirname(IP)
-SV = 'C:/Users/PC/.claude/skills/vlsit-asic-ip-microspec/scripts/vlsit_waveform_svg.py'
+SV = 'tools/.claude/skills/vlsit-asic-ip-microspec/scripts/vlsit_waveform_svg.py'
 os.makedirs(IP + '/figures/spec_sketch', exist_ok=True)
 for jp in sorted(glob.glob(IP + '/verification/waveforms_sim/wf_0*.json')):
     stem = os.path.basename(jp)[:-5]

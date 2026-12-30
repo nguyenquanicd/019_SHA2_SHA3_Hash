@@ -13,7 +13,7 @@ import simlib as S
 
 VER = S.VER
 IP = os.path.dirname(VER)
-SK = 'C:/Users/PC/.claude/skills/vlsit-rtl-generator/scripts'
+SK = 'tools/.claude/skills/vlsit-rtl-generator/scripts'
 PY = sys.executable
 
 

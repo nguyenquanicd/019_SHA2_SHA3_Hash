@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOL = r'C:\Users\PC\.claude\skills\vlsit-asic-ip-microspec\scripts\vlsit_waveform_svg.py'
+TOOL = r'tools/.claude/skills/vlsit-asic-ip-microspec/scripts/vlsit_waveform_svg.py'
 
 CLK = ('i_clk_core', 'p')
 W = {}

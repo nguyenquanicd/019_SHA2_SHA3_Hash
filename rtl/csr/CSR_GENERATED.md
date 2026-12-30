@@ -4,9 +4,9 @@ Do not edit these files by hand (rule R-073). Change the workbook and run `vlsit
 
 | Item | Value |
 |---|---|
-| Generator | C:\AIUsage\sessions\2026-12-23_sha-spec-rtl-review\data\csr\gen35\CSR_Generation.py |
+| Generator | work/data/csr/gen35/CSR_Generation.py |
 | Generator commit | 7230ab2 |
-| Workbook | C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\019_SHA2_SHA3_Hash\spec\csr\VLSIT_SHA2_SHA3_HASH_CSR.xlsx |
+| Workbook | spec/csr/VLSIT_SHA2_SHA3_HASH_CSR.xlsx |
 | Workbook SHA-256 | 3f26712081f63abdf2924605e74c67adc2ffcad85c05b097720dbc420ec51840 |
 | Sheet | ASYNC_CSR |
 | Module | m_vlsit_csr_sha |

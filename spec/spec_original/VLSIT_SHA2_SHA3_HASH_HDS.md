@@ -125,7 +125,7 @@ The two applications below were named by the user on 2026-11-09 (the classes, "s
 6. The protocol revision, role and optional-signal configuration are fixed in 6.3.
 7. Conflicts are resolved through an explicit decision in section 20.
 
-**Naming rule:** the default naming rule of vlsit-rtl-generator (VLSIT_RTL_Design_Rule.md v2, section 2), path `C:\Users\PC\.claude\skills\vlsit-asic-ip-microspec\reference\templates\VLSIT_RTL_Design_Rule.md`, version v2 (rule R-026). The user did not name another rule (ASM-007).
+**Naming rule:** the default naming rule of vlsit-rtl-generator (VLSIT_RTL_Design_Rule.md v2, section 2), path `tools/.claude/skills/vlsit-asic-ip-microspec/reference/templates/VLSIT_RTL_Design_Rule.md`, version v2 (rule R-026). The user did not name another rule (ASM-007).
 
 ### 2.3 Compliance declaration
 

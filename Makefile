@@ -1,8 +1,8 @@
 # 019_SHA2_SHA3_Hash - RTL lint, rule check and regression.
 # Run with GNU make (MSYS2/Git Bash on Windows). OSS CAD Suite is used for Verilator/slang/iverilog.
-PY       ?= C:/Users/PC/AppData/Local/Programs/Python/Python312/python.exe
-SKILL    ?= C:/Users/PC/.dsh/skills/vlsit-rtl-generator/scripts
-OSSCAD   ?= C:/Tools/oss-cad-suite
+PY       ?= python
+SKILL    ?= tools/.dsh/skills/vlsit-rtl-generator/scripts
+OSSCAD   ?= tools/oss-cad-suite
 
 # Put OSS CAD Suite bin/ and lib/ on PATH so iverilog/vvp find their DLLs.
 ifneq ($(strip $(OSSCAD)),)

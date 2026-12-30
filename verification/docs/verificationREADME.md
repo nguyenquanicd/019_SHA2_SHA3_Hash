@@ -28,7 +28,7 @@ port names, widths, parameters and the observation points named in `tb/tb_sha_to
 
 ## How to run
 
-Tools: Python 3, Verilator 5.053 (OSS CAD Suite, `C:/Tools/oss-cad-suite`) with the msys64 `g++`; paths are set in `scripts/simlib.py`.
+Tools: Python 3, Verilator 5.053 (OSS CAD Suite, `tools/oss-cad-suite`) with the msys64 `g++`; paths are set in `scripts/simlib.py`.
 Windows needs the `python3` shim, `TMPDIR` and `VERILATOR_ROOT` that `simlib.env_for` creates. Free disk space is needed (a build is about 250 MB; suite builds are deleted after the run).
 
 ```

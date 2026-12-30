@@ -18,7 +18,7 @@ import vec_lib as V
 VER = S.VER
 FIG = os.path.dirname(VER) + '/figures'
 EVD = VER + '/waveforms_sim'
-SVGTOOL = 'C:/Users/PC/.claude/skills/vlsit-asic-ip-microspec/scripts/vlsit_waveform_svg.py'
+SVGTOOL = 'tools/.claude/skills/vlsit-asic-ip-microspec/scripts/vlsit_waveform_svg.py'
 
 # Names used in the specification figures that are conceptual (not a net of the RTL) or are named differently.
 # 'or:' = OR of the listed leaf paths (dut-relative), 'ne0:' = any bit set, 'map:' = value mapping of an encoding.

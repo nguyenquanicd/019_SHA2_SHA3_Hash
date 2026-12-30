@@ -11,8 +11,8 @@ IP = os.path.dirname(VER)
 RTL = IP + '/rtl'
 TB = VER + '/tb'
 WORK = VER + '/work'
-VBIN = 'C:/Tools/oss-cad-suite/bin/verilator_bin.exe'
-MSYS = os.environ.get('VLSIT_MSYS64', 'C:/Users/PC/Tools/msys64').replace(chr(92), '/')
+VBIN = 'tools/oss-cad-suite/bin/verilator_bin.exe'
+MSYS = os.environ.get('VLSIT_MSYS64', 'tools/msys64').replace(chr(92), '/')
 GXX = MSYS + '/ucrt64/bin'
 
 
@@ -28,8 +28,8 @@ def env_for(bdir):
     with open(shim, 'w', newline=chr(10)) as fh:
         fh.write('#!/bin/bash' + chr(10) + 'exec "%s" "$@"' % sys.executable.replace(chr(92), '/') + chr(10))
     env = dict(os.environ)
-    env.update(TMP=bdir + '/tmp', TEMP=bdir + '/tmp', TMPDIR=bdir + '/tmp', VERILATOR_ROOT='C:/Tools/oss-cad-suite/share/verilator')
-    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, 'C:/Tools/oss-cad-suite/bin', MSYS + '/usr/bin', env['PATH']])
+    env.update(TMP=bdir + '/tmp', TEMP=bdir + '/tmp', TMPDIR=bdir + '/tmp', VERILATOR_ROOT='tools/oss-cad-suite/share/verilator')
+    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, 'tools/oss-cad-suite/bin', MSYS + '/usr/bin', env['PATH']])
     return env
 
 
