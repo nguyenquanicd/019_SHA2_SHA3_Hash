@@ -11,7 +11,7 @@
      "condition": "enabled, the context takes words, room for a burst and no open burst of another context",
      "limit_cycles": 3,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3, DEC-057",
-     "hits": 505387,
+     "hits": 505549,
      "fails": 0
     },
     {
@@ -19,7 +19,7 @@
      "condition": "enabled, a whole burst of digest words waits and no open burst of another context",
      "limit_cycles": 3,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3, DEC-057",
-     "hits": 440063,
+     "hits": 440270,
      "fails": 0
     },
     {
@@ -27,7 +27,7 @@
      "condition": "the burst timer has run out and digest words are left",
      "limit_cycles": 8,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3",
-     "hits": 579697,
+     "hits": 580732,
      "fails": 0
     }
    ],
@@ -44,8 +44,8 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 440,
-    "total": 1212,
+    "covered": 522,
+    "total": 1262,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -62,7 +62,7 @@
      "condition": "enabled, not locked, and a context has a complete or a final block in its input FIFO",
      "limit_cycles": 1070,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.4",
-     "hits": 281423,
+     "hits": 281685,
      "fails": 0
     },
     {
@@ -70,7 +70,7 @@
      "condition": "all words of a context are read after final",
      "limit_cycles": 3210,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.1, 10.4",
-     "hits": 40292,
+     "hits": 40462,
      "fails": 0
     }
    ],
@@ -85,8 +85,8 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 4209,
-    "total": 8478,
+    "covered": 12645,
+    "total": 24222,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -103,7 +103,7 @@
      "condition": "the last write beat was taken",
      "limit_cycles": 2000,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3 REQ-IF-001",
-     "hits": 227854,
+     "hits": 228061,
      "fails": 0
     },
     {
@@ -111,7 +111,7 @@
      "condition": "a read address was taken",
      "limit_cycles": 3000,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3 REQ-IF-001",
-     "hits": 46020,
+     "hits": 46171,
      "fails": 0
     }
    ],
@@ -126,8 +126,8 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 1918,
-    "total": 2446,
+    "covered": 4243,
+    "total": 5104,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -144,7 +144,7 @@
      "condition": "a word was pushed",
      "limit_cycles": 2,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.4",
-     "hits": 40311,
+     "hits": 40493,
      "fails": 0
     },
     {
@@ -152,7 +152,7 @@
      "condition": "a FIFO of 64 words was cleared",
      "limit_cycles": 82,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.4, DEC-021",
-     "hits": 97456,
+     "hits": 98278,
      "fails": 0
     }
    ],
@@ -167,8 +167,8 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 3558,
-    "total": 3620,
+    "covered": 6220,
+    "total": 8932,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -185,7 +185,7 @@
      "condition": "a digest word waits and its FIFO has room",
      "limit_cycles": 5,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.1, 10.4",
-     "hits": 524628,
+     "hits": 525688,
      "fails": 0
     }
    ],
@@ -200,8 +200,8 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 514,
-    "total": 720,
+    "covered": 2012,
+    "total": 3248,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -218,7 +218,7 @@
      "condition": "an APB access phase has started",
      "limit_cycles": 400,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 6.3 REQ-IF-003",
-     "hits": 2332389,
+     "hits": 2339690,
      "fails": 0
     },
     {
@@ -226,7 +226,7 @@
      "condition": "a command bit is set, for seed after the masked block",
      "limit_cycles": 8,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.2, DEC-056",
-     "hits": 124605,
+     "hits": 125271,
      "fails": 0
     }
    ],
@@ -242,7 +242,7 @@
    },
    "toggle": {
     "min_pct": 90,
-    "covered": 3864,
+    "covered": 4078,
     "total": 5490,
     "excluded": 0,
     "reason": "",
@@ -260,7 +260,7 @@
      "condition": "the seed was loaded",
      "limit_cycles": 40,
      "source": "spec/VLSIT_SHA2_SHA3_HASH_HDS.md 10.2 OP-009",
-     "hits": 401,
+     "hits": 404,
      "fails": 0
     }
    ],
@@ -291,8 +291,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 1574,
-    "total": 1846,
+    "covered": 4044,
+    "total": 4358,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -307,7 +307,7 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 403,
+    "covered": 668,
     "total": 1128,
     "excluded": 0,
     "reason": "",
@@ -323,8 +323,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 5493,
-    "total": 5500,
+    "covered": 8242,
+    "total": 8250,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -339,8 +339,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 629,
-    "total": 636,
+    "covered": 946,
+    "total": 954,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -355,8 +355,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 293,
-    "total": 300,
+    "covered": 442,
+    "total": 450,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -371,8 +371,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 430,
-    "total": 434,
+    "covered": 989,
+    "total": 1302,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -387,7 +387,7 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 440,
+    "covered": 468,
     "total": 544,
     "excluded": 0,
     "reason": "",
@@ -403,8 +403,8 @@
    "random_test": {},
    "toggle": {
     "min_pct": 90,
-    "covered": 2234,
-    "total": 4396,
+    "covered": 6800,
+    "total": 7790,
     "excluded": 0,
     "reason": "",
     "approver": ""
@@ -2194,6 +2194,130 @@
     "irq",
     "dma",
     "core256"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "axi_rules64",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "dma",
+    "core256",
+    "keccak_dom",
+    "prng"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "axi_rules32",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "dma",
+    "core256",
+    "keccak_dom",
+    "prng"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "axi_rules_in16",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "dma",
+    "core256"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "asil_d_axi_out64",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "core256",
+    "core512",
+    "fault"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "asil_d_axi_out32",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "core256",
+    "core512",
+    "fault"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "asil_b_ent64",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "core256",
+    "core512",
+    "keccak_dom",
+    "prng",
+    "fault"
+   ],
+   "result": "pass"
+  },
+  {
+   "id": "asil_d_ent64",
+   "blocks": [
+    "seq",
+    "axi_sub",
+    "ctx_fifo",
+    "outp",
+    "csr",
+    "ctxmem",
+    "pad",
+    "irq",
+    "core256",
+    "core512",
+    "keccak_dom",
+    "prng",
+    "fault"
    ],
    "result": "pass"
   }
@@ -5741,7 +5865,7 @@
    "relation": "other",
    "variant": "sha512",
    "suite": "inter_blkm32",
-   "hits": 6,
+   "hits": 5,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -5761,7 +5885,7 @@
    "relation": "other",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 8,
+   "hits": 9,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -5961,7 +6085,7 @@
    "relation": "other",
    "variant": "sha256",
    "suite": "inter_blkm32",
-   "hits": 14,
+   "hits": 13,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -6001,7 +6125,7 @@
    "relation": "other",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 128,
+   "hits": 129,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -6061,7 +6185,7 @@
    "relation": "own",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 56,
+   "hits": 57,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -6361,7 +6485,7 @@
    "relation": "other",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 29,
+   "hits": 28,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -6661,7 +6785,7 @@
    "relation": "own",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 133,
+   "hits": 117,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -7141,7 +7265,7 @@
    "relation": "own",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 62,
+   "hits": 63,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -7461,7 +7585,7 @@
    "relation": "own",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 268,
+   "hits": 267,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -7621,7 +7745,7 @@
    "relation": "own",
    "variant": "keccak",
    "suite": "inter_blkm32",
-   "hits": 238,
+   "hits": 236,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -8891,7 +9015,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1058,
+   "hits": 1056,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -8911,7 +9035,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 529,
+   "hits": 530,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -8931,7 +9055,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1058,
+   "hits": 1056,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -8971,7 +9095,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 181,
+   "hits": 182,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -8991,7 +9115,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1058,
+   "hits": 1056,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9051,7 +9175,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 33,
+   "hits": 31,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9231,7 +9355,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1230,
+   "hits": 1226,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9251,7 +9375,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1453,
+   "hits": 1449,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9271,7 +9395,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1432,
+   "hits": 1428,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9291,7 +9415,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 482,
+   "hits": 484,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9331,7 +9455,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 867,
+   "hits": 866,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9391,7 +9515,7 @@
    "relation": "own",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 27,
+   "hits": 24,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9611,7 +9735,7 @@
    "relation": "other",
    "variant": "hash",
    "suite": "inter_blkm32",
-   "hits": 18,
+   "hits": 19,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9751,7 +9875,7 @@
    "relation": "other",
    "variant": "shake",
    "suite": "inter_blkm32",
-   "hits": 23,
+   "hits": 24,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -9831,7 +9955,7 @@
    "relation": "own",
    "variant": "shake",
    "suite": "inter_blkm32",
-   "hits": 27,
+   "hits": 43,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10111,7 +10235,7 @@
    "relation": "own",
    "variant": "shake",
    "suite": "inter_blkm32",
-   "hits": 480,
+   "hits": 482,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10261,7 +10385,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 59,
+   "hits": 58,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10321,7 +10445,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 45,
+   "hits": 44,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10332,16 +10456,6 @@
    "variant": "any",
    "suite": "inter_blkm32",
    "hits": 8,
-   "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
-  },
-  {
-   "block": "prng",
-   "operation": "block_request",
-   "state": "unseeded",
-   "relation": "all",
-   "variant": "any",
-   "suite": "inter_blkm32",
-   "hits": 2,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10361,7 +10475,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 540,
+   "hits": 543,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10371,7 +10485,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 19,
+   "hits": 18,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10391,7 +10505,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1099,
+   "hits": 1095,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10431,7 +10545,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 1243,
+   "hits": 1239,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10551,7 +10665,7 @@
    "relation": "all",
    "variant": "any",
    "suite": "inter_blkm32",
-   "hits": 78,
+   "hits": 77,
    "observed_by": "the next digest of the context that owns the state (hashlib) and the progress checks of sha_inter_cov.sv"
   },
   {
@@ -10631,7 +10745,7 @@
    "relation": "all",
    "variant": "one",
    "suite": "inter_blkm32",
-   "hits": 281,
+   "hits": 282,
    "observed_by": "CSR-01 and CSR-03 compare the raw bits after the write"
   },
   {
@@ -11303,6 +11417,14 @@
    "relation": "all",
    "variant": "hash",
    "reason": "the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1)"
+  },
+  {
+   "block": "prng",
+   "operation": "block_request",
+   "state": "unseeded",
+   "relation": "all",
+   "variant": "any",
+   "reason": "a masked message is not opened without a seed, so no masked block exists before it (DEC-064)"
   }
  ],
  "mutants": [
@@ -11830,22 +11952,6 @@
    "id": "S02_seed_starved",
    "block": "seq",
    "suite": "inter_seed64",
-   "result": "caught",
-   "reason": "",
-   "approver": ""
-  },
-  {
-   "id": "F03b_late_gate_ignored",
-   "block": "axi_sub",
-   "suite": "fault_gate64",
-   "result": "caught",
-   "reason": "",
-   "approver": ""
-  },
-  {
-   "id": "F03e_both_gate_layers_removed",
-   "block": "axi_sub",
-   "suite": "fault_gate64",
    "result": "caught",
    "reason": "",
    "approver": ""

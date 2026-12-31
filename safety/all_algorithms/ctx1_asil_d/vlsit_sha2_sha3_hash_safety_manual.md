@@ -4,12 +4,12 @@ For the integrator of this element. The analysis behind it is in the safety spec
 
 | Item | Value |
 |---|---|
-| Version / date | 0.4 / 2026-12-29 |
+| Version / date | 0.5 / 2026-12-31 |
 | Capability | ASIL D |
 | Development | Safety Element out of Context (SEooC) |
 | Configuration | CFG-2 As built, PARA_ASIL_TARGET = 2 |
 | Result | PASS (estimate, not for sign-off) |
-| PMHF of the weakest goal | 0.2334 FIT |
+| PMHF of the weakest goal | 0.2333 FIT |
 | Share of the item target used as budget | 10.00 % |
 | Operating hours | 10000 |
 | Multiple-point fault detection interval | NOT STATED |
@@ -90,11 +90,11 @@ For each row with an error injection: bring the element into the state that the 
 
 | Config | Mechanisms | Result | Area | PMHF (FIT) | Note |
 |---|---|---|---|---|---|
-| CFG-0 | none | FAIL | 0.00 % | 33.7465 | reference point |
-| CFG-1 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-05, SM-06, SM-07, SM-11, SM-12, SM-13, SM-14 | FAIL | 73.48 % | 2.5709 | reference: the safety build before this change, recompute used |
-| CFG-2 (this manual) | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-11, SM-12, SM-13, SM-14 | PASS | 90.97 % | 0.2334 | recompute not used |
-| CFG-3 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-07, SM-11, SM-12, SM-13, SM-14 | PASS | 90.97 % | 0.2334 | also PARA_FAULT_REDO = 1 and sha_sec.fredo = 1 |
-| CFG-4 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-11, SM-12, SM-13, SM-14, SM-18, SM-20 | PASS | 91.43 % | 0.2285 | register copy and watchdog, not in the RTL |
+| CFG-0 | none | FAIL | 0.00 % | 33.7386 | reference point |
+| CFG-1 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-05, SM-06, SM-07, SM-11, SM-12, SM-13, SM-14 | FAIL | 74.10 % | 2.5704 | reference: the safety build before this change, recompute used |
+| CFG-2 (this manual) | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-11, SM-12, SM-13, SM-14 | PASS | 91.62 % | 0.2333 | recompute not used |
+| CFG-3 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-07, SM-11, SM-12, SM-13, SM-14 | PASS | 91.62 % | 0.2333 | also PARA_FAULT_REDO = 1 and sha_sec.fredo = 1 |
+| CFG-4 | SM-01, SM-02, SM-03, SM-04, SM-08, SM-09, SM-10, SM-19, SM-15, SM-16, SM-17, SM-11, SM-12, SM-13, SM-14, SM-18, SM-20 | PASS | 92.08 % | 0.2285 | register copy and watchdog, not in the RTL |
 
 ## 6. Failure modes at the boundary
 
@@ -113,11 +113,11 @@ NOT STATED.
 | Package | not included; belongs to the integrator |
 | Scaling to the target conditions | no scaling from 65 nm to 45 nm; FIT/Mbit is counted with 2^20 bits |
 | Transients of combinational logic | In the processor of Ebrahimi et al. (DATE 2014, 45 nm) combinational logic gave well below 1 % of all soft errors; no published rate for each gate was found |
-| logic_permanent_per_mgate = 10.13 FIT | ISO 26262-11:2018, 4.6.2.1.1 and Table 2 (former IEC TR 62380): 3.4e-6 FIT for each transistor, 4 transistors for each gate, 10 years after 1998, 1.7 FIT for the process; motor control profile, operating hours only (factor 2.91). The process term is charged to this IP in full (upper bound). (literature) |
-| memory_permanent_per_mbit = 45.13 FIT | Same model; the storage is built from flip-flops of 4.25 gates (literature) |
+| logic_permanent_per_mgate = 10.1 FIT | ISO 26262-11:2018, 4.6.2.1.1 and Table 2 (former IEC TR 62380): 3.4e-6 FIT for each transistor, 4 transistors for each gate, 10 years after 1998, 1.7 FIT for the process; motor control profile, operating hours only (factor 2.91). The process term is charged to this IP in full (upper bound). (literature) |
+| memory_permanent_per_mbit = 45 FIT | Same model; the storage is built from flip-flops of 4.25 gates (literature) |
 | flop_transient_per_mflop = 1966 FIT | R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude (literature) |
 | memory_transient_per_mbit = 2062 FIT | R. Yamamoto et al., IEEE Trans. Nucl. Sci., Dec. 2011: 1031 FIT/Mbit, 65 nm bulk D flip-flop, neutron beam, scaled to ground level; doubled for alpha particles after M. Ebrahimi et al., DATE 2014, 45 nm: neutron and alpha rates of similar magnitude. The storage is built from flip-flops. (literature) |
-| Rate from the die model | 10.127 FIT for logic_permanent_per_mgate |
+| Rate from the die model | 10.098 FIT for logic_permanent_per_mgate |
 
 The integrator scales the rates when the mission profile, the package or the technology differs.
 

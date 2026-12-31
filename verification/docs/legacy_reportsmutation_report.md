@@ -35,6 +35,10 @@ Each bug was injected alone into a copy of the RTL (`work/mut/`, deleted afterwa
 
 Caught: 25 of 28.
 
+## Campaign on the RTL of 2026-12-30 (v0.8)
+
+The 68 planted bugs of the campaign below were repeated on RTL v0.8 with the changed tests: 65 are caught and the same three survive (F03, K06, M11) for the reasons given below. Eleven more planted bugs (Q01 to Q11) change the rules of DEC-063 to DEC-067 one at a time; the suites `axi_rules*` and `asil_d_axi_out*` catch all eleven. No masked block exists before the first seed any more, because `init` is rejected there (DEC-064).
+
 ## Campaign on the RTL of 2026-12-29 (v0.7)
 
 68 planted bugs, each alone in a private copy of the RTL, run in the regression suite named below with all checks of the regression. The table above is of 2026-11-10 and is kept as history; M08 and F07, not caught then, are caught now.

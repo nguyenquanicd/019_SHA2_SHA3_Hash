@@ -3,16 +3,17 @@
 - Mutant `F03_gate_ignored_by_reads` of block `axi_sub` survived in suite `fault_dup64`.
 - Mutant `K06_no_random_bits_in_chi` of block `keccak_dom` survived in suite `mask_stat64`.
 - Mutant `M11_clear_not_for_input` of block `dma` survived in suite `inter_dma32`.
-- Toggle coverage of block `dma` is 36.3 % against 90.0 %.
-- Toggle coverage of block `seq` is 49.6 % against 90.0 %.
-- Toggle coverage of block `axi_sub` is 78.4 % against 90.0 %.
-- Toggle coverage of block `outp` is 71.4 % against 90.0 %.
-- Toggle coverage of block `csr` is 70.4 % against 90.0 %.
+- Toggle coverage of block `dma` is 41.4 % against 90.0 %.
+- Toggle coverage of block `seq` is 52.2 % against 90.0 %.
+- Toggle coverage of block `axi_sub` is 83.1 % against 90.0 %.
+- Toggle coverage of block `ctx_fifo` is 69.6 % against 90.0 %.
+- Toggle coverage of block `outp` is 61.9 % against 90.0 %.
+- Toggle coverage of block `csr` is 74.3 % against 90.0 %.
 - Toggle coverage of block `prng` is 89.3 % against 90.0 %.
-- Toggle coverage of block `ctxmem` is 85.3 % against 90.0 %.
-- Toggle coverage of block `pad` is 35.7 % against 90.0 %.
-- Toggle coverage of block `irq` is 80.9 % against 90.0 %.
-- Toggle coverage of block `fault` is 50.8 % against 90.0 %.
+- Toggle coverage of block `pad` is 59.2 % against 90.0 %.
+- Toggle coverage of block `keccak_dom` is 76.0 % against 90.0 %.
+- Toggle coverage of block `irq` is 86.0 % against 90.0 %.
+- Toggle coverage of block `fault` is 87.3 % against 90.0 %.
 - Excluded in block `dma` (operation init, state in request, relation own, variant any): a context that takes a message is not free.
 - Excluded in block `dma` (operation init, state in open, relation own, variant any): a context that takes a message is not free.
 - Excluded in block `dma` (operation init, state out request, relation own, variant hash): init needs a free context whose burst has been read.
@@ -94,3 +95,4 @@
 - Excluded in block `outp` (operation digest, state blocked, relation own, variant shake): the next SHAKE block is squeezed after all words of the block before are in the FIFO (OP-005, WF-009).
 - Excluded in block `outp` (operation digest, state pushing, relation other, variant hash): the digest is pushed before the next block can end (10.4): beside one read of SHAKE output it needs at most 16 cycles with 64-bit words and 32 with 32-bit words, and the next block needs 26, or 50 in the masked core.
 - Excluded in block `outp` (operation soft_reset, state blocked, relation all, variant hash): the longest digest is 512 bits, 16 words of 32 bits, and the FIFO of 32 words is empty before it (10.1).
+- Excluded in block `prng` (operation block_request, state unseeded, relation all, variant any): a masked message is not opened without a seed, so no masked block exists before it (DEC-064).

@@ -165,14 +165,14 @@ Not changed: both cores, Keccak, sequencer, padding, digest selection, AXI subor
 
 Added on 2026-12-27: the analysis of all twelve algorithms with 1 and with 16 contexts, in `all_algorithms/`. It found REC-10, a missing context check of the DMA padding flag, which was fixed on the same day (DEC-055).
 
-Repeated on 2026-12-30 for RTL v0.7, with published failure rates and block sizes from synthesis (**estimate**, recompute not used). It replaces the results of the two ASIL rows above:
+Repeated on 2026-12-31 for RTL v0.8, with published failure rates and block sizes from synthesis (**estimate**, recompute not used). The results are those of RTL v0.7 within 0.2 points. Correction: up to that version the table named the first build of each level "2 contexts, SHA-256 and SHA3-256"; the analysed build has one context and the SHA-2 algorithms. It replaces the results of the two ASIL rows above:
 
 | Build | SPFM permanent / transient | LFM | PMHF | Result | IP alone, without SM-11 to SM-14 |
 |---|---|---|---|---|---|
-| ASIL B, 2 contexts, SHA-256 and SHA3-256 | 98.3 % / 99.1 % | 96.4 % | 0.461 of 10 FIT | pass | pass |
-| ASIL B, 1 context, all algorithms | 98.3 % / 99.1 % | 95.1 % | 0.528 of 10 FIT | pass | pass |
+| ASIL B, 1 context, SHA-2 algorithms | 98.3 % / 99.1 % | 96.4 % | 0.462 of 10 FIT | pass | pass |
+| ASIL B, 1 context, all algorithms | 98.3 % / 99.1 % | 95.1 % | 0.529 of 10 FIT | pass | pass |
 | ASIL B, 16 contexts, all algorithms | 98.8 % / 99.1 % | 97.3 % | 3.14 of 10 FIT | pass | pass |
-| ASIL D, 2 contexts, SHA-256 and SHA3-256 | 99.3 % / 99.6 % | 96.5 % | 0.191 of 1 FIT | pass | fail |
+| ASIL D, 1 context, SHA-2 algorithms | 99.3 % / 99.6 % | 96.3 % | 0.191 of 1 FIT | pass | fail |
 | ASIL D, 1 context, all algorithms | 99.4 % / 99.6 % | 95.0 % | 0.233 of 1 FIT | pass | fail |
 | ASIL D, 16 contexts, all algorithms | 99.2 % / 99.8 % | 97.3 % | 0.564 of 1 FIT | pass | fail |
 
