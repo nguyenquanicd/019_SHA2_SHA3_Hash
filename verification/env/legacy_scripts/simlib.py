@@ -1,6 +1,7 @@
 """Build and run helpers: Verilator (OSS CAD Suite) on Windows. Not part of the RTL."""
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -11,7 +12,17 @@ IP = os.path.dirname(VER)
 RTL = IP + '/rtl'
 TB = VER + '/tb'
 WORK = VER + '/work'
-VBIN = 'tools/oss-cad-suite/bin/verilator_bin.exe'
+
+
+def oss_dir():
+    """Folder of the OSS CAD Suite: VLSIT_OSS_CAD, else the Verilator found in PATH, else tools/oss-cad-suite."""
+    found = shutil.which('verilator_bin')
+    root = os.path.dirname(os.path.dirname(found)) if found else 'tools/oss-cad-suite'
+    return os.path.abspath(os.environ.get('VLSIT_OSS_CAD') or root).replace(chr(92), '/')
+
+
+OSS = oss_dir()
+VBIN = OSS + '/bin/verilator_bin' + ('.exe' if os.name == 'nt' else '')
 MSYS = os.environ.get('VLSIT_MSYS64', 'tools/msys64').replace(chr(92), '/')
 GXX = MSYS + '/ucrt64/bin'
 
@@ -28,13 +39,15 @@ def env_for(bdir):
     with open(shim, 'w', newline=chr(10)) as fh:
         fh.write('#!/bin/bash' + chr(10) + 'exec "%s" "$@"' % sys.executable.replace(chr(92), '/') + chr(10))
     env = dict(os.environ)
-    env.update(TMP=bdir + '/tmp', TEMP=bdir + '/tmp', TMPDIR=bdir + '/tmp', VERILATOR_ROOT='tools/oss-cad-suite/share/verilator')
-    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, 'tools/oss-cad-suite/bin', MSYS + '/usr/bin', env['PATH']])
+    env.update(TMP=bdir + '/tmp', TEMP=bdir + '/tmp', TMPDIR=bdir + '/tmp', VERILATOR_ROOT=OSS + '/share/verilator')
+    env['PATH'] = os.pathsep.join([bdir + '/shim', GXX, OSS + '/bin', MSYS + '/usr/bin', env['PATH']])
     return env
 
 
 def build(name, params, synth=False, coverage=True, trace=True, extra_files=(), rtl_override=None, xinit='0'):
     """Compile tb_sha_top with parameters (dict name -> value). Returns the executable path or None."""
+    if not os.path.isfile(VBIN):
+        sys.exit('Verilator not found: %s. Set VLSIT_OSS_CAD to the folder of the OSS CAD Suite.' % VBIN)
     bdir = '%s/%s' % (WORK, name)
     os.makedirs(bdir, exist_ok=True)
     exe = bdir + '/obj/Vsim.exe'

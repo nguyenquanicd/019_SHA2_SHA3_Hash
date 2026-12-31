@@ -113,7 +113,7 @@ Each item gives: what was observed, what the specification says, what the RTL do
 | T-2 | Software polls `sha_sts.idle` between an abort and the next `init` (see OPEN-04). | `vec_lib.py` |
 | T-3 | `sha_err.kind` and the cfg event are checked for the cases whose kind the specification fixes (1 for a write to a non-absorbing context, 2 for an empty read, 3 for the wrong direction, 4 for WRAP, narrow size and partial strobe). A context number out of range is checked by `bresp`, the event and the unchanged FIFO only (6.3 says "3 or 4"). | 6.3, 12 |
 | T-4 | Whether an AXI error also sets `sha_irq_raw.axi` when the cause is a write to a non-absorbing context (ERR-001 names only `ovf`) is not checked: the specification is ambiguous. | 6.4, 12 |
-| T-5 | A burst larger than the input FIFO depth (`PARA_IN_DEPTH`) is treated as illegal by the RTL (cfg event), and the specification limit is 256 words; only values 0 and 0x101 are tested as illegal. | 8, `sha_dmac` |
+| T-5 | A burst larger than the input FIFO depth (`PARA_IN_DEPTH`) is treated as illegal by the RTL (cfg event), and the specification limit is 256 words; only values 0 and 0x101 are tested as illegal. Closed on 2026-12-30: the limit is the rule of the input channel, the output channel takes 1 to 256 words (DEC-065, RTL changed), and TEST-058 tests both sides of both limits. | 8, `sha_dmac` |
 
 ## 4. Waveform evidence: all 15 simulated waveforms are DIFFERENT from the figures (R-026, R-088 to R-091)
 

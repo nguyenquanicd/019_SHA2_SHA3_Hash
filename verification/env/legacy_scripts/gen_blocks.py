@@ -73,6 +73,8 @@ class Sys:
         if not quick:                                    # quick: the control register holds the algorithm already
             self.code[c], self.mk[c] = self.pick(code, mask)
             self.sel(c, self.en)
+        if self.mk[c]:                                   # a masked message is opened only with a seed (DEC-064)
+            self.v.add('poll 060 20 20 2000')
         self.v.cmd(INIT | combo)
         if legal:
             self.v.add('poll 060 f00 100 2000')
@@ -297,20 +299,6 @@ def directed_file(dw, ctxn, masked):
         s.wait(dly)
         s.init(0, quick=1)
         s.drain(1)
-    if masked:                                           # the same, and the other block waits for the seed (ERR-006)
-        s.drain(0)
-        s.kill(0, SRST)
-        s.message(0, 1, 1)
-        s.drain(0)
-        s.message(1, 9, 1, 1)
-        s.wait(60)
-        s.code[0], s.mk[0] = 1, 0
-        s.sel(0)
-        s.tag('init_while_a_masked_block_waits_for_the_seed')
-        s.init(0, quick=1)
-        s.reseed()
-        s.drain(1)
-        s.drain(0)
     if masked:                                           # a new seed after the block was chosen: it waits at its start, and init of the context that ran last is still legal
         s.reseed()
         for d in range(0, 28, 4):
@@ -335,7 +323,10 @@ def directed_file(dw, ctxn, masked):
                 s.kill(0, SRST)
                 s.wait(12)
             elif case == 'request_without_seed':
-                s.message(0, 9, 40, 1)                   # waits for the seed, its FIFO stays occupied
+                s.code[0], s.mk[0] = 9, 1
+                s.sel(0)
+                s.v.cmd(INIT)
+                s.rejected('init')
                 s.wait(100)
             else:
                 for k in range(8):

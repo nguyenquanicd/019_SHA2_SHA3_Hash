@@ -20,7 +20,9 @@
  *                (DEC-057). Abort and clear empty only the bursts of their own context. A short
  *                burst gives exactly the words that were counted at its acknowledge, then zero
  *                words; no request is raised until it is read (DEC-059).
- *                Decisions: DEC-014, DEC-022, DEC-055, DEC-057, DEC-059.
+ *                The input channel takes bursts up to its FIFO depth, the output channel up to
+ *                256 words (DEC-065).
+ *                Decisions: DEC-014, DEC-022, DEC-055, DEC-057, DEC-059, DEC-065.
  */
 `timescale 1ns/1ps
 
@@ -122,7 +124,8 @@ module m_vlsit_sha_dma #(
   logic        w_in_own_push;
   logic [31:0] w_ack_words;
 
-  logic        w_burst_ok;
+  logic        w_in_ok;
+  logic        w_out_ok;
   logic        w_bad;
   logic        w_in_cond;
   logic        w_out_cond_full;
@@ -151,21 +154,22 @@ module m_vlsit_sha_dma #(
   // no output request follows a short burst until all its beats are read.
   always_comb begin : p_com_cond
     w_burst32  = {23'b0, i_burst};
-    w_burst_ok = (i_burst != 9'd0) & (w_burst32 <= LPARA_BURST_MAX) & (w_burst32 <= PARA_IN_DEPTH);
+    w_out_ok   = (i_burst != 9'd0) & (w_burst32 <= LPARA_BURST_MAX);
+    w_in_ok    = w_out_ok & (w_burst32 <= PARA_IN_DEPTH);
     w_out_stuck = i_out_act & (i_tmo == 16'd0) & (w_burst32 > PARA_OUT_DEPTH);
-    w_bad      = i_en & (~w_burst_ok | w_out_stuck);
+    w_bad      = i_en & (~w_out_ok | (i_in_abs & ~w_in_ok) | w_out_stuck);
     w_free     = PARA_IN_DEPTH - {16'b0, i_in_lvl};
     w_avail    = {16'b0, i_out_lvl};
     w_in_same  = (i_ctx == reg_in_ctx);
     w_in_free  = w_in_same | (reg_pend_in == 32'd0);
     w_out_same = (i_ctx == reg_own_ctx);
     w_out_free = (w_out_same & ~reg_pad) | ((reg_left == 32'd0) & (reg_pend_out == 32'd0));
-    w_in_cond  = i_en & w_burst_ok & i_in_abs & w_in_free & (w_free >= (reg_pend_in + w_burst32));
-    w_out_cond_full = i_en & w_burst_ok & i_out_act & w_out_free & (w_avail >= (reg_pend_out + w_burst32));
-    w_out_cond_tmo  = i_en & w_burst_ok & i_out_act & w_out_free & (i_tmo != 16'd0) & (reg_tmo_cnt >= i_tmo)
+    w_in_cond  = i_en & w_in_ok & i_in_abs & w_in_free & (w_free >= (reg_pend_in + w_burst32));
+    w_out_cond_full = i_en & w_out_ok & i_out_act & w_out_free & (w_avail >= (reg_pend_out + w_burst32));
+    w_out_cond_tmo  = i_en & w_out_ok & i_out_act & w_out_free & (i_tmo != 16'd0) & (reg_tmo_cnt >= i_tmo)
                       & (w_avail > reg_pend_out);
     w_out_cond = w_out_cond_full | w_out_cond_tmo;
-    w_out_keep = w_out_cond_full | (reg_mode_tmo & i_en & w_burst_ok & i_out_act & (w_avail > reg_pend_out));
+    w_out_keep = w_out_cond_full | (reg_mode_tmo & i_en & w_out_ok & i_out_act & (w_avail > reg_pend_out));
     w_left_avail = (w_avail > reg_pend_out) ? (w_avail - reg_pend_out) : 32'd0;
     w_tmo_words  = (w_left_avail > w_burst32) ? w_burst32 : w_left_avail;
     w_in_ack_ev  = (reg_fsm_in_current_state == ENUM_ST_REQ) & i_in_ack;

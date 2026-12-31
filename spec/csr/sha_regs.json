@@ -230,7 +230,7 @@
      "bits": "[7:0]",
      "type": "rw",
      "reset": "0x00",
-     "description": "Valid bytes of the last word. Number of bytes of the last word written to the input window that belong to the message; the other bytes are ignored.\n\nUsage: Write it before the final command; software always writes full words, so the last word carries the message bytes in its low lanes.\n\nValues:\n0x00 all bytes of the last word are valid (reset value);\n0x01 to 0x7F valid bytes, below the bytes of one word.\n\nUnit: bytes\n\nLimits: Must be below the bytes of one AXI word; a larger value sets the configuration error event."
+     "description": "Valid bytes of the last word. Number of bytes of the last word written to the input window that belong to the message; the other bytes are ignored.\n\nUsage: Write it before the final command; software always writes full words, so the last word carries the message bytes in its low lanes.\n\nValues:\n0x00 all bytes of the last word are valid (reset value);\n0x01 to 0x7F valid bytes, below the bytes of one word.\n\nUnit: bytes\n\nLimits: Must be below the bytes of one AXI word, and zero when no word was written; the final command with another value is rejected and sets the configuration error event."
     }
    ]
   },
@@ -244,7 +244,7 @@
      "bits": "[8:0]",
      "type": "rw",
      "reset": "0x10",
-     "description": "Burst size. Number of AXI words in one burst of the external DMA handshake; a request is raised when the input FIFO can take or the output FIFO can give this many words.\n\nUsage: Program it while no message runs to match the burst length configured in the DMA controller.\n\nValues:\n0x001 to 0x100 words per burst (reset value 0x010).\n\nUnit: AXI words\n\nLimits: Zero and values above 0x100 are illegal; the request is then not raised and the configuration error event is set."
+     "description": "Burst size. Number of AXI words in one burst of the external DMA handshake; a request is raised when the input FIFO can take or the output FIFO can give this many words.\n\nUsage: Program it while no message runs to match the burst length configured in the DMA controller.\n\nValues:\n0x001 to 0x100 words per burst (reset value 0x010).\n\nUnit: AXI words\n\nLimits: Zero and values above 0x100 are illegal, and so are values above the depth of the input FIFO for the input channel only; no request is then raised on that channel and the configuration error event is set while the DMA handshake is enabled."
     },
     {
      "name": "tmo",
@@ -383,7 +383,7 @@
      "bits": "[5]",
      "type": "ro",
      "reset": "0x0",
-     "description": "Random generator seeded. The random generator of the masked Keccak core has a valid seed.\n\nUsage: Wait for 1 before the first masked SHA-3 or SHAKE message.\n\nValues:\n0x0 not seeded (reset value);\n0x1 seeded.\n\nUnit: none\n\nLimits: Meaningful only when masked Keccak is built."
+     "description": "Random generator seeded. The random generator of the masked Keccak core has a valid seed.\n\nUsage: Wait for 1 before the init command of a masked SHA-3 or SHAKE message; the command is rejected while this bit is 0.\n\nValues:\n0x0 not seeded (reset value);\n0x1 seeded.\n\nUnit: none\n\nLimits: Meaningful only when masked Keccak is built."
     },
     {
      "name": "cstate",
@@ -544,7 +544,7 @@
      "bits": "[19]",
      "type": "w1c",
      "reset": "0x0",
-     "description": "Configuration error event. A command or a register value was rejected: algorithm not built, context busy or out of range, or an illegal length or burst.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
+     "description": "Configuration error event. A command or a register value was rejected: algorithm not built, context busy or out of range, an illegal length or burst, or a masked message without a seed.\n\nUsage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.\n\nValues:\n0x0 no event (reset value);\n0x1 event pending.\n\nUnit: none\n\nLimits: none"
     },
     {
      "name": "flt",

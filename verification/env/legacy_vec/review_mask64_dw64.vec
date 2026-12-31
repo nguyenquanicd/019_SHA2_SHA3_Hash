@@ -9,13 +9,9 @@ wait 20
 tag PB17_bug_unseeded_mask_blocks_others
 apbw 008 01000901
 apbw 00c 1
-poll 060 f00 100 2000
-axiw 0 1 0000000000636261
-apbw 010 3
-apbw 00c 2
 wait 100
-tag PB17_bug_unseeded_mask_blocks_others:PB17_ent_event
-chka 0c0 00200000 00200000
+tag PB17_bug_unseeded_mask_blocks_others:PB17_ent_and_cfg_event
+chka 0c0 00280000 00280000
 apbw 008 00010101
 apbw 00c 1
 poll 060 f00 100 2000
@@ -39,7 +35,12 @@ tag PB17_bug_unseeded_mask_blocks_others:PB17_other_digest
 waitlvl 4 400000
 axir 1 4
 expect 32 4 eacf018fbf1678ba 2322ae5dde404141 9c7a1796a36103b0 ad1500f261ff10b4
-apbw 008 00000901
+apbw 008 01000901
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 1 0000000000636261
+apbw 010 3
+apbw 00c 2
 poll 060 4 4 20000
 tag PB17_bug_unseeded_mask_blocks_others:PB17_masked_digest
 waitlvl 4 400000

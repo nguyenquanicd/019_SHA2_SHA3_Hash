@@ -158,6 +158,15 @@ SUITES['asil_d_skew64'] = (suite_cfg(64, [1, 3, 9], 2, ASIL=2, FREDO=1), vf('fau
 SUITES['fault_gate64'] = (suite_cfg(64, [1, 3, 9], 2, FDUP=1, ALARM=1), vf('fault_gate_dw64.vec'), 0x280, ['+FOCUSED'], False)
 SUITES['formal_if64'] = (suite_cfg(64, [1], 2, DMA=1), vf('blk_strb.vec', 'blk_lateack.vec'), 0x2DF, ['+FOCUSED'], False)
 
+# rules confirmed by the designer on 2026-12-30 (gen_rules.py): per-beat strobe, open burst and abort, waiting context, burst limit
+SUITES['axi_rules64'] = (suite_cfg(64, [1, 9], 2, DMA=1, MASK=1), vf('rules_dw64.vec'), 0x2FF, ['+FOCUSED'], False)
+SUITES['axi_rules32'] = (suite_cfg(32, [1, 9], 2, DMA=1, MASK=1), vf('rules_dw32.vec'), 0x2FF, ['+FOCUSED'], False)
+SUITES['axi_rules_in16'] = (suite_cfg(64, [1], 2, DMA=1, IND=16, OUTD=32), vf('rules_in16_dw64.vec'), 0x2FF, ['+FOCUSED'], False)
+SUITES['asil_d_axi_out64'] = (suite_cfg(64, [1, 3], 2, ASIL=2), vf('rules_out_dw64.vec'), 0x280, ['+FOCUSED'], False)
+SUITES['asil_d_axi_out32'] = (suite_cfg(32, [1, 3], 2, ASIL=2), vf('rules_out_dw32.vec'), 0x280, ['+FOCUSED'], False)
+for _l, _n in ((1, 'b'), (2, 'd')):
+    SUITES['asil_%s_ent64' % _n] = (dict(SUITES['mask_ent64'][0], ASIL=str(_l)), SUITES['mask_ent64'][1] + vf('fsafe_noflt.vec'), 0x080, [], False)
+
 
 def write_suite(name, files):
     path = VEC + '/suite_%s.vec' % name

@@ -48,7 +48,7 @@ def reg_file(dw, name, seeds=(1, 2, 3)):
 
 
 def err_file(dw, name):
-    """ERR-006: a masked message before the seed stalls, raises sha_irq_raw.ent and finishes after the seed."""
+    """ERR-006: a masked message before the seed is rejected with the events cfg and ent, and works after the seed (DEC-064)."""
     v = T(dw)
     v.add('rstb 6')
     v.add('static 0 1')
@@ -58,18 +58,19 @@ def err_file(dw, name):
     v.sel(9, 0)
     v.add('apbw %03x %08x' % (CTRL, 1 | (9 << 8) | (1 << 24)))
     v.cmd(INIT)
+    v.add('wait 300')
+    v.chk(RAW, ENT | 1 << 19, ENT | 1 << 19, 'M_ERR006_ent_and_cfg_event')
+    v.chk(STS, 0xF00, 0, 'M_ERR006_context_stays_free')
+    v.add('apbw %03x %08x' % (RAW, ENT | 1 << 19))
+    seed_cmd(v, random.Random(9))
+    v.cmd(INIT)
     v.add('poll 060 f00 100 2000')
     v.feed(0, msg)
     v.add('apbw 010 %x' % (len(msg) % v.wb))
     v.cmd(FINAL)
-    v.add('wait 300')
-    v.chk(RAW, ENT, ENT, 'M_ERR006_ent_event')
-    v.chk(STS, 0x4, 0, 'M_ERR006_no_digest_yet')
-    v.add('apbw %03x %08x' % (RAW, ENT))
-    seed_cmd(v, random.Random(9))
     v.add('poll 060 4 4 200000')
     v.collect(9, 0, V.digest(9, msg), 'M_ERR006_digest_after_seed')
-    v.chk(RAW, ENT, 0, 'M_ERR006_no_new_ent_event')
+    v.chk(RAW, ENT | 1 << 19, 0, 'M_ERR006_no_new_event')
     # srst clears seeded (7.3)
     v.cmd(8)
     v.add('wait 40')

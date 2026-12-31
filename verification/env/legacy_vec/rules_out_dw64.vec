@@ -1,0 +1,211 @@
+rstb 6
+static 0 1
+apbw 00c 8
+wait 30
+wait 100
+apbw 0c0 ffffffff
+apbw 018 000b0311
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 1952e1ac5b32bd33 54f53e37fce4c082 763be5d96e39a69a a20bb98991402845 0460e9a547c3f63f f1e2a8721a3b5e34 000000000000fae2
+apbw 008 00000101
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+waitlvl 4 20000
+rclr
+inj 32 0 0
+tag F_R060_data_bit_stuck_sha256
+axir 0 4
+wait 20
+chkinj_inc
+chkok 1 4 5d26153e7450d1a3 a3c2315e7891e16e 97f57102935c9c2a bbdd8f6c06aa5157
+chkokn 1 1
+chklat 3
+tag F_R060_data_bit_stuck_sha256_event_after_the_last_beat
+chka 0c0 00100000 00100000
+tag F_R060_data_bit_stuck_sha256_locked
+chka 060 00000008 00000008
+apbw 00c 8
+wait 30
+tag F_R060_data_bit_stuck_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 1952e1ac5b32bd33 54f53e37fce4c082 763be5d96e39a69a a20bb98991402845 0460e9a547c3f63f f1e2a8721a3b5e34 000000000000fae2
+apbw 008 00000101
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+tag F_R060_data_bit_stuck_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 5d26153e7450d1a3 a3c2315e7891e16e 97f57102935c9c2a bbdd8f6c06aa5157
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_R060_data_bit_stuck_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+apbw 00c 8
+wait 30
+wait 100
+apbw 0c0 ffffffff
+apbw 018 000b0311
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 cfd0592d2d8989c0 ada93dd8b5790f45 accb96de2c8d70fd d0b99be43a5c72a0 ab1e7ec1dbed4b3e 37608ef1ad690268 000000000000e4ee
+apbw 008 00000101
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+waitlvl 4 20000
+rclr
+inj 33 0 0
+tag F_R060_response_stuck_okay_sha256
+axir 0 8
+wait 20
+chkinj_inc
+chkok 0 4 e6275ae6cfb8981d 0641d8f2f73e2a0b f00ae302636f0687 f6042c7b046a7605
+chkokn 8 8
+chklat 3
+tag F_R060_response_stuck_okay_sha256_event_after_the_last_beat
+chka 0c0 00100000 00100000
+tag F_R060_response_stuck_okay_sha256_locked
+chka 060 00000008 00000008
+apbw 00c 8
+wait 30
+tag F_R060_response_stuck_okay_sha256_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 1 other
+apbw 008 00000101
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 cfd0592d2d8989c0 ada93dd8b5790f45 accb96de2c8d70fd d0b99be43a5c72a0 ab1e7ec1dbed4b3e 37608ef1ad690268 000000000000e4ee
+apbw 008 00000101
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+tag F_R060_response_stuck_okay_sha256_digest_after_recovery
+waitlvl 4 400000
+axir 0 4
+expect 32 4 e6275ae6cfb8981d 0641d8f2f73e2a0b f00ae302636f0687 f6042c7b046a7605
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_R060_response_stuck_okay_sha256_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+apbw 00c 8
+wait 30
+wait 100
+apbw 0c0 ffffffff
+apbw 018 000b0311
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 3782253c87103ccd ab2ba9d73bf8d7e4 ec4c04524b3db0c9 0875581be0b6e047 c8c526026f2da943 9f344a0463efea10 00000000000030bc
+apbw 008 00000301
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+waitlvl 8 20000
+rclr
+inj 32 0 0
+tag F_R060_data_bit_stuck_sha512
+axir 0 8
+wait 20
+chkinj_inc
+chkok 1 8 4180e6b98ed8f0e1 48196223b04024b7 fc51e9053c25e0aa 5866039fc672cab8 a16cd59dd1b79d18 a94099ca89bc0194 6e9140f0b6588f9a 03ecf82d18984a0c
+chkokn 1 1
+chklat 3
+tag F_R060_data_bit_stuck_sha512_event_after_the_last_beat
+chka 0c0 00100000 00100000
+tag F_R060_data_bit_stuck_sha512_locked
+chka 060 00000008 00000008
+apbw 00c 8
+wait 30
+tag F_R060_data_bit_stuck_sha512_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 3 other
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 3782253c87103ccd ab2ba9d73bf8d7e4 ec4c04524b3db0c9 0875581be0b6e047 c8c526026f2da943 9f344a0463efea10 00000000000030bc
+apbw 008 00000301
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+tag F_R060_data_bit_stuck_sha512_digest_after_recovery
+waitlvl 8 400000
+axir 0 8
+expect 64 8 4180e6b98ed8f0e1 48196223b04024b7 fc51e9053c25e0aa 5866039fc672cab8 a16cd59dd1b79d18 a94099ca89bc0194 6e9140f0b6588f9a 03ecf82d18984a0c
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_R060_data_bit_stuck_sha512_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+apbw 00c 8
+wait 30
+wait 100
+apbw 0c0 ffffffff
+apbw 018 000b0311
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 498d7f3a7a7bd476 88e5d44ba41a464f 2259747737c9bf80 c4ab52cc209d988c 238dfe6fe10250ce d20442c43b08e5d1 0000000000007d7a
+apbw 008 00000301
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+waitlvl 8 20000
+rclr
+inj 33 0 0
+tag F_R060_response_stuck_okay_sha512
+axir 0 12
+wait 20
+chkinj_inc
+chkok 0 8 18e0174c8537fcc9 895c3735c23676ec d1d7286c930c8862 829172e1f5afa800 441c928787542238 409c77a98f1dfac3 4f2020c509037566 da8e87c8da0bdc27
+chkokn 12 12
+chklat 3
+tag F_R060_response_stuck_okay_sha512_event_after_the_last_beat
+chka 0c0 00100000 00100000
+tag F_R060_response_stuck_okay_sha512_locked
+chka 060 00000008 00000008
+apbw 00c 8
+wait 30
+tag F_R060_response_stuck_okay_sha512_unlocked_by_soft_reset
+chka 060 00000008 00000000
+chkalarm 0
+apbw 0c0 ffffffff
+rclr
+cov 3 other
+apbw 008 00000301
+apbw 00c 1
+poll 060 f00 100 2000
+axiw 0 7 498d7f3a7a7bd476 88e5d44ba41a464f 2259747737c9bf80 c4ab52cc209d988c 238dfe6fe10250ce d20442c43b08e5d1 0000000000007d7a
+apbw 008 00000301
+apbw 010 2
+apbw 00c 2
+poll 060 4 4 200000
+tag F_R060_response_stuck_okay_sha512_digest_after_recovery
+waitlvl 8 400000
+axir 0 8
+expect 64 8 18e0174c8537fcc9 895c3735c23676ec d1d7286c930c8862 829172e1f5afa800 441c928787542238 409c77a98f1dfac3 4f2020c509037566 da8e87c8da0bdc27
+apbw 008 00000001
+apbw 00c 4
+poll 060 3 2 20000
+tag F_R060_response_stuck_okay_sha512_no_false_fault_after_recovery
+chka 0c0 00100000 00000000
+end

@@ -650,7 +650,7 @@ Values:
 
 Unit: bytes
 
-Limits: Must be below the bytes of one AXI word; a larger value sets the configuration error event."
+Limits: Must be below the bytes of one AXI word, and zero when no word was written; the final command with another value is rejected and sets the configuration error event."
             }
           ]
         },
@@ -703,7 +703,7 @@ Values:
 
 Unit: AXI words
 
-Limits: Zero and values above 0x100 are illegal; the request is then not raised and the configuration error event is set."
+Limits: Zero and values above 0x100 are illegal, and so are values above the depth of the input FIFO for the input channel only; no request is then raised on that channel and the configuration error event is set while the DMA handshake is enabled."
             }
           ]
         },
@@ -971,7 +971,7 @@ Read-as-zero and write-ignored."
                 "Reset Value": "0x0",
                 "Description": "Random generator seeded. The random generator of the masked Keccak core has a valid seed.
 
-Usage: Wait for 1 before the first masked SHA-3 or SHAKE message.
+Usage: Wait for 1 before the init command of a masked SHA-3 or SHAKE message; the command is rejected while this bit is 0.
 
 Values:
 0x0 not seeded (reset value);
@@ -1420,7 +1420,7 @@ Limits: none"
                 "Bit Type": "w1c",
                 "Bit Field": "[19]",
                 "Reset Value": "0x0",
-                "Description": "Configuration error event. A command or a register value was rejected: algorithm not built, context busy or out of range, or an illegal length or burst.
+                "Description": "Configuration error event. A command or a register value was rejected: algorithm not built, context busy or out of range, an illegal length or burst, or a masked message without a seed.
 
 Usage: Hardware sets the bit when the event happens; software writes 1 to clear it. A hardware set in the same cycle as a clear wins.
 

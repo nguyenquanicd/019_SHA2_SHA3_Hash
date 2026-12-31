@@ -8,8 +8,8 @@ archive under verification/sim/. It changes nothing in the IP folder except that
 Not part of the RTL.
 
 Usage: python run_regress_ws.py [--work DIR] [--save] [suite ...]      (no suite: main64)
-Needs Verilator (OSS CAD Suite) and the msys64 g++ named in legacy_scripts/simlib.py; the environment variable
-VLSIT_MSYS64 replaces the msys64 folder.
+Needs Verilator (OSS CAD Suite) and the msys64 g++ named in legacy_scripts/simlib.py; the environment variables
+VLSIT_OSS_CAD and VLSIT_MSYS64 give their folders. Without VLSIT_OSS_CAD the Verilator in PATH is used.
 """
 import argparse
 import os

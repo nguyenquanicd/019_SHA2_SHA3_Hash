@@ -522,6 +522,18 @@ module tb_sha_top;
       end
       n_inj = n_inj + 1;
     end
+    // Permanent faults of the outputs of the first AXI subordinate, from the first beat to the end of the read burst (TEST-060)
+    if (inj_req != 0 && (inj_tgt == 32 || inj_tgt == 33)) begin
+      @(posedge clk); #1; while (!rvalid) begin @(posedge clk); #1; end
+      c_diff = -1; c_alm = -1;
+      if (inj_tgt == 32) force dut.o_axi_rdata[9] = 1'b1;
+      else               force dut.o_axi_rresp = 2'b00;
+      while (!(rvalid && rready && rlast)) begin @(posedge clk); #1; end
+      @(posedge clk); #1;
+      if (inj_tgt == 32) release dut.o_axi_rdata[9];
+      else               release dut.o_axi_rresp;
+      n_inj = n_inj + 1;
+    end
     if (inj_req != 0 && inj_tgt == 31) begin
       @(posedge clk); #1; while (!(wvalid && wready)) begin @(posedge clk); #1; end
       c_diff = -1; c_alm = -1; inj_c8 = 8'(dut.u_axi_sub.reg_w_ctx) ^ 8'd1;
@@ -725,6 +737,9 @@ module tb_sha_top;
   reg [3:0] pstrbw = 4'hF, pstrbr = 4'h0;
   reg [DW/8-1:0] strbl = '1;
   reg strbl_en = 0;
+  reg [10:0] woff = 0;                    // command woff: offset of the write bursts inside the message window
+  integer strbk = -1;                     // command strbk: beat that gets the strobe of strbl, -1 = the last one
+  reg [1:0] rrsp [0:2047];                // response of each word in rbuf
 
   task automatic apbw(input [15:0] a, input [31:0] d);
     begin
@@ -750,14 +765,14 @@ module tb_sha_top;
     begin
       @(posedge clk);
       if (bp != 0) repeat ($urandom % 3) @(posedge clk);
-      #1 awvalid = 1; awaddr = {ctx, winbit, 11'h000}; awid = awidv; awlen = n - 1;
+      #1 awvalid = 1; awaddr = {ctx, winbit, woff}; awid = awidv; awlen = n - 1;
       awsize = (wsizev < 0) ? LWB[2:0] : wsizev[2:0]; awburst = burstv;
       mask_axi_stim = (burstv != 2'b01 && burstv != 2'b00) || (wsizev >= 0);
       @(posedge clk); while (!awready) @(posedge clk);
       #1 awvalid = 0;
       for (i = 0; i < n; i = i + 1) begin
         if (bp != 0) begin gap = $urandom % 3; if (gap != 0) begin #1 wvalid = 0; repeat (gap) @(posedge clk); end end
-        #1 wvalid = 1; wdata = mem[i]; wlast = (i == n - 1); wstrb = (strbl_en && i == n - 1) ? strbl : strbv;
+        #1 wvalid = 1; wdata = mem[i]; wlast = (i == n - 1); wstrb = (strbl_en && i == ((strbk < 0) ? n - 1 : strbk)) ? strbl : strbv;
         @(posedge clk); while (!wready) @(posedge clk);
       end
       #1 wvalid = 0; wlast = 0;
@@ -784,7 +799,7 @@ module tb_sha_top;
         @(posedge clk); while (!(rvalid && rready) && rst_core_n) @(posedge clk);
         if (!rst_core_n) i = n;
         else begin
-          if (rn < 2048) rbuf[rn] = rdata;
+          if (rn < 2048) begin rbuf[rn] = rdata; rrsp[rn] = rresp; end
           rn = rn + 1;
           rresp_acc = rresp_acc | rresp;
         end
@@ -1003,7 +1018,23 @@ module tb_sha_top;
             rn = 0;
           end
           "strbl": begin r = $fscanf(fdl, "%h", wv); strbl = wv[DW/8-1:0]; strbl_en = 1; end
-          "strblo": begin strbl_en = 0; end
+          "strblo": begin strbl_en = 0; strbk = -1; end
+          "strbk": begin r = $fscanf(fdl, "%d", strbk); end
+          "woff": begin r = $fscanf(fdl, "%h", a32); woff = a32[10:0]; end
+          "chkok": begin   // chkok max n words...: at most max of the words read are OKAY, not zero and different from the digest
+            r = $fscanf(fdl, "%d %d", nw, nexp); errs = 0;
+            for (i = 0; i < rn; i = i + 1) begin
+              expw = '0;
+              if (i < nexp) r = $fscanf(fdl, "%h", expw);
+              if (rrsp[i] === 2'd0 && rbuf[i] !== '0 && rbuf[i] !== expw) errs = errs + 1;
+            end
+            sb(errs <= nw && rn >= nexp, $sformatf("wrong words returned as OKAY = %0d, limit %0d (%0d words read)", errs, nw, rn));
+          end
+          "chkokn": begin   // chkokn lo hi: number of the words read that are OKAY
+            r = $fscanf(fdl, "%d %d", nw, k); errs = 0;
+            for (i = 0; i < rn; i = i + 1) if (rrsp[i] === 2'd0) errs = errs + 1;
+            sb(errs >= nw && errs <= k, $sformatf("words returned as OKAY = %0d, expected %0d to %0d", errs, nw, k));
+          end
           "axir2": begin r = $fscanf(fdl, "%d %d %d", ctxn, nw, k); axir2(ctxn[3:0], nw, k); end
           "strb": begin r = $fscanf(fdl, "%h", wv); strbv = wv[DW/8-1:0]; end
           "win": begin r = $fscanf(fdl, "%d", ctxn); winbit = ctxn[0]; end

@@ -28,7 +28,7 @@ port names, widths, parameters and the observation points named in `tb/tb_sha_to
 
 ## How to run
 
-Tools: Python 3, Verilator 5.053 (OSS CAD Suite, `tools/oss-cad-suite`) with the msys64 `g++`; paths are set in `scripts/simlib.py`.
+Tools: Python 3, Verilator 5.053 (OSS CAD Suite) with the msys64 `g++`. Set `VLSIT_OSS_CAD` to the folder of the OSS CAD Suite and `VLSIT_MSYS64` to the msys64 folder. Without `VLSIT_OSS_CAD`, `scripts/simlib.py` uses the `verilator_bin` found in PATH, then `tools/oss-cad-suite`.
 Windows needs the `python3` shim, `TMPDIR` and `VERILATOR_ROOT` that `simlib.env_for` creates. Free disk space is needed (a build is about 250 MB; suite builds are deleted after the run).
 
 ```
@@ -36,6 +36,7 @@ cd scripts
 python run_all.py            # everything, writes reports/summary.md (add --skip-boot to skip the two 4 MiB runs)
 python run_regress.py main64 # one suite (names in run_regress.SUITES)
 python gen_review.py         # writes the vectors of the review_* suites
+python gen_rules.py          # writes the vectors of the axi_rules* and asil_d_axi_out* suites
 python wf_tool.py WF-001     # one waveform scenario
 python elab_tests.py         # TEST-002 and TEST-015
 python cov_report.py         # merge the coverage data
@@ -73,6 +74,9 @@ Debug helpers (not part of the regression): `scripts/smoke.py` (build once, run 
 | `inter_blk64`, `inter_blkm32`, `inter_csr_async` | 4 contexts plain, 3 contexts masked, 2 contexts with an asynchronous register clock | Operations against the states of the other blocks (`sha_inter_cov.sv`), progress limits, random sequences | TEST-046..050 and the matrices of `interaction.json` |
 | `fault_skew64`, `fault_skew_redo64`, `fault_skew_mask64`, `asil_d_skew64` | duplicate cores; plus recompute, masking or `PARA_ASIL_TARGET` = 2 | The core and its duplicate report done in different cycles; another context goes on, abort frees the context | TEST-051 |
 | `fault_gate64` | duplicate cores | Gate and lock with a digest that waits in the output FIFO, before and during the read burst | TEST-054 |
+| `axi_rules64`, `axi_rules32`, `axi_rules_in16` | `PARA_DMA` = 1, masked with seed registers; the last one SHA-256 with an input FIFO of 16 words | Partial strobe at each beat, burst past offset 0x7FF, commands in an open write burst and a new `init` before it ends, masked `init` without a seed, burst limits of both channels, `final` without a word; written by `scripts/gen_rules.py` | TEST-055 to TEST-059 |
+| `asil_d_axi_out64`, `asil_d_axi_out32` | `PARA_ASIL_TARGET` = 2 | Permanent fault of the read data and of the read response output during a digest read | TEST-060 |
+| `asil_b_ent64`, `asil_d_ent64` | `PARA_ASIL_TARGET` = 1 and 2, `PARA_MASK` = 1, `PARA_SEED_SRC` = 0 | The `mask_ent64` test, then no fault event | TEST-061 |
 | `formal_if64` | `PARA_DMA` = 1 | Byte strobes, limit of `tail`, DMA request withdrawal, late acknowledge, stalled read beat | TEST-052, TEST-053 |
 | `strict4ph_dma64` | not in the default regression | A DMA request withdrawn by abort (allowed by DEC-031); the strict 4-phase assertions STRICT-4PH-a to d report it | informational |
 | `wf_tool.py` | 19 scenarios | One simulation per waveform of section 10.3 | R-033 |
@@ -89,7 +93,7 @@ test `$isunknown` but a two-state simulator never shows X. `xcheck.py` is the su
 One command per line. `include <file>` (relative to `+VECDIR`), `tag <name>` (names the following checks), `apbw addr data`, `apbr addr`,
 `chka addr mask value` (APB read compared), `chkerr 0|1` (PSLVERR of the last access), `apbwerr addr data 0|1`, `poll addr mask value tmo`,
 `waitlvl n tmo` (output FIFO level), `axiw ctx n words...`, `axir ctx n`, `expect nbytes nwords words...` (digest compare, masks the unused bytes
-of the last word), `expb`/`expr` (expected BRESP/RRESP), `expz`, `strb`, `strbl`, `win`, `rwin`, `burst`, `rburst`, `wsize`, `rsize`, `awid`,
+of the last word), `expb`/`expr` (expected BRESP/RRESP), `expz`, `strb`, `strbl` (strobe of one beat; `strbk k` chooses the beat, else the last one; `strblo` ends it), `woff hex` (offset of a write burst in the window), `chkok max n words...` (wrong words returned as OKAY), `chkokn lo hi` (number of OKAY beats), `win`, `rwin`, `burst`, `rburst`, `wsize`, `rsize`, `awid`,
 `pprot`, `pstrbw`, `pstrbr`, `static protect slverr`, `bp 0|1` (random back pressure), `rstc|rsta|rstb|rstov`, `axiabort`, `stream`, `perf0`, `perf1`,
 `axiwbg ctx n` / `axirbg ctx n` (one burst in the background while the script goes on), `waitbg`, `chkbg 0|1` (burst still open), `chkbgb resp`,
 `rhold 0|1` (RREADY held low), `chkunst` (RDATA of a waiting beat did not change), `chknz n` (nonzero words read), `chkbuf` (no message data left in the buffers),

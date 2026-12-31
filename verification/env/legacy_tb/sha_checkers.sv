@@ -373,7 +373,7 @@ module sha_checkers #(
   logic              r_open;
   logic              wstrb_bad;           // a beat of the open burst had a partial strobe
   logic              abs_l;               // the context of the open write burst is absorbing at this beat (ERR-001)
-  logic              abs_miss;            // a beat of the burst came while the context took no words
+  logic              abs_miss, msg_seen, msg_gone;            // a beat of the burst came while the context took no words
   integer            w_resp_wait, r_wait;
   logic              wr_legal_hdr, rd_legal_hdr;
   logic              r_known;
@@ -412,7 +412,7 @@ module sha_checkers #(
         awlen_l = i_awlen; awid_l = i_awid; awaddr_l = i_awaddr; awsize_l = i_awsize; awburst_l = i_awburst;
         w_open = 1'b1; wcnt = 0; wstrb_bad = 1'b0; w_data_done = 1'b0; wr_gate_l = i_lock;
         ctx_w = i_awaddr[15:12]; isdig_w = i_awaddr[11];
-        abs_l = 1'b0; abs_miss = 1'b0;
+        abs_l = 1'b0; abs_miss = 1'b0; msg_seen = 1'b0; msg_gone = 1'b0;
       end
       if (i_arvalid && i_arready) begin
         arlen_l = i_arlen; arid_l = i_arid; araddr_l = i_araddr; arsize_l = i_arsize; arburst_l = i_arburst;
@@ -423,10 +423,15 @@ module sha_checkers #(
       if (r_open && (i_lock || i_gate)) rd_gate_l = 1'b1;
       wr_legal_hdr = w_open && !awburst_l[1] && (awsize_l == LWB[2:0]) && !isdig_w && (ctx_w < CTXN);
       rd_legal_hdr = r_open && !arburst_l[1] && (arsize_l == LWB[2:0]) && isdig_r && (ctx_r < CTXN);
+      // DEC-063: a burst belongs to one message; when this message has ended, the rest of the burst is dropped
+      if (w_open && (ctx_w < CTXN)) begin
+        if (i_ctx_abs[ctx_w[3:0]]) msg_seen = 1'b1;
+        else if (msg_seen) msg_gone = 1'b1;
+      end
       // write beat
       if (i_wvalid && i_wready) begin
         chk(48, w_open, i_wlast == (wcnt == awlen_l));
-        abs_l = (ctx_w < CTXN) ? i_ctx_abs[ctx_w[3:0]] : 1'b0;
+        abs_l = (ctx_w < CTXN) ? (i_ctx_abs[ctx_w[3:0]] && !msg_gone) : 1'b0;
         if (!abs_l) abs_miss = 1'b1;
         chk(74, wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}}), i_push_en === 1'b1);
         chk(75, w_open && !(wr_legal_hdr && !wr_gate_l && abs_l && (i_wstrb == {(DW/8){1'b1}})), i_push_en === 1'b0);
@@ -584,8 +589,8 @@ module sha_checkers #(
   bit     sh_o [0:15];                             // a short burst of the context is open (DEC-059)
   bit     ok_i, ok_o, oth_i, oth_o, cond_i, cond_f, cond_w, cond_i_d, cond_f_d, cond_w_d, mode_t, ri_d, ro_d;
   always @(posedge i_clk) begin : p_dma_ref
-    ok_i = i_dma_en && (i_dma_burst != 0) && (i_dma_burst <= 256) && (i_dma_burst <= i_dma_depth) && !i_lock;
-    ok_o = ok_i;
+    ok_o = i_dma_en && (i_dma_burst != 0) && (i_dma_burst <= 256) && !i_lock;      // DEC-065: 1 to 256
+    ok_i = ok_o && (i_dma_burst <= i_dma_depth);                                  // and the depth of the input FIFO
     oth_i = 0; oth_o = 0;
     for (int k = 0; k < 16; k++) if (k != i_dma_sel) begin
       if (pr_in[k] != 0) oth_i = 1;

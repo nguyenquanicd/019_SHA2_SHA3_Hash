@@ -449,17 +449,18 @@ def pb16():
 
 
 def pb17():
-    """A masked message that waits for the seed does not stop the other contexts."""
+    """A masked message without a seed is rejected (DEC-064) and does not stop the other contexts."""
     v = new('review_mask64', 'PB17_bug_unseeded_mask_blocks_others')
-    message(v, 9, 0, ABC, 1 << 24)
+    v.add('apbw %03x %08x' % (CTRL, ctrl(9, 0) | 1 << 24))
+    v.cmd(INIT)
     v.add('wait 100')
-    v.chk(RAW, ENT_EV, ENT_EV, 'PB17_ent_event')
+    v.chk(RAW, ENT_EV | 1 << 19, ENT_EV | 1 << 19, 'PB17_ent_and_cfg_event')
     message(v, 1, 1, ABC)
     v.add('wait 400')
     v.chk(RAW, 2, 2, 'PB17_other_context_done')
     seed_cmd(v, random.Random(5))
     v.collect(1, 1, V.digest(1, ABC), 'PB17_other_digest')
-    v.sel(9, 0)
+    message(v, 9, 0, ABC, 1 << 24)
     v.add(DONE)
     v.collect(9, 0, V.digest(9, ABC), 'PB17_masked_digest')
     v = new('review_mask64', 'PB17_ctl_seeded_first')

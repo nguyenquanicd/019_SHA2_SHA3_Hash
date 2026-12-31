@@ -17,7 +17,8 @@
  *                (13). Words are written whole; the last word of a message is held back until
  *                the final command tells its valid bytes. The digest words are pushed by
  *                m_vlsit_sha_outp. Decisions: DEC-004, DEC-005, DEC-012, DEC-013, DEC-019,
- *                DEC-021, DEC-023, DEC-024, DEC-025, DEC-026, DEC-030, DEC-033, DEC-034, DEC-035.
+ *                DEC-021, DEC-023, DEC-024, DEC-025, DEC-026, DEC-030, DEC-033, DEC-034, DEC-035,
+ *                DEC-064, DEC-066.
  */
 `timescale 1ns/1ps
 
@@ -252,6 +253,8 @@ module m_vlsit_sha_seq #(
   logic                        w_cx_ok;
   logic [3:0]                  w_cx_cst;
   logic                        w_cx_busy;
+  logic                        w_cx_nomsg;
+  logic                        w_ini_unseed;
   logic                        w_alg_ok;
   logic [4:0]                  w_alg_bit;
   logic                        w_zero_en;
@@ -461,10 +464,16 @@ module m_vlsit_sha_seq #(
     o_seed_load = w_do_seed;
     w_do_abort  = w_sel_abort & w_cx_ok & ~i_lock;
     w_do_clear  = w_sel_clear & w_cx_ok & (PARA_ZERO != 32'd0) & ~i_lock;
+    // A masked message is not opened without random bits, so no context waits for a seed that may
+    // never come while a write burst to it holds the bus (DEC-064).
+    w_ini_unseed = w_sel_init & (PARA_MASK != 32'd0) & i_ctrl_mask & (i_ctrl_algo >= 4'd8)
+                & ~i_seeded & ~i_lock;
     w_do_init   = w_sel_init & w_cx_ok & w_alg_ok & (w_cx_cst == LPARA_ST_FREE[3:0]) & ~w_cx_busy
-               & ~i_lock;
+               & ~w_ini_unseed & ~i_lock;
+    // The byte count of the last word has no meaning when no word was written (DEC-066).
+    w_cx_nomsg  = (reg_ctot[w_cx] == 64'd0) & ~(i_push_ev & (i_push_ctx == w_cx));
     w_do_final  = w_sel_final & w_cx_ok & (w_cx_cst == LPARA_ST_ABS[3:0])
-               & (32'(i_len_tail) < LPARA_WB) & ~i_lock;
+               & (32'(i_len_tail) < LPARA_WB) & ~(w_cx_nomsg & (i_len_tail != 8'd0)) & ~i_lock;
     w_cfg       = (w_sel_abort & ~w_cx_ok) | (w_sel_clear & ~w_cx_ok) | (w_sel_init & ~w_do_init)
                | (w_sel_final & ~w_do_final) | (w_sel_seed & ~w_seed_req)
                | (i_lock & (w_sel_abort | w_sel_clear)) | (w_sel_clear & (PARA_ZERO == 32'd0));
@@ -751,7 +760,7 @@ module m_vlsit_sha_seq #(
     o_c512_start = w_bld & w_cls512_pf & ~w_be_abort;
     o_kec_start  = w_bld & w_clskec_pf & ~w_be_abort;
     o_mask_en    = (reg_fsm_be_current_state == ENUM_ST_BLOAD) ? reg_pf_mask : reg_be_mask;
-    o_ev_ent     = (w_ent_stall | w_ent_wait) & ~reg_ent_rep;
+    o_ev_ent     = ((w_ent_stall | w_ent_wait) & ~reg_ent_rep) | w_ini_unseed;
     o_c256_clr   = w_do_srst | w_be_abort | (w_be_done & w_cls256 & w_zero_en);
     o_c512_clr   = w_do_srst | w_be_abort | (w_be_done & w_cls512 & w_zero_en);
     o_kec_clr    = w_do_srst | w_be_abort | (w_be_done & w_clskec & w_zero_en);

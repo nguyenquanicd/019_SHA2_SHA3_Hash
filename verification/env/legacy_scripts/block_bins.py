@@ -66,6 +66,8 @@ def excluded(b, o, s, r, v):
     if b == 'outp' and o == 'digest' and s == 'pushing' and r == 'other' and v == 'hash':
         return ('the digest is pushed before the next block can end (10.4): beside one read of SHAKE output it needs at most 16 cycles '
                 'with 64-bit words and 32 with 32-bit words, and the next block needs 26, or 50 in the masked core')
+    if b == 'prng' and o == 'block_request' and s == 'unseeded':
+        return 'a masked message is not opened without a seed, so no masked block exists before it (DEC-064)'
     return ''
 
 

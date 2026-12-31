@@ -14,7 +14,9 @@
  *                empty digest FIFO, 3 wrong window direction, 4 unsupported burst, size, strobe or
  *                context). A read of an empty digest FIFO returns zero with the response OKAY
  *                (DEC-022: no event while the DMA output channel pads a burst).
- *                Decisions: DEC-003, DEC-012, DEC-022, DEC-027, DEC-034.
+ *                When the message that takes the words of a write burst ends before the burst, the
+ *                rest of the burst is dropped, also after a new init of the same context (DEC-063).
+ *                Decisions: DEC-003, DEC-012, DEC-022, DEC-027, DEC-034, DEC-063.
  */
 `timescale 1ns/1ps
 
@@ -152,6 +154,8 @@ module m_vlsit_sha_axi_sub #(
   logic [LPARA_CTX_W-1:0]  reg_w_ctx;
   logic [3:0]              reg_w_kind;
   logic                    reg_w_bad;
+  logic                    reg_w_live;
+  logic                    reg_w_dead;
   logic [31:0]             reg_w_addr;
   logic [PARA_AXI_IDW-1:0] reg_r_id;
   logic [LPARA_CTX_W-1:0]  reg_r_ctx;
@@ -165,6 +169,7 @@ module m_vlsit_sha_axi_sub #(
   logic                    w_ar_ctx_ok;
   logic [3:0]              w_aw_kind;
   logic [3:0]              w_ar_kind;
+  logic                    w_aw_abs;
   logic                    w_w_abs;
   logic                    w_w_full;
   logic                    w_w_accept;
@@ -206,6 +211,11 @@ module m_vlsit_sha_axi_sub #(
     w_ar_hit    = i_axi_arvalid & o_axi_arready;
     w_aw_ctx_ok = ({1'b0, i_axi_awaddr[15:12]} < PARA_CTX_N[4:0]);
     w_ar_ctx_ok = ({1'b0, i_axi_araddr[15:12]} < PARA_CTX_N[4:0]);
+    w_aw_abs    = 1'b0;
+    for (int idx = 0; idx < PARA_CTX_N; idx++) begin
+      if (i_axi_awaddr[12 +: LPARA_CTX_W] == LPARA_CTX_W'(idx))
+        w_aw_abs = i_ctx_abs[idx];
+    end
     w_aw_kind   = 4'd0;
     w_ar_kind   = 4'd0;
     if (i_lock || !w_aw_ctx_ok || (i_axi_awburst > 2'b01) || (i_axi_awsize != LPARA_SIZE[2:0]))
@@ -220,7 +230,8 @@ module m_vlsit_sha_axi_sub #(
 
   // Write beat decode: the beat is stored when the burst is legal, the context accepts words
   // and all strobes are 1; it is dropped otherwise, and the event kind says why. A lock that comes
-  // during a burst rejects the rest of it, so the bus never waits for a stopped IP (DEC-034).
+  // during a burst rejects the rest of it, so the bus never waits for a stopped IP (DEC-034). A
+  // burst whose message has ended stays rejected when the context is opened again (DEC-063).
   always_comb begin : p_com_wbeat
     w_w_abs     = 1'b0;
     w_w_full    = 1'b0;
@@ -233,7 +244,7 @@ module m_vlsit_sha_axi_sub #(
     w_w_strb_ok = (i_axi_wstrb == {LPARA_STRB_W{1'b1}});
     w_w_kind    = ((reg_w_kind == 4'd0) && i_lock) ? LPARA_KIND_BAD[3:0] : reg_w_kind;
     w_w_ev_kind = 4'd0;
-    casez ({(w_w_kind != 4'd0), ~w_w_abs, ~w_w_strb_ok})
+    casez ({(w_w_kind != 4'd0), (~w_w_abs | reg_w_dead), ~w_w_strb_ok})
       3'b1??:  w_w_ev_kind = w_w_kind;
       3'b01?:  w_w_ev_kind = LPARA_KIND_OVF[3:0];
       3'b001:  w_w_ev_kind = LPARA_KIND_BAD[3:0];
@@ -374,12 +385,16 @@ module m_vlsit_sha_axi_sub #(
   end
 
   // Write burst registers: captured with the address, the bad flag collects the rejected beats.
+  // The live flag says that the context has accepted words since the address, the dead flag that
+  // it stopped after that, so the message of this burst is gone (DEC-063).
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_wr
     if (!i_rst_n_core) begin
       reg_w_id   <= '0;
       reg_w_ctx  <= '0;
       reg_w_kind <= 4'd0;
       reg_w_bad  <= 1'b0;
+      reg_w_live <= 1'b0;
+      reg_w_dead <= 1'b0;
       reg_w_addr <= 32'd0;
     end else begin
       if (w_aw_hit) begin
@@ -387,9 +402,16 @@ module m_vlsit_sha_axi_sub #(
         reg_w_ctx  <= i_axi_awaddr[12 +: LPARA_CTX_W];
         reg_w_kind <= w_aw_kind;
         reg_w_bad  <= 1'b0;
+        reg_w_live <= w_aw_abs;
+        reg_w_dead <= 1'b0;
         reg_w_addr <= 32'(i_axi_awaddr);
-      end else if (w_w_accept && (w_w_ev_kind != 4'd0)) begin
-        reg_w_bad <= 1'b1;
+      end else begin
+        if (w_w_accept && (w_w_ev_kind != 4'd0))
+          reg_w_bad <= 1'b1;
+        if (w_w_abs)
+          reg_w_live <= 1'b1;
+        else if (reg_w_live)
+          reg_w_dead <= 1'b1;
       end
     end
   end
