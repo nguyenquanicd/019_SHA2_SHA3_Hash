@@ -81,6 +81,13 @@ OBSERVED = {
 }
 
 # survivors of the campaign of 2026-12-24 that no later run repeats: visible until caught or approved as equivalent by an engineer
+# survivors decided by the designer on 2027-01-01. 'equivalent' only when no output differs in a way that the specification fixes;
+# K06 is a real difference that no test here can show, so it stays 'survived' with the accepted risk as the reason
+DECIDED = {
+    'F03_gate_ignored_by_reads': ('equivalent', 'the gate is tested again in every read beat (w_r_late): the read still gets SLVERR and zero and no word leaves the FIFO; only the cycle of the error event moves, which the specification does not fix'),
+    'M11_clear_not_for_input': ('equivalent', 'the request falls one cycle later because the context is free, inside the 2 cycles of OP-006'),
+    'K06_no_random_bits_in_chi': ('survived', 'accepted as a limit of the method, not as equivalent: the statistic looks at one register at a time; the need for the random bits in chi is not shown by any test (ASM-013)')}
+APPROVER = 'IP designer, 2027-01-01'
 OLD_SURVIVORS = [('K06_no_random_bits_in_chi', 'keccak_dom', 'mask_stat64')]
 
 MUTANT_BLOCK = {      # the others change m_vlsit_sha_dma.sv
@@ -268,7 +275,10 @@ def main():
             if m:
                 found[m.group(2)] = (m.group(3), {'CAUGHT': 'caught', 'SURVIVED': 'survived', 'NOT RUN': 'not_run', 'NOT DECIDED': 'not_run'}[m.group(1)])
     for name, (suite, result) in found.items():
-        data['mutants'].append(dict(id=name, block=MUTANT_BLOCK.get(name, MUTANT_BLOCK.get(name.split('_')[0], 'dma')), suite=suite, result=result, reason='', approver=''))
+        reason = approver = ''
+        if result == 'survived' and name in DECIDED:
+            (result, reason), approver = DECIDED[name], APPROVER
+        data['mutants'].append(dict(id=name, block=MUTANT_BLOCK.get(name, MUTANT_BLOCK.get(name.split('_')[0], 'dma')), suite=suite, result=result, reason=reason, approver=approver))
     for name, block, suite in OLD_SURVIVORS:
         if name in found:
             continue

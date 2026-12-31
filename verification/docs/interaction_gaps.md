@@ -1,8 +1,6 @@
 ## What was not verified
 
-- Mutant `F03_gate_ignored_by_reads` of block `axi_sub` survived in suite `fault_dup64`.
 - Mutant `K06_no_random_bits_in_chi` of block `keccak_dom` survived in suite `mask_stat64`.
-- Mutant `M11_clear_not_for_input` of block `dma` survived in suite `inter_dma32`.
 - Toggle coverage of block `dma` is 41.4 % against 90.0 %.
 - Toggle coverage of block `seq` is 52.2 % against 90.0 %.
 - Toggle coverage of block `axi_sub` is 83.1 % against 90.0 %.

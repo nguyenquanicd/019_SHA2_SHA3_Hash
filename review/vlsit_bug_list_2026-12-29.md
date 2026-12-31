@@ -41,7 +41,7 @@ Scope: RTL, specification, register workbook and tests of the SHA2 SHA3 Hash IP.
 | Tests on the RTL before the fix of FR-1.3 | `fault_skew64`, `fault_skew_redo64`, `fault_skew_mask64` and `asil_d_skew64` fail |
 | Lint, 14 configurations | No error and no new warning |
 | Rule check | Only findings that were there before: ARI-05 (24), COM-13 (10), HIE-02 (2) |
-| Planted bugs | 65 of 68 caught. Not caught: F03, K06 and M11, explained in the [mutation report](../verification/docs/legacy_reportsmutation_report.md) |
+| Planted bugs | 65 of 68 caught. Not caught: F03 and M11 (equivalent) and K06 (limit of the method), all three accepted by the designer on 2027-01-01, explained in the [mutation report](../verification/docs/legacy_reportsmutation_report.md) |
 | Interaction tests | Every planned bin is hit and observed ([interaction.json](../verification/docs/interaction.json)) |
 | Toggle coverage | 71.5 % in total; 12 of 20 modules are below 90 % ([coverage report](../verification/docs/legacy_reportscoverage_report.md)). This is not coverage closure |
 

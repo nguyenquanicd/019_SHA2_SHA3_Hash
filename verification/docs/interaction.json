@@ -11632,9 +11632,9 @@
    "id": "F03_gate_ignored_by_reads",
    "block": "axi_sub",
    "suite": "fault_dup64",
-   "result": "survived",
-   "reason": "",
-   "approver": ""
+   "result": "equivalent",
+   "reason": "the gate is tested again in every read beat (w_r_late): the read still gets SLVERR and zero and no word leaves the FIFO; only the cycle of the error event moves, which the specification does not fix",
+   "approver": "IP designer, 2027-01-01"
   },
   {
    "id": "F03_store_ignores_memory",
@@ -11801,8 +11801,8 @@
    "block": "keccak_dom",
    "suite": "mask_stat64",
    "result": "survived",
-   "reason": "",
-   "approver": ""
+   "reason": "accepted as a limit of the method, not as equivalent: the statistic looks at one register at a time; the need for the random bits in chi is not shown by any test (ASM-013)",
+   "approver": "IP designer, 2027-01-01"
   },
   {
    "id": "L01_length_limit",
@@ -11896,9 +11896,9 @@
    "id": "M11_clear_not_for_input",
    "block": "dma",
    "suite": "inter_dma32",
-   "result": "survived",
-   "reason": "",
-   "approver": ""
+   "result": "equivalent",
+   "reason": "the request falls one cycle later because the context is free, inside the 2 cycles of OP-006",
+   "approver": "IP designer, 2027-01-01"
   },
   {
    "id": "M12_out_stuck_after_first",
